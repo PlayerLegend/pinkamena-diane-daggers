@@ -162,8 +162,9 @@ void BoidSim::_compute_steering(BoidArrays::Pointers &p) {
       continue;
 
     int iterations = region.count;
-    if (iterations > 100)
-      iterations = 100;
+    int iterations_limit = 200;
+    if (iterations > iterations_limit)
+      iterations = iterations_limit;
 
     float floor =
         region.type->floor_height + region.type->radius_collision * 2.0;
