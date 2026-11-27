@@ -56,6 +56,9 @@ var _light_fade_target: float
 @onready var rollback_synchronizer = $RollbackSynchronizer
 #@onready var projectile_source = $CamLook/Camera3D/Attack
 @onready var camera_controller = $CamLook
+@onready var audio_jump: AudioStreamPlayer = $AudioJump
+@export var audio_jump_land: AudioStream
+@export var audio_jump_bhop: AudioStream
 
 var up_direction := Vector3(0,1,0)
 var explosion_knock: Vector3 # needs to be applied during _rollback_tick
@@ -66,8 +69,9 @@ func _helper_jump():
     var have_speed = velocity.dot(up_direction)
     
     var add_speed = clamp(walk_jump_speed - have_speed, 0, walk_jump_speed)
+    var vdir = velocity.slide(up_direction).normalized()
     
-    velocity += add_speed * up_direction
+    velocity += add_speed * (up_direction + 0.1 * vdir).normalized()
 
 func _helper_fall(delta: float):
     velocity += -walk_gravity * delta * up_direction
@@ -234,6 +238,13 @@ func set_chase_group():
 func _on_visibility_changed():
     set_chase_group()
 
+func _on_just_landed(_node):
+    if input.jump:
+        audio_jump.stream = audio_jump_bhop
+    else:
+        audio_jump.stream = audio_jump_land
+    audio_jump.play()
+
 func _ready():
     await get_tree().process_frame
     body_light.energy_scale = 0
@@ -244,6 +255,7 @@ func _ready():
     camera.set_multiplayer_authority(name.to_int())
     camera_controller.set_multiplayer_authority(name.to_int())
     rollback_synchronizer.process_settings()
+    just_landed.connect(_on_just_landed)
     respawn()
     if input.is_multiplayer_authority():
         camera.current = true
