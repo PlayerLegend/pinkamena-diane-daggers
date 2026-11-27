@@ -67,7 +67,7 @@ surface_material_override/0 = SubResource("ShaderMaterial_yhlmd")
 surface_material_override/2 = SubResource("ShaderMaterial_qcav0")
 
 [node name="XtalTarget" parent="." unique_id=1797207347 instance=ExtResource("11_yhlmd")]
-transform = Transform3D(1, 0, 0, 0, 0.9420926, -0.3353529, 0, 0.3353529, 0.9420926, 0, 1.348805, -0.5487685)
+transform = Transform3D(1, 0, 0, 0, 0.9420926, -0.3353529, 0, 0.3353529, 0.9420926, 0, 2.0108657, -0.7945068)
 
 [node name="PainSound" type="AudioStreamPlayer3D" parent="." unique_id=720694255]
 
