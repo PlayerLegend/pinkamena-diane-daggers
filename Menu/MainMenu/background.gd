@@ -21,8 +21,14 @@ func _physics_process(delta: float) -> void:
         boid_cooldown = 0.05
         var boid_position = _random_boid_position()
         var type_index = boid_sim.get_type_index(boid_type)
-
-        var boid = boid_sim.add_boid(type_index, boid_position, Quaternion.IDENTITY,Vector3.ZERO, boid_type.health)
+        var boid_rotation = Quaternion.from_euler(
+            Vector3(
+                randf_range(-1,1),
+                randf_range(-1,1),
+                randf_range(-1,1)
+            ) * PI
+        )
+        var boid = boid_sim.add_boid(type_index, boid_position, boid_rotation,Vector3.ZERO, boid_type.health)
         print("Added boid ", boid, " type index ", type_index)
     else:
         boid_cooldown -= delta
