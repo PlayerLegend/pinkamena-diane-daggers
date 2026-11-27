@@ -9,6 +9,7 @@ EXPORT_DIR = export/$(PROJECT_NAME)
 EXPORT_WEB_TARGET = $(EXPORT_DIR)/Web/$(PROJECT_NAME).html
 
 OBJ_BLEND_FILES ?= \
+	Arena/Tile.blend \
 	Blood3D/Blood1.blend \
 	Blood3D/Blood2.blend \
 	Blood3D/Blood3.blend \
@@ -31,12 +32,12 @@ GLB_FILES := $(GLB_BLEND_FILES:.blend=.glb)
 OTHER_GLB := \
 	Centipede/Centipede1/CentipedeSegment.glb
 
+all: $(OBJ_FILES) $(GLB_FILES)
+	@echo $(OBJ_FILES)
+
 test: Centipede/Centipede1/CentipedeSegment.glb
 Centipede/Centipede1/CentipedeSegment.glb: Centipede/Centipede1/CentipedeSegment.blend
 	blender -b "$<" --python blender-vat-glb-export.py -- "$@"
-
-all: $(OBJ_FILES) $(GLB_FILES)
-	@echo $(OBJ_FILES)
 
 %.obj: %.blend $(EXPORT_SCRIPT)
 	$(BLENDER) --background "$<" --python $(OBJ_EXPORT_SCRIPT) -- "$@"
