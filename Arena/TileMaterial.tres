@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3 uid="uid://yx1dmncotmxd"]
+[gd_resource type="ShaderMaterial" format=4 uid="uid://yx1dmncotmxd"]
 
 [ext_resource type="Shader" uid="uid://duhu38gwqdmir" path="res://Arena/TileMaterial.gdshader" id="1_h5d6f"]
 [ext_resource type="Texture2D" uid="uid://cbxo0g0kgbu4i" path="res://Arena/tile.png" id="2_wgbah"]
@@ -8,3 +8,11 @@ render_priority = 0
 shader = ExtResource("1_h5d6f")
 shader_parameter/albedo_texture = ExtResource("2_wgbah")
 shader_parameter/decal_size = 4.41
+shader_parameter/reference_radius = 5.5649999999999995
+shader_parameter/wavelength = 1.0
+shader_parameter/crest_travel = 5.0
+shader_parameter/front_travel = 10.0
+shader_parameter/front_lead = 1.0
+shader_parameter/damping = 0.05
+shader_parameter/tail_length = 1.185
+shader_parameter/ripples = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
