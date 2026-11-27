@@ -26,13 +26,12 @@ func _get_mouselook() -> Quaternion:
     if look_axis.is_zero_approx():
         return Quaternion.IDENTITY
     var look_length = look_axis.length()
-    print("Look axis ", look_axis)
     return Quaternion(look_axis / look_length, _mouse_scale * look_length)
     
 func _get_accel_knock(delta: float) -> Quaternion:
     _jump_oscillator.velocity += delta * physics_character.acceleration.dot(physics_character.ground_normal)
     _jump_oscillator.delta = delta
-    return Quaternion(Vector3.RIGHT, -0.25 * _jump_oscillator.position)
+    return Quaternion(Vector3.RIGHT, -0.15 * _jump_oscillator.position)
 
 func _get_roll_fix(delta: float, pitch_roll: Vector2):
     var pitch := pitch_roll.x
