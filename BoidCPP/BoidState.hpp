@@ -11,9 +11,8 @@ class BoidState : public RefCounted {
 public:
   BoidType *type;
   int health = 0;
-  Vector3 position;
   Vector3 velocity;
-  Quaternion rotation;
+  Transform3D transform;
   static void _bind_methods();
 
 #define BOID_PROP(T, N)                                                        \

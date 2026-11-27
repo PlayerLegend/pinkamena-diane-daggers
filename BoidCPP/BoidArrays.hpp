@@ -24,7 +24,8 @@ protected:
 private:
   BoidID boid_count = 0;
   NearbyLookup nearby_lookup;
-  std::array<Transform3D, MAX_BOIDS> array_transform;
+  PackedFloat32Array array_transform_floats;
+  float *array_transform_floats_ptr;
   std::array<Vector3, MAX_BOIDS> array_velocity;
   std::array<int, MAX_BOIDS> array_health;
   std::array<Vector3, MAX_BOIDS> array_steering;
@@ -40,16 +41,16 @@ private:
   void _move_boid(int from, int to);
 
 public:
-  void set_pos(BoidID boid, const Vector3 &new_pos) {
-    array_transform[boid].set_origin(new_pos);
-    nearby_lookup.insert(boid, new_pos);
+  void refresh_pointers() {
+    array_transform_floats_ptr = array_transform_floats.ptrw();
   }
-  const Vector3 &pos(BoidID boid) const {
-    return array_transform[boid].get_origin();
-  }
+
+  void set_transform(BoidID boid, const Transform3D &new_xform);
+  Transform3D get_transform(BoidID boid);
   Vector3 &vel(BoidID boid) { return array_velocity[boid]; }
   int &health(BoidID boid) { return array_health[boid]; }
   Vector3 &steering(BoidID boid) { return array_steering[boid]; }
+  size_t get_type_count() { return type_count; }
 
   NearbyLookup &get_nearby_lookup() { return nearby_lookup; }
   int type_of(BoidID boid) const;

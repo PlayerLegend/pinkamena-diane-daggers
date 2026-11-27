@@ -3,6 +3,47 @@
 
 using namespace godot;
 
+struct RefTransform {
+  static constexpr uint8_t TRANSFORM_FLOATS = 12;
+  float *t;
+  RefTransform(float *begin) : t(begin) {}
+  operator Transform3D() {
+    return Transform3D(Basis(Vector3{t[0], t[1], t[2]},
+                             Vector3{t[4], t[5], t[6]},
+                             Vector3{t[8], t[9], t[10]}),
+                       Vector3{t[3], t[7], t[11]});
+  }
+
+  void operator=(const Transform3D &rhs) {
+
+    const Basis &b = rhs.basis;
+    const Vector3 &o = rhs.origin;
+
+    t[0] = b.rows[0].x;
+    t[1] = b.rows[0].y;
+    t[2] = b.rows[0].z;
+    t[3] = o.x;
+    t[4] = b.rows[1].x;
+    t[5] = b.rows[1].y;
+    t[6] = b.rows[1].z;
+    t[7] = o.y;
+    t[8] = b.rows[2].x;
+    t[9] = b.rows[2].y;
+    t[10] = b.rows[2].z;
+    t[11] = o.z;
+  }
+};
+
+void BoidArrays::set_transform(BoidID boid, const Transform3D &new_xform) {
+  RefTransform ref(array_transform_floats_ptr + boid);
+  ref = new_xform;
+  nearby_lookup.insert(boid, new_xform.get_origin());
+}
+
+Transform3D BoidArrays::get_transform(BoidID boid) {
+  return RefTransform(array_transform_floats_ptr + boid);
+}
+
 Ref<BoidState> BoidArrays::get_state(BoidID boid) {
   Ref<BoidState> result = memnew(BoidState);
   int type_index = type_of(boid);
@@ -15,9 +56,8 @@ Ref<BoidState> BoidArrays::get_state(BoidID boid) {
 
   result->type = type;
   result->health = array_health[boid];
-  result->position = array_transform[boid].get_origin();
+  result->transform = RefTransform(array_transform_floats_ptr + boid);
   result->velocity = array_velocity[boid];
-  result->rotation = array_transform[boid].basis.get_rotation_quaternion();
 
   return result;
 }
@@ -26,13 +66,17 @@ void BoidArrays::_move_boid(int from, int to) {
   if (from == to)
     return;
 
-  array_transform[to] = array_transform[from];
+  RefTransform ref_to(array_transform_floats_ptr + to);
+  RefTransform ref_from(array_transform_floats_ptr + from);
+  Transform3D from_transform = ref_from;
+  ref_to = from_transform;
   array_velocity[to] = array_velocity[from];
   array_health[to] = array_health[from];
   array_steering[to] = array_steering[from];
 
   nearby_lookup.unlink(to);
-  set_pos(to, array_transform[from].get_origin());
+
+  set_transform(to, from_transform);
 
   nearby_lookup.unlink(from);
 }
@@ -76,8 +120,7 @@ BoidID BoidArrays::add_boid(int type_index, const Transform3D &transform,
   if (boid >= MAX_BOIDS)
     return -1;
 
-  array_transform[boid] = transform;
-  set_pos(boid, transform.get_origin());
+  set_transform(boid, transform);
   array_velocity[boid] = velocity;
   array_health[boid] = health;
   array_steering[boid] = Vector3{};
