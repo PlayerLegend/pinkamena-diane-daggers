@@ -13,7 +13,7 @@ static constexpr float BOID_SEPARATION = 1.0;
 static constexpr float BOID_SEPARATION_SQUARED =
     BOID_SEPARATION * BOID_SEPARATION;
 
-static constexpr float BOID_AVOIDANCE_RADIUS = 3.0;
+static constexpr float BOID_AVOIDANCE_RADIUS = 2.5;
 static constexpr float BOID_AVOIDANCE_RADIUS_SQUARED =
     BOID_AVOIDANCE_RADIUS * BOID_AVOIDANCE_RADIUS;
 

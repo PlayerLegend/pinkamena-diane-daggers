@@ -21,6 +21,7 @@ public:
   float weight_bounds = 1.1;
   float weight_floor = 0.5;
   float weight_obstacles = 1.0;
+  float weight_avoidance = 2.0;
   float weight_chase = 1.0;
   float weight_ceiling = 0.1;
 

@@ -63,13 +63,21 @@ Vector3 _get_alignment(BoidArrays::Pointers &p, BoidID boid,
 Vector3 _get_cohesion(BoidArrays::Pointers &p, BoidID boid,
                       const BoidType *type, const std::vector<BoidID> &nearby) {
   Vector3 position_sum;
-  for (auto other : nearby)
-    if (other != boid)
-      position_sum += p.pos[other];
+  int count = 0;
 
-  position_sum /= (double)nearby.size();
+  for (auto other : nearby) {
+    if (other == boid)
+      continue;
+    position_sum += p.pos[other];
+    count++;
+  }
 
-  return _steer_towards(p.vel[boid], position_sum, type->max_speed);
+  if (count == 0)
+    return Vector3{};
+
+  Vector3 centroid = position_sum / (double)count;
+
+  return _steer_towards(p.vel[boid], centroid - p.pos[boid], type->max_speed);
 }
 
 std::vector<Vector3> BoidSim::_get_avoid_target_positions() {
@@ -172,8 +180,9 @@ void BoidSim::_compute_steering(BoidArrays::Pointers &p) {
           _get_boid_pass_steering(nearby, p, boid, region.type);
       Vector3 steer_chase =
           _get_chase_steering(p, boid, region.type, chase_targets);
-      Vector3 steer_avoid =
-          _steer_towards(p.vel[boid], avoid_push[boid], region.type->max_speed);
+      Vector3 steer_avoid = _steer_towards(p.vel[boid], avoid_push[boid],
+                                           region.type->max_speed) *
+                            region.type->weight_avoidance;
       avoid_push[boid] = Vector3{};
 
       float height = p.pos[boid].y;

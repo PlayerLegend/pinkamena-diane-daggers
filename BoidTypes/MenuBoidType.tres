@@ -7,3 +7,6 @@ mesh = ExtResource("2_pyxgh")
 max_speed = 4.0
 min_speed = 1.0
 max_force = 1.0
+weight_cohesion = 0.5
+floor_height = -100.0
+ceiling_height = 100.0
