@@ -19,17 +19,20 @@ public:
   float weight_alignment = 0.1;
   float weight_cohesion = 0.2;
   float weight_bounds = 1.1;
-  float weight_floor = 1.5;
+  float weight_floor = 0.5;
   float weight_obstacles = 1.0;
   float weight_chase = 1.0;
+  float weight_ceiling = 0.1;
 
   float radius_collision = 0.5;
 
   float floor_height = 0;
 
+  float ceiling_height = 10.0;
+
   float height_target = 0.5;
 
-  float turn_rate = 0.5;
+  float turn_rate = 4.0;
 
   int gib_count = 0;
   bool drops_xtal = false;
@@ -53,8 +56,10 @@ public:
   BOID_PROP(float, weight_floor)
   BOID_PROP(float, weight_obstacles)
   BOID_PROP(float, weight_chase)
+  BOID_PROP(float, weight_ceiling)
   BOID_PROP(float, radius_collision)
   BOID_PROP(float, floor_height)
+  BOID_PROP(float, ceiling_height)
   BOID_PROP(float, height_target)
   BOID_PROP(float, turn_rate)
   BOID_PROP(int, gib_count)

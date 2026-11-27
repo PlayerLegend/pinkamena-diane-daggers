@@ -157,6 +157,11 @@ void BoidSim::_compute_steering(BoidArrays::Pointers &p) {
     if (iterations > 100)
       iterations = 100;
 
+    float floor =
+        region.type->floor_height + region.type->radius_collision * 2.0;
+
+    float ceiling = region.type->ceiling_height;
+
     for (int i = 0; i < iterations; i++) {
       BoidID boid = region.get_boid();
 
@@ -171,7 +176,19 @@ void BoidSim::_compute_steering(BoidArrays::Pointers &p) {
           _steer_towards(p.vel[boid], avoid_push[boid], region.type->max_speed);
       avoid_push[boid] = Vector3{};
 
+      float height = p.pos[boid].y;
+
       p.steer[boid] = steer_flock + steer_chase + steer_avoid;
+
+      if (height < floor)
+        p.steer[boid] += _steer_towards(p.vel[boid], Vector3{0, 1, 0},
+                                        region.type->max_speed) *
+                         region.type->weight_floor;
+
+      if (height > ceiling)
+        p.steer[boid] += _steer_towards(p.vel[boid], Vector3{0, -1, 0},
+                                        region.type->max_speed) *
+                         region.type->weight_ceiling;
     }
   }
 }
