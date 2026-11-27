@@ -5,7 +5,9 @@ extends GameWorld
 @onready var omni_light_3d: OmniLight3D = $OmniLight3D
 
 @onready var _light_energy_target: float = omni_light_3d.light_energy
-@onready var arena: Node3D = $Arena
+
+@export var arena: GameArena
+
 
 @export var next_world: PackedScene
 @onready var beckon: Node3D = $Beckon
@@ -13,6 +15,7 @@ extends GameWorld
 @export var decal_material: ShaderMaterial
 
 func _ready() -> void:
+    assert(arena)
     start_game_trigger.body_entered.connect(_on_start_game_trigger_body_entered)
     omni_light_3d.light_energy = 0.01
     assert(decal_material)
@@ -48,4 +51,5 @@ func add_player(player: PlayerController):
     super(player)
     player.projectile_parent = null
     player.visible = false
+    arena.add_player(player)
     print("Player ", player, " set to position ", player.global_position)

@@ -14,8 +14,9 @@
 height = 3.9750977
 radius = 0.4345703
 
-[node name="PreambleWorld" type="Node3D" unique_id=1563315569]
+[node name="PreambleWorld" type="Node3D" unique_id=1563315569 node_paths=PackedStringArray("arena")]
 script = ExtResource("1_ialdn")
+arena = NodePath("Arena")
 next_world = ExtResource("2_yuuwi")
 start_sounds = Array[AudioStream]([ExtResource("7_6gvur"), ExtResource("4_r7p7v")])
 decal_material = ExtResource("5_jku3v")

@@ -26,8 +26,9 @@
 background_mode = 1
 ambient_light_source = 1
 
-[node name="MainGameWorld" type="Node3D" unique_id=1209546168 node_paths=PackedStringArray("boid_sim")]
+[node name="MainGameWorld" type="Node3D" unique_id=1209546168 node_paths=PackedStringArray("arena", "boid_sim")]
 script = ExtResource("1_lc3mr")
+arena = NodePath("Arena")
 boid_sim = NodePath("BoidSim")
 menu_world = ExtResource("2_u6lad")
 player_light = true

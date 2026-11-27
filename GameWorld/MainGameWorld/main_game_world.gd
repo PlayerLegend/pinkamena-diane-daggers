@@ -1,5 +1,6 @@
 class_name MainGameWorld
 extends GameWorld
+@export var arena: GameArena
 
 @onready var omni_light_3d: OmniLight3D = $OmniLight3D
 
@@ -17,7 +18,7 @@ func _ready():
     omni_light_3d.light_energy = 0
     assert(boid_sim)
     assert(menu_world)
-    #assert(game_over_screen)
+    assert(arena)
     
 func _check_for_deaths():
     if time < 0.5:
@@ -60,3 +61,4 @@ func add_player(player: PlayerController):
     print("Tried to set projectile parent ", projectile_parent)
     player.visible = true
     player.attack_power = 0
+    arena.add_player(player)
