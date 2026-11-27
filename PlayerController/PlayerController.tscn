@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://v8avpmrsq7xq" path="res://PlayerController/player_controller.gd" id="1_u0xto"]
 [ext_resource type="Script" uid="uid://du2eq3npsv6wx" path="res://PlayerController/cam_look.gd" id="2_2ud5e"]
 [ext_resource type="PackedScene" uid="uid://nxuwwtkao1ng" path="res://PlayerController/Hoof.glb" id="2_mj3g2"]
+[ext_resource type="AudioStream" uid="uid://bgk6vdl3is0w2" path="res://Sounds/jump3.wav" id="2_pmdbm"]
+[ext_resource type="AudioStream" uid="uid://cridffuup1iy0" path="res://Sounds/jump2.wav" id="2_q3rbo"]
 [ext_resource type="Script" uid="uid://d350u8evihs1u" path="res://addons/netfox/rollback/rollback-synchronizer.gd" id="3_ps8a3"]
 [ext_resource type="Resource" uid="uid://c5pd1ax2j12x2" path="res://PlayerController/actions/look.tres" id="3_s3jlx"]
 [ext_resource type="Script" uid="uid://j3rmchu80mau" path="res://PlayerController/attack_controller.gd" id="4_0458q"]
@@ -38,6 +40,8 @@ script = ExtResource("1_u0xto")
 body_light = NodePath("OmniLight3D")
 weapons_controller = NodePath("WeaponsController")
 camera = NodePath("CamLook/Camera3D")
+audio_jump_land = ExtResource("2_q3rbo")
+audio_jump_bhop = ExtResource("2_pmdbm")
 metadata/_custom_type_script = "uid://bjcbs7mr6mqi2"
 
 [node name="WeaponsController" type="Node3D" parent="." unique_id=1770874646 node_paths=PackedStringArray("input")]
@@ -146,5 +150,7 @@ surface_material_override/1 = ExtResource("13_pmdbm")
 
 [node name="ProjectileSource" type="Marker3D" parent="HoofTranslation/HoofRotation/HoofVisual" unique_id=1969984047]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.407559e-08, 0.01597938, 0.504166)
+
+[node name="AudioJump" type="AudioStreamPlayer" parent="." unique_id=647775485]
 
 [editable path="HoofTranslation/HoofRotation/HoofVisual"]

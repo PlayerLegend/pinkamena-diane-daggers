@@ -2,6 +2,8 @@ extends AnimatableBody3D
 class_name PhysicsCharacter
 
 var _vel_last: Vector3
+var _onground_last: bool = true
+signal just_landed(char: PhysicsCharacter)
 @export var acceleration: Vector3
 @export var velocity: Vector3
 @export var ground_normal: Vector3 = Vector3.UP
@@ -88,6 +90,11 @@ func slide_to_position(target: Vector3) -> PhysicsCollision:
     return result
 
 func move_and_slide(delta: float) -> PhysicsCollision:
+    var onground = check_onground()
+    if onground and not _onground_last:
+        just_landed.emit(self)
+    _onground_last = onground
+        
     var result = slide_to_position(position + velocity * delta)
     acceleration = (velocity - _vel_last) / delta
     _vel_last = velocity
