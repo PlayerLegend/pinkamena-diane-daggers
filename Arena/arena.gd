@@ -114,7 +114,7 @@ func _on_player_landed(player: PhysicsCharacter):
     ripples[ripple_index % ripples.size()] = Vector4(
         player.position.x,
         player.position.z,
-        1.0,
+        1,
         0.0
     )
     print("Added ripple")
