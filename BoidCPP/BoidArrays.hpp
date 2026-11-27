@@ -3,7 +3,6 @@
 #include "BoidDefs.hpp"
 #include "BoidState.hpp"
 #include "BoidType.hpp"
-#include "FlockingSum.hpp"
 #include "NearbyLookup.hpp"
 
 #include <godot_cpp/classes/node.hpp>
@@ -19,35 +18,16 @@ namespace godot {
 class BoidArrays : public Node {
   GDCLASS(BoidArrays, Node)
 
-  BoidID boid_count = 0;
-  NearbyLookup nearby_lookup;
-
-public:
-  BoidID get_boid_count() const { return boid_count; }
-  size_t get_type_count() const { return type_count; }
-
-  PackedVector3Array get_array_position() const { return array_position; }
-  PackedVector4Array get_array_rotation() const { return array_rotation; }
-  PackedVector3Array get_array_velocity() const { return array_velocity; }
-  PackedInt32Array get_array_health() const { return array_health; }
-  PackedVector3Array get_array_steering_flock() const {
-    return array_steering_flock;
-  }
-
-  TypedArray<BoidType> get_boid_types() const { return boid_types; }
-
-  PackedInt32Array get_type_end() const { return type_end; }
-  PackedInt32Array get_type_iter() const { return type_iter; }
-
 protected:
   static void _bind_methods();
 
-public:
-  PackedVector3Array array_position;
-  PackedVector4Array array_rotation;
-  PackedVector3Array array_velocity;
-  PackedInt32Array array_health;
-  PackedVector3Array array_steering_flock;
+private:
+  BoidID boid_count = 0;
+  NearbyLookup nearby_lookup;
+  std::array<Transform3D, MAX_BOIDS> array_transform;
+  std::array<Vector3, MAX_BOIDS> array_velocity;
+  std::array<int, MAX_BOIDS> array_health;
+  std::array<Vector3, MAX_BOIDS> array_steering;
 
   TypedArray<BoidType> boid_types;
 
@@ -56,57 +36,30 @@ public:
 
   size_t type_count = 0;
 
-public:
-  class Pointers;
-
-private:
-  BoidID _new_boid_index(Pointers &p, int type_index);
-  void _move_boid(Pointers &p, int from, int to);
+  BoidID _new_boid_index(int type_index);
+  void _move_boid(int from, int to);
 
 public:
+  void set_pos(BoidID boid, const Vector3 &new_pos) {
+    array_transform[boid].set_origin(new_pos);
+    nearby_lookup.insert(boid, new_pos);
+  }
+  const Vector3 &pos(BoidID boid) const {
+    return array_transform[boid].get_origin();
+  }
+  Vector3 &vel(BoidID boid) { return array_velocity[boid]; }
+  int &health(BoidID boid) { return array_health[boid]; }
+  Vector3 &steering(BoidID boid) { return array_steering[boid]; }
+
   NearbyLookup &get_nearby_lookup() { return nearby_lookup; }
   int type_of(BoidID boid) const;
 
   void set_types(TypedArray<BoidType> boid_types);
 
-  BoidID add_boid(int type_index, Vector3 pos, Quaternion r, Vector3 velocity,
-                  int health);
+  BoidID add_boid(int type_index, const Transform3D &transform,
+                  const Vector3 &velocity, int health);
 
   void remove_boid(BoidID boid);
-
-  void set_flocking_sums(FlockingSum &f) {
-    f.set_sums(boid_count, array_position, array_velocity);
-  }
-
-  class Pointers {
-    friend BoidArrays;
-
-    Vector3 *pos_w = nullptr;
-    NearbyLookup *nearby_lookup = nullptr;
-
-  public:
-    const Vector3 *pos = nullptr;
-    Vector4 *rot = nullptr;
-    Vector3 *vel = nullptr;
-    int *health = nullptr;
-    Vector3 *steer = nullptr;
-
-    Quaternion get_rot(BoidID boid) const {
-      const Vector4 &r = rot[boid];
-      return Quaternion(r.x, r.y, r.z, r.w);
-    }
-
-    void set_rot(BoidID boid, Quaternion r) {
-      rot[boid] = Vector4(r.x, r.y, r.z, r.w);
-    }
-
-    void set_pos(BoidID boid, Vector3 pos) {
-      nearby_lookup->insert(boid, pos);
-      pos_w[boid] = pos;
-    }
-
-    Pointers(BoidArrays &);
-  };
 
   class Region {
     friend BoidArrays;

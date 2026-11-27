@@ -25,7 +25,7 @@ public:
   }
 
   void unlink(BoidID id);
-  void insert(uint16_t boid, Vector3 pos);
+  void insert(uint16_t boid, const Vector3 &pos);
 
   BoidID lookup_cell(Vector3 pos) {
     return table[get_cell_index(f2i(pos.x), f2i(pos.y), f2i(pos.z))];

@@ -23,7 +23,7 @@ void NearbyLookup::unlink(BoidID id) {
   link.cell_index = BoidLink::CELL_NULL;
 }
 
-void NearbyLookup::insert(uint16_t boid, Vector3 pos) {
+void NearbyLookup::insert(uint16_t boid, const Vector3 &pos) {
   assert(boid < MAX_BOIDS);
 
   CellIndex cell_index = get_cell_index(f2i(pos.x), f2i(pos.y), f2i(pos.z));
