@@ -10,3 +10,4 @@ max_force = 1.0
 weight_cohesion = 0.5
 floor_height = -100.0
 ceiling_height = 100.0
+turn_rate = 2.0

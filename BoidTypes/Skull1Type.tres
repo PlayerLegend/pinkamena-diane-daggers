@@ -6,5 +6,5 @@
 [resource]
 mesh = ExtResource("2_2jq3w")
 material_override = ExtResource("1_5ouey")
-weight_separation = 1.5
+weight_separation = 2.0
 weight_chase = 0.8
