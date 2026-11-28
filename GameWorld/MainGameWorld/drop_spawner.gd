@@ -42,11 +42,11 @@ func _on_boid_removed(
     ) * 2.0
     
     for i in range(state.type.gib_count):
-        throw_gib(state.position, state.velocity + Vector3.UP * 2.0 + randvel)
+        throw_gib(state.transform.origin, state.velocity + Vector3.UP * 2.0 + randvel)
         
     if state.type.drops_xtal:
-        spawn_xtal(state.position)
+        spawn_xtal(state.transform.origin)
         
-    death_sound.position = state.position
+    death_sound.position = state.transform.origin
     death_sound.play()
     death_sound.pitch_scale = 1.0 + randf_range(-0.05, 0.05)

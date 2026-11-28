@@ -13,7 +13,7 @@ func _on_boid_removed(
         return
     var afterimage: SkullAfterimage = afterimage_scene.instantiate()
     add_child(afterimage)
-    afterimage.global_transform = Transform3D(state.rotation, state.position)
+    afterimage.global_transform = state.transform
     afterimage.set_mesh_1(state.type.mesh)
     #var splatter = splatter_scene.instantiate()
     #get_tree().current_scene.add_child(splatter)
