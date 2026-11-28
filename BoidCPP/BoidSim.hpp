@@ -72,13 +72,13 @@ public:
 
   int get_health(int boid) {
     if (arrays.boid_is_valid(boid))
-      return arrays.health(boid);
+      return arrays.health[boid];
     return 0;
   }
 
   void set_health(int boid, int health) {
     if (arrays.boid_is_valid(boid))
-      arrays.health(boid) = health;
+      arrays.health[boid] = health;
   }
 
   void set_flash(int boid, double flash_time);

@@ -67,11 +67,11 @@ int BoidSim::raycast(Vector3 origin, Vector3 direction) {
     if (!type)
       continue;
 
-    if ((arrays.pos(boid) - origin).length() < type->radius_collision)
+    if ((arrays.pos[boid] - origin).length() < type->radius_collision)
       return boid;
 
     float t;
-    if (ray_sphere_intersect(origin, direction, arrays.pos(boid),
+    if (ray_sphere_intersect(origin, direction, arrays.pos[boid],
                              type->radius_collision, best_t, t) &&
         t <= best_t) {
       best_t = t;
@@ -94,7 +94,7 @@ PackedInt32Array BoidSim::get_boids_in_near_radius(Vector3 position,
 
   BoidID boid;
   while ((boid = results.next()) < MAX_BOIDS) {
-    if (arrays.pos(boid).distance_squared_to(position) <= radius_squared)
+    if (arrays.pos[boid].distance_squared_to(position) <= radius_squared)
       result.push_back((int)boid);
   }
 

@@ -21,10 +21,6 @@ private:
   BoidID boid_count = 0;
   NearbyLookup nearby_lookup;
   float *array_transform_floats_ptr;
-  BoidTransforms transforms;
-  std::array<Vector3, MAX_BOIDS> array_velocity;
-  std::array<int, MAX_BOIDS> array_health;
-  std::array<Vector3, MAX_BOIDS> array_steering;
 
   TypedArray<BoidType> boid_types;
 
@@ -36,21 +32,33 @@ private:
   BoidID _new_boid_index(int type_index);
   void _move_boid(int from, int to);
 
-public:
-  void set_transform(BoidID boid, const Transform3D &new_xform) {
+  std::array<Vector3, MAX_BOIDS> w_pos;
 
-    transforms.set(boid, new_xform);
-    nearby_lookup.insert(boid, new_xform.get_origin());
+public:
+  const std::array<Vector3, MAX_BOIDS> &pos;
+  std::array<Quaternion, MAX_BOIDS> rot;
+  std::array<Vector3, MAX_BOIDS> vel;
+  std::array<int, MAX_BOIDS> health;
+  std::array<Vector3, MAX_BOIDS> steer;
+
+  void set_pos(BoidID boid, Vector3 p) {
+    w_pos[boid] = p;
+    nearby_lookup.insert(boid, p);
   }
+
+  void set_transform(BoidID boid, const Transform3D &new_xform) {
+    set_pos(boid, new_xform.origin);
+    rot[boid] = new_xform.basis.get_rotation_quaternion();
+  }
+
   void get_nearby(std::vector<BoidID> &dest, Vector3 position, double radius) {
     NearbyLookup::Results results(nearby_lookup, position);
-    results.fill_vector(dest, transforms, radius);
+    results.fill_vector(dest, pos, radius);
   }
-  Transform3D get_transform(BoidID boid) { return transforms.get(boid); }
-  Vector3 pos(BoidID boid) { return transforms.pos(boid); }
-  Vector3 &vel(BoidID boid) { return array_velocity[boid]; }
-  int &health(BoidID boid) { return array_health[boid]; }
-  Vector3 &steering(BoidID boid) { return array_steering[boid]; }
+  Transform3D get_transform(BoidID boid) {
+    return Transform3D(Basis(rot[boid]), pos[boid]);
+  }
+
   size_t get_type_count() { return type_count; }
   size_t get_boid_count() { return boid_count; }
 

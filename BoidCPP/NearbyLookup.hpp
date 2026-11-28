@@ -1,7 +1,7 @@
 #pragma once
 
 #include "BoidDefs.hpp"
-#include "BoidTransforms.hpp"
+// #include "BoidTransforms.hpp"
 #include "SpatialHash.hpp"
 #include <array>
 #include <godot_cpp/variant/vector3.hpp>
@@ -50,13 +50,14 @@ public:
       return BOID_NULL;
     }
 
-    void fill_vector(std::vector<BoidID> &dest, const BoidTransforms &xforms,
+    void fill_vector(std::vector<BoidID> &dest,
+                     const std::array<Vector3, MAX_BOIDS> &positions,
                      double radius) {
       dest.resize(0);
       BoidID boid;
 
       while ((boid = next()) < MAX_BOIDS) {
-        Vector3 offset = position - xforms.pos(boid);
+        Vector3 offset = position - positions[boid];
 
         if (offset.length_squared() < BOID_NEIGHBOR_RADIUS_SQUARED)
           dest.push_back(boid);

@@ -14,9 +14,9 @@ Ref<BoidState> BoidArrays::get_state(BoidID boid) {
     return nullptr;
 
   result->type = type;
-  result->health = array_health[boid];
-  result->transform = transforms.get(boid);
-  result->velocity = array_velocity[boid];
+  result->health = health[boid];
+  result->transform = Transform3D(rot[boid], pos[boid]);
+  result->velocity = vel[boid];
 
   return result;
 }
@@ -25,16 +25,14 @@ void BoidArrays::_move_boid(int from, int to) {
   if (from == to)
     return;
 
-  Transform3D from_transform = transforms.get(from);
-  transforms.set(to, from_transform);
-  array_velocity[to] = array_velocity[from];
-  array_health[to] = array_health[from];
-  array_steering[to] = array_steering[from];
+  // Transform3D from_transform = transforms.get(from);
+  rot[to] = rot[from];
+  vel[to] = vel[from];
+  health[to] = health[from];
+  steer[to] = steer[from];
 
   nearby_lookup.unlink(to);
-
-  set_transform(to, from_transform);
-
+  set_pos(to, pos[from]);
   nearby_lookup.unlink(from);
 }
 
@@ -65,7 +63,7 @@ BoidID BoidArrays::_new_boid_index(int type_index) {
 }
 
 BoidID BoidArrays::add_boid(int type_index, const Transform3D &transform,
-                            const Vector3 &velocity, int health) {
+                            const Vector3 &v, int h) {
   if (boid_count >= MAX_BOIDS)
     return -1;
 
@@ -78,9 +76,9 @@ BoidID BoidArrays::add_boid(int type_index, const Transform3D &transform,
     return -1;
 
   set_transform(boid, transform);
-  array_velocity[boid] = velocity;
-  array_health[boid] = health;
-  array_steering[boid] = Vector3{};
+  vel[boid] = v;
+  health[boid] = h;
+  steer[boid] = Vector3{};
 
   return boid;
 }
@@ -147,7 +145,10 @@ void BoidArrays::set_types(TypedArray<BoidType> types) {
   type_iter.fill(0);
 }
 
-BoidArrays::BoidArrays() {}
+BoidArrays::BoidArrays() : pos(w_pos) {
+  for (Quaternion &q : rot)
+    q = Quaternion(0, 0, 0, 1);
+}
 
 BoidArrays::Region::Region(BoidArrays &a, size_t index)
     : type_index(index), iter(a.type_iter[index]) {
