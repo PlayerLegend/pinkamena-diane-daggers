@@ -27,3 +27,6 @@ func take_damage(amount: int):
         collision_layer = 0
         visible = false
         xtal_died.emit(self)
+
+func _on_projectile_hit(hit: ProjectileHit):
+    take_damage(1)

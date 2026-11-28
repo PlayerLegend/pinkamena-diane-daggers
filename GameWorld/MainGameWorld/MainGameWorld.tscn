@@ -21,6 +21,7 @@
 [ext_resource type="BoidType" uid="uid://vfs5uauflrmo" path="res://BoidTypes/Skull1Type.tres" id="19_4phr6"]
 [ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="20_e3ypn"]
 [ext_resource type="BoidType" uid="uid://cvagjti2y45cp" path="res://BoidTypes/Skull3Type.tres" id="21_15qal"]
+[ext_resource type="Script" uid="uid://ctie8h6204yyg" path="res://GameWorld/MainGameWorld/boid_sim.gd" id="22_4phr6"]
 
 [sub_resource type="Environment" id="Environment_0lili"]
 background_mode = 1
@@ -88,11 +89,11 @@ boid_sim = NodePath("../BoidSim")
 [node name="DecalSubViewport" type="SubViewport" parent="." unique_id=892893044]
 size = Vector2i(2048, 2048)
 
-[node name="BoidSim" type="BoidSim" parent="." unique_id=1000670076 node_paths=PackedStringArray("boid_arrays", "boid_mmi")]
+[node name="BoidSim" type="BoidSim" parent="." unique_id=1000670076 node_paths=PackedStringArray("boid_mmi")]
 types = Array[BoidType]([ExtResource("19_4phr6"), ExtResource("20_e3ypn"), ExtResource("21_15qal")])
-boid_arrays = NodePath("BoidArrays")
 boid_mmi = NodePath("BoidMMI")
-
-[node name="BoidArrays" type="BoidArrays" parent="BoidSim" unique_id=298067663]
+script = ExtResource("22_4phr6")
 
 [node name="BoidMMI" type="BoidMMI" parent="BoidSim" unique_id=290663640]
+
+[connection signal="child_entered_tree" from="ProjectileParent" to="." method="_on_projectile_parent_child_entered_tree"]

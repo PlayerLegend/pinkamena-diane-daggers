@@ -62,3 +62,8 @@ func add_player(player: PlayerController):
     player.visible = true
     player.attack_power = 0
     arena.add_player(player)
+
+
+func _on_projectile_parent_child_entered_tree(node: Node) -> void:
+    if node is Projectile:
+        boid_sim.add_projectile(node)
