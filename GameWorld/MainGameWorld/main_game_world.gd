@@ -1,12 +1,12 @@
 class_name MainGameWorld
 extends GameWorld
 @export var arena: GameArena
+@export var boid_sim: BoidSimMainWorld
 
 @onready var omni_light_3d: OmniLight3D = $OmniLight3D
 
 @onready var _light_energy_target: float
 @onready var projectile_parent: Node3D = $ProjectileParent
-@export var boid_sim: BoidSim
 
 @export var menu_world: PackedScene
 #@export var game_over_screen: Control
