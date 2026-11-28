@@ -2,49 +2,39 @@ import argparse
 import os
 import subprocess
 import sys
-import signal
-from http.server import HTTPServer, SimpleHTTPRequestHandler
-import threading
 import time
-
-def parse_args():
-    parser = argparse.ArgumentParser(description='Host a local server and open it in Chromium incognito.')
-    parser.add_argument('directory', help='Directory to host')
-    return parser.parse_args()
-
-def start_server(directory):
-    os.chdir(directory)
-    server_address = ('', 8000)
-    httpd = HTTPServer(server_address, SimpleHTTPRequestHandler)
-    httpd.serve_forever()
-
-def open_browser():
-    return subprocess.Popen(['chromium-browser', '--incognito', 'http://localhost:8000/DianeDaggers.html'])
-
-def signal_handler(sig, frame):
-    sys.exit(0)
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+import threading
 
 def main():
-    args = parse_args()
-    
-    if not os.path.isdir(args.directory):
-        print(f"Error: {args.directory} is not a valid directory")
-        sys.exit(1)
-    
-    signal.signal(signal.SIGINT, signal_handler)
-    
-    server_thread = threading.Thread(target=start_server, args=(args.directory,))
-    server_thread.daemon = True
-    server_thread.start()
-    
-    time.sleep(1)  # Give server time to start
-    browser_process = open_browser()
-    
+    p = argparse.ArgumentParser()
+    p.add_argument('directory')
+    args = p.parse_args()
+
+    directory = os.path.abspath(args.directory)
+    if not os.path.isdir(directory):
+        sys.exit(f"Error: {directory} is not a valid directory")
+
+    handler = partial(SimpleHTTPRequestHandler, directory=directory)
     try:
-        browser_process.wait()
-        sys.exit(0)
+        httpd = ThreadingHTTPServer(('127.0.0.1', 8000), handler)
+    except OSError as e:
+        sys.exit(f"Could not bind port 8000: {e}")
+
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    print("Serving at http://127.0.0.1:8000/DianeDaggers.html")
+
+    subprocess.Popen(
+        ['chromium-browser', '--incognito', 'http://127.0.0.1:8000/DianeDaggers.html'],
+        stderr=subprocess.DEVNULL,
+    )
+
+    try:
+        while True:
+            time.sleep(1)
     except KeyboardInterrupt:
-        sys.exit(0)
+        httpd.shutdown()
 
 if __name__ == '__main__':
     main()
