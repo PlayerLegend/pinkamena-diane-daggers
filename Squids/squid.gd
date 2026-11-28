@@ -50,7 +50,7 @@ func spawn_boid(boid_type: BoidType):
     var offs = Vector3(randf_range(-1,1), 5, randf_range(-1,1)).normalized()
     var new_vel = 3 * offs
     var type_index = boid_sim.get_type_index(boid_type)
-    boid_sim.add_boid(type_index, new_xform.origin, new_xform.basis.get_rotation_quaternion(), new_vel, boid_type.health)
+    boid_sim.add_boid(type_index, new_xform, new_vel, boid_type.health)
 
 func attack_idle(delta: float):
     if not boid_sim:
