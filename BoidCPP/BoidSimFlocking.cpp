@@ -1,5 +1,6 @@
 #include "BoidSim.hpp"
 
+#include <algorithm>
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -13,7 +14,7 @@ Vector3 _steer_towards(Vector3 have_vel, Vector3 wishdir, float wishspeed) {
   return wishdir.normalized() * wishspeed - have_vel;
 }
 
-Vector3 _get_separation(BoidArrays &arrays, BoidID boid, const BoidType *type,
+Vector3 _get_separation(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
                         const std::vector<BoidID> &nearby) {
   Vector3 push_separation = Vector3{};
 
@@ -46,7 +47,7 @@ Vector3 _get_separation(BoidArrays &arrays, BoidID boid, const BoidType *type,
   return _steer_towards(arrays.vel[boid], push_separation, type->max_speed);
 }
 
-Vector3 _get_alignment(BoidArrays &arrays, BoidID boid, const BoidType *type,
+Vector3 _get_alignment(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
                        const std::vector<BoidID> &nearby) {
   Vector3 velocity_sum;
   for (auto other : nearby) {
@@ -58,7 +59,7 @@ Vector3 _get_alignment(BoidArrays &arrays, BoidID boid, const BoidType *type,
   return _steer_towards(arrays.vel[boid], velocity_sum, type->max_speed);
 }
 
-Vector3 _get_cohesion(BoidArrays &arrays, BoidID boid, const BoidType *type,
+Vector3 _get_cohesion(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
                       const std::vector<BoidID> &nearby) {
   Vector3 position_sum;
   int count = 0;
@@ -113,7 +114,7 @@ std::vector<Vector3> BoidSim::_get_chase_target_positions() {
 
 Vector3 _get_boid_pass_steering(const std::vector<BoidID> &nearby,
                                 BoidArrays &arrays, BoidID boid,
-                                const BoidType *type) {
+                                Ref<BoidType> type) {
   // FlockingSum::Sum sum = flocking_sum.get_sum(p.pos[boid]);
 
   Vector3 separation = _get_separation(arrays, boid, type, nearby);
@@ -148,56 +149,46 @@ void BoidSim::_compute_steering() {
 
   _sum_avoidance_push();
 
-  for (size_t type_index = 0, type_max = arrays.get_type_count();
-       type_index < type_max; type_index++) {
-    BoidArrays::Region region(arrays, type_index);
+  size_t boid_count = arrays.get_boid_count();
+  size_t iter_count = std::min((size_t)100, boid_count);
 
-    if (!region.type)
+  for (size_t i = 0; i < iter_count; i++) {
+    BoidID boid = boid_iteration_counter++ % boid_count;
+
+    Ref<BoidType> type = arrays.get_type(boid);
+
+    if (!type.is_valid())
       continue;
 
-    int iterations = region.count;
-    int iterations_limit = 200;
-    if (iterations > iterations_limit)
-      iterations = iterations_limit;
+    float floor = type->floor_height + type->radius_collision * 2.0;
 
-    float floor =
-        region.type->floor_height + region.type->radius_collision * 2.0;
+    float ceiling = type->ceiling_height;
 
-    float ceiling = region.type->ceiling_height;
+    Vector3 boid_pos = arrays.pos[boid];
+    const Vector3 &boid_vel = arrays.vel[boid];
 
-    for (int i = 0; i < iterations; i++) {
-      BoidID boid = region.get_boid();
+    arrays.get_nearby(nearby, boid_pos, BOID_NEIGHBOR_RADIUS);
 
-      Vector3 boid_pos = arrays.pos[boid];
-      const Vector3 &boid_vel = arrays.vel[boid];
+    Vector3 steer_flock = _get_boid_pass_steering(nearby, arrays, boid, type);
+    Vector3 steer_chase = _get_chase_steering(boid, type, chase_targets);
+    Vector3 steer_avoid =
+        _steer_towards(boid_vel, avoid_push[boid], type->max_speed) *
+        type->weight_avoidance;
+    avoid_push[boid] = Vector3{};
 
-      arrays.get_nearby(nearby, boid_pos, BOID_NEIGHBOR_RADIUS);
+    float height = boid_pos.y;
 
-      Vector3 steer_flock =
-          _get_boid_pass_steering(nearby, arrays, boid, region.type);
-      Vector3 steer_chase =
-          _get_chase_steering(boid, region.type, chase_targets);
-      Vector3 steer_avoid =
-          _steer_towards(boid_vel, avoid_push[boid], region.type->max_speed) *
-          region.type->weight_avoidance;
-      avoid_push[boid] = Vector3{};
+    Vector3 &steering = arrays.steer[boid];
 
-      float height = boid_pos.y;
+    steering = steer_flock + steer_chase + steer_avoid;
 
-      Vector3 &steering = arrays.steer[boid];
+    if (height < floor)
+      steering += _steer_towards(boid_vel, Vector3{0, 1, 0}, type->max_speed) *
+                  type->weight_floor;
 
-      steering = steer_flock + steer_chase + steer_avoid;
-
-      if (height < floor)
-        steering +=
-            _steer_towards(boid_vel, Vector3{0, 1, 0}, region.type->max_speed) *
-            region.type->weight_floor;
-
-      if (height > ceiling)
-        steering += _steer_towards(boid_vel, Vector3{0, -1, 0},
-                                   region.type->max_speed) *
-                    region.type->weight_ceiling;
-    }
+    if (height > ceiling)
+      steering += _steer_towards(boid_vel, Vector3{0, -1, 0}, type->max_speed) *
+                  type->weight_ceiling;
   }
 }
 
@@ -218,7 +209,7 @@ static bool _get_nearest_chase_target(Vector3 &out, Vector3 self,
   return result;
 }
 
-Vector3 BoidSim::_get_chase_steering(BoidID boid, const BoidType *type,
+Vector3 BoidSim::_get_chase_steering(BoidID boid, Ref<BoidType> type,
                                      const std::vector<Vector3> &targets) {
   Vector3 target;
   Vector3 pos = arrays.pos[boid];
@@ -252,54 +243,51 @@ void BoidSim::_compute_transforms(double delta) {
   if (!boid_mmi)
     return;
 
-  for (size_t type_index = 0; type_index < arrays.get_type_count();
-       type_index++) {
-    BoidArrays::Region region(arrays, type_index);
+  size_t boid_count = arrays.get_boid_count();
+  size_t iter_count = std::min((size_t)100, boid_count);
 
-    if (!region.type)
+  for (size_t i = 0; i < iter_count; i++) {
+    BoidID boid = boid_iteration_counter++ % boid_count;
+
+    // Transform3D boid_xform = arrays.pos[boid];
+
+    Ref<BoidType> type = arrays.get_type(boid);
+
+    if (!type.is_valid())
       continue;
 
-    boid_mmi->start_type(type_index);
+    Vector3 &boid_vel = arrays.vel[boid];
+    Vector3 new_velocity =
+        boid_vel + arrays.steer[boid].limit_length(type->max_force) * delta;
 
-    for (int boid = region.begin; boid < region.end; boid++) {
+    float height = arrays.pos[boid].y;
 
-      // Transform3D boid_xform = arrays.pos[boid];
-      Vector3 &boid_vel = arrays.vel[boid];
-      Vector3 new_velocity =
-          boid_vel +
-          arrays.steer[boid].limit_length(region.type->max_force) * delta;
+    if (height < type->floor_height + type->radius_collision &&
+        new_velocity.y < 0)
+      new_velocity.y = 0.1;
 
-      float height = arrays.pos[boid].y;
+    float speed = new_velocity.length();
 
-      if (height < region.type->floor_height + region.type->radius_collision &&
-          new_velocity.y < 0)
-        new_velocity.y = 0.1;
+    Vector3 dir;
+    if (speed > 0.001f)
+      dir = new_velocity / speed;
+    else
+      dir = arrays.rot[boid].xform(Vector3(0, 0, -1));
 
-      float speed = new_velocity.length();
+    new_velocity = dir * Math::clamp(speed, type->min_speed, type->max_speed);
 
-      Vector3 dir;
-      if (speed > 0.001f)
-        dir = new_velocity / speed;
-      else
-        dir = arrays.rot[boid].xform(Vector3(0, 0, -1));
+    arrays.vel[boid] = new_velocity;
+    arrays.set_pos(boid, arrays.pos[boid] + new_velocity * delta);
 
-      new_velocity = dir * Math::clamp(speed, region.type->min_speed,
-                                       region.type->max_speed);
+    Quaternion wish_rotation = _look_rotation(new_velocity);
 
-      arrays.vel[boid] = new_velocity;
-      arrays.set_pos(boid, arrays.pos[boid] + new_velocity * delta);
+    const float turn_slerp_fac =
+        1.0f - Math::exp(-type->turn_rate * (float)delta);
 
-      Quaternion wish_rotation = _look_rotation(new_velocity);
+    arrays.rot[boid] = arrays.rot[boid].slerp(wish_rotation, turn_slerp_fac);
 
-      const float turn_slerp_fac =
-          1.0f - Math::exp(-region.type->turn_rate * (float)delta);
-
-      arrays.rot[boid] = arrays.rot[boid].slerp(wish_rotation, turn_slerp_fac);
-
-      boid_mmi->set_transform(arrays.get_transform(boid));
-    }
-
-    boid_mmi->finish_type(type_index);
+    boid_mmi->set_transform(arrays.type_index[boid],
+                            arrays.get_transform(boid));
   }
 }
 
@@ -311,4 +299,5 @@ void BoidSim::_tick(double delta) {
 
   _compute_steering();
   _compute_transforms(delta);
+  boid_mmi->finish_frame();
 }

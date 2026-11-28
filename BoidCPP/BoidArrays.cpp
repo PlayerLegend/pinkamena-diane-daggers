@@ -5,15 +5,8 @@ using namespace godot;
 
 Ref<BoidState> BoidArrays::get_state(BoidID boid) {
   Ref<BoidState> result = memnew(BoidState);
-  int type_index = get_type_index(boid);
-  if (type_index < 0)
-    return nullptr;
 
-  BoidType *type = Object::cast_to<BoidType>(boid_types[type_index]);
-  if (!type)
-    return nullptr;
-
-  result->type = type;
+  result->type = get_type(boid);
   result->health = health[boid];
   result->transform = Transform3D(rot[boid], pos[boid]);
   result->velocity = vel[boid];
@@ -25,137 +18,74 @@ void BoidArrays::_move_boid(int from, int to) {
   if (from == to)
     return;
 
-  // Transform3D from_transform = transforms.get(from);
   rot[to] = rot[from];
   vel[to] = vel[from];
   health[to] = health[from];
   steer[to] = steer[from];
+  type_index[to] = type_index[from];
 
   nearby_lookup.unlink(to);
   set_pos(to, pos[from]);
   nearby_lookup.unlink(from);
 }
 
-BoidID BoidArrays::_new_boid_index(int type_index) {
-  const int type_count = (int)type_end.size();
-  if (type_index < 0 || type_index >= type_count || boid_count >= MAX_BOIDS)
-    return BOID_NULL;
-
-  int *ends = type_end.ptrw();
-
-  boid_count++;
-
-  for (int t = type_count - 1; t > type_index; t--) {
-    const int first = ends[t - 1]; // first boid of type t
-    const int past_last = ends[t]; // one past its last
-
-    // For a non-empty section, move its first boid to the end, which frees
-    // the slot at `first` for the previous type to grow into. An empty
-    // section needs no move, only a shift.
-    if (first != past_last)
-      _move_boid(first, past_last);
-
-    ends[t]++;
-  }
-
-  // The slot at the old end of our section is now free.
-  return ends[type_index]++;
-}
-
-BoidID BoidArrays::add_boid(int type_index, const Transform3D &transform,
+BoidID BoidArrays::add_boid(int type, const Transform3D &transform,
                             const Vector3 &v, int h) {
   if (boid_count >= MAX_BOIDS)
     return -1;
 
-  if (type_index >= boid_types.size() || type_index < 0)
+  if (type >= boid_types.size() || type < 0)
     return -1;
 
-  BoidID boid = _new_boid_index(type_index);
+  BoidID boid = boid_count;
 
   if (boid >= MAX_BOIDS)
     return -1;
+
+  boid_count++;
 
   set_transform(boid, transform);
   vel[boid] = v;
   health[boid] = h;
   steer[boid] = Vector3{};
+  type_index[boid] = type;
 
   return boid;
 }
 
-int BoidArrays::get_type_index(BoidID boid) const {
-  if (boid >= boid_count)
-    return -1;
-
-  for (int i = 0; i < type_count; i++) {
-    if (boid < type_end[i])
-      return i;
-  }
-
-  return -1;
-}
-
-BoidType *BoidArrays::get_type(BoidID boid) const {
-  const int type_index = get_type_index(boid);
-  if (type_index < 0 || type_index >= boid_types.size())
+Ref<BoidType> BoidArrays::get_type(BoidID boid) const {
+  const uint8_t type = type_index[boid];
+  if (type >= boid_types.size())
     return nullptr;
 
-  return Object::cast_to<BoidType>(boid_types[type_index]);
+  return boid_types[type];
 }
 
 void BoidArrays::remove_boid(BoidID boid) {
-  const int type = get_type_index(boid);
-  if (type < 0)
-    return;
-
-  const int type_count = (int)type_end.size();
-  int *ends = type_end.ptrw();
-
-  _move_boid(ends[type] - 1, boid);
-  ends[type]--;
-
-  for (int u = type + 1; u < type_count; u++) {
-    const int hole = ends[u - 1];
-    const int last = ends[u] - 1;
-
-    if (last > hole)
-      _move_boid(last, hole);
-
-    ends[u]--;
+  if (boid < boid_count) {
+    _move_boid(boid_count - 1, boid);
+    boid_count--;
   }
-
-  boid_count--;
-  nearby_lookup.unlink(boid_count);
 
   UtilityFunctions::print("Removed boid ", boid);
 }
 
-void BoidArrays::set_types(TypedArray<BoidType> types) {
+void BoidArrays::set_types(const TypedArray<const BoidType> &types) {
   if (boid_count != 0) {
     UtilityFunctions::push_warning("Second use of set_types ignored");
     return;
   }
 
-  boid_types = types;
+  boid_types.resize(0);
 
-  type_count = types.size();
-  type_end.resize(type_count);
-  type_iter.resize(type_count);
-  type_end.fill(0);
-  type_iter.fill(0);
+  for (auto value : types) {
+    Ref<BoidType> type_value = Object::cast_to<BoidType>(value);
+    if (type_value.is_valid())
+      boid_types.push_back(type_value);
+  }
 }
 
 BoidArrays::BoidArrays() : pos(w_pos) {
   for (Quaternion &q : rot)
     q = Quaternion(0, 0, 0, 1);
-}
-
-BoidArrays::Region::Region(BoidArrays &a, size_t index)
-    : type_index(index), iter(a.type_iter[index]) {
-
-  type = Object::cast_to<BoidType>(a.boid_types[index]);
-
-  begin = (index > 0) ? a.type_end[index - 1] : 0;
-  end = a.type_end[index];
-  count = end - begin;
 }

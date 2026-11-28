@@ -9,7 +9,7 @@ class BoidState : public RefCounted {
   GDCLASS(BoidState, RefCounted)
 
 public:
-  BoidType *type;
+  Ref<BoidType> type;
   int health = 0;
   Vector3 velocity;
   Transform3D transform;
@@ -19,7 +19,7 @@ public:
   void set_##N(T v) { N = v; }                                                 \
   T get_##N() const { return N; }
 
-  BOID_PROP(BoidType *, type)
+  BOID_PROP(Ref<BoidType>, type)
   BOID_PROP(int, health)
   BOID_PROP(Vector3, velocity)
   BOID_PROP(Transform3D, transform)

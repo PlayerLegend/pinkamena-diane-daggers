@@ -36,6 +36,7 @@ protected:
   static void _bind_methods();
 
 public:
+  size_t boid_iteration_counter;
   BoidArrays arrays;
   // BoidArrays *boid_arrays = nullptr;
   // void set_boid_arrays(BoidArrays *p);
@@ -52,7 +53,7 @@ public:
   int get_type_index(BoidType *type) const;
 
 private:
-  Vector3 _get_chase_steering(BoidID boid, const BoidType *type,
+  Vector3 _get_chase_steering(BoidID boid, Ref<BoidType> type,
                               const std::vector<Vector3> &targets);
 
   void _compute_steering();

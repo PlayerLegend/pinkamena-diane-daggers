@@ -22,12 +22,7 @@ private:
   NearbyLookup nearby_lookup;
   float *array_transform_floats_ptr;
 
-  TypedArray<BoidType> boid_types;
-
-  PackedInt32Array type_end; // last index of a type + 1
-  PackedInt32Array type_iter;
-
-  size_t type_count = 0;
+  std::vector<Ref<BoidType>> boid_types;
 
   BoidID _new_boid_index(int type_index);
   void _move_boid(int from, int to);
@@ -40,6 +35,7 @@ public:
   std::array<Vector3, MAX_BOIDS> vel;
   std::array<int, MAX_BOIDS> health;
   std::array<Vector3, MAX_BOIDS> steer;
+  std::array<uint8_t, MAX_BOIDS> type_index;
 
   void set_pos(BoidID boid, Vector3 p) {
     w_pos[boid] = p;
@@ -59,43 +55,24 @@ public:
     return Transform3D(Basis(rot[boid]), pos[boid]);
   }
 
-  size_t get_type_count() { return type_count; }
+  size_t get_type_count() { return boid_types.size(); }
   size_t get_boid_count() { return boid_count; }
 
   bool boid_is_valid(int boid) { return boid >= 0 && boid < boid_count; }
 
   NearbyLookup &get_nearby_lookup() { return nearby_lookup; }
-  int get_type_index(BoidID boid) const;
-  BoidType *get_type(BoidID boid) const;
+  Ref<BoidType> get_type(BoidID boid) const;
 
-  void set_types(TypedArray<BoidType> boid_types);
+  void set_types(const TypedArray<const BoidType> &boid_types);
 
   BoidID add_boid(int type_index, const Transform3D &transform,
                   const Vector3 &velocity, int health);
 
   void remove_boid(BoidID boid);
 
-  class Region {
-    friend BoidArrays;
-    int &iter;
-
-  public:
-    int type_index;
-    const BoidType *type;
-    size_t begin;
-    size_t end;
-    size_t count;
-
-    size_t get_boid() { return begin + (uint32_t)(iter++) % count; }
-
-    Region(BoidArrays &, size_t type_index);
-  };
-
 public:
   void clear() {
     boid_count = 0;
-    type_end.fill(0);
-    type_iter.fill(0);
     nearby_lookup = NearbyLookup();
   }
 

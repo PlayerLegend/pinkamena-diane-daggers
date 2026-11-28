@@ -62,9 +62,9 @@ int BoidSim::raycast(Vector3 origin, Vector3 direction) {
   BoidID boid;
 
   while ((boid = results.next()) < MAX_BOIDS) {
-    const BoidType *type = arrays.get_type(boid);
+    Ref<BoidType> type = arrays.get_type(boid);
 
-    if (!type)
+    if (!type.is_valid())
       continue;
 
     if ((arrays.pos[boid] - origin).length() < type->radius_collision)
