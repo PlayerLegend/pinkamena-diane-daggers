@@ -11,7 +11,6 @@ void BoidState::_bind_methods() {
   BIND_BOID_PROP(type, Variant::OBJECT, "type", PROPERTY_HINT_RESOURCE_TYPE,
                  "BoidType")
   BIND_BOID_PROP(health, Variant::INT, "health")
-  BIND_BOID_PROP(position, Variant::VECTOR3, "position")
   BIND_BOID_PROP(velocity, Variant::VECTOR3, "velocity")
-  BIND_BOID_PROP(rotation, Variant::VECTOR4, "rotation")
+  BIND_BOID_PROP(transform, Variant::TRANSFORM3D, "transform")
 }

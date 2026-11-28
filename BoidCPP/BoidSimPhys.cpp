@@ -35,14 +35,6 @@ inline bool ray_sphere_intersect(Vector3 origin, Vector3 dir, Vector3 center,
 // Requires: distance / 2 + radius_collision <= BOID_NEIGHBOR_RADIUS, since
 // only the cells around the ray's midpoint are searched.
 int BoidSim::raycast(Vector3 origin, Vector3 direction) {
-  if (!boid_arrays) {
-    static bool did_warn = false;
-    if (!did_warn) {
-      did_warn = true;
-      godot::UtilityFunctions::push_warning("boid_arrays is not set");
-    }
-    return -1;
-  }
 
   if (direction.is_zero_approx()) {
     UtilityFunctions::push_warning("Bad direction in raycast ", direction);
@@ -58,32 +50,28 @@ int BoidSim::raycast(Vector3 origin, Vector3 direction) {
 
   const Vector3 mid = origin + direction * (distance * 0.5f);
 
-  BoidArrays::Pointers p(*boid_arrays);
+  // BoidArrays::Pointers p(*boid_arrays);
 
   int best_boid = -1;
   float best_t = distance;
 
-  NearbyLookup &nearby_lookup = boid_arrays->get_nearby_lookup();
+  NearbyLookup &nearby_lookup = arrays.get_nearby_lookup();
 
   NearbyLookup::Results results(nearby_lookup, mid);
 
   BoidID boid;
 
   while ((boid = results.next()) < MAX_BOIDS) {
-    const int type_index = boid_arrays->type_of(boid);
-    if (type_index < 0)
-      continue;
+    const BoidType *type = arrays.get_type(boid);
 
-    const BoidType *type =
-        Object::cast_to<BoidType>(boid_arrays->boid_types[type_index]);
     if (!type)
       continue;
 
-    if ((p.pos[boid] - origin).length() < type->radius_collision)
+    if ((arrays.pos(boid) - origin).length() < type->radius_collision)
       return boid;
 
     float t;
-    if (ray_sphere_intersect(origin, direction, p.pos[boid],
+    if (ray_sphere_intersect(origin, direction, arrays.pos(boid),
                              type->radius_collision, best_t, t) &&
         t <= best_t) {
       best_t = t;
@@ -97,19 +85,16 @@ int BoidSim::raycast(Vector3 origin, Vector3 direction) {
 PackedInt32Array BoidSim::get_boids_in_near_radius(Vector3 position,
                                                    float radius) {
   PackedInt32Array result;
-  if (!boid_arrays)
-    return result;
 
   const float radius_squared = radius * radius;
 
-  NearbyLookup &nearby_lookup = boid_arrays->get_nearby_lookup();
-  BoidArrays::Pointers p(*boid_arrays);
+  NearbyLookup &nearby_lookup = arrays.get_nearby_lookup();
 
   NearbyLookup::Results results(nearby_lookup, position);
 
   BoidID boid;
   while ((boid = results.next()) < MAX_BOIDS) {
-    if (p.pos[boid].distance_squared_to(position) <= radius_squared)
+    if (arrays.pos(boid).distance_squared_to(position) <= radius_squared)
       result.push_back((int)boid);
   }
 

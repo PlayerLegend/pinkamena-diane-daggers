@@ -20,8 +20,7 @@ private:
   std::array<Vector3, MAX_BOIDS> avoid_push = {};
 
 public:
-  int add_boid(int type_index, Vector3 pos, Quaternion r, Vector3 velocity,
-               int health);
+  int add_boid(int type_index, Transform3D, Vector3 velocity, int health);
 
   void remove(int boid);
 
@@ -37,9 +36,10 @@ protected:
   static void _bind_methods();
 
 public:
-  BoidArrays *boid_arrays = nullptr;
-  void set_boid_arrays(BoidArrays *p);
-  BoidArrays *get_boid_arrays() const { return boid_arrays; }
+  BoidArrays arrays;
+  // BoidArrays *boid_arrays = nullptr;
+  // void set_boid_arrays(BoidArrays *p);
+  // BoidArrays *get_boid_arrays() const { return boid_arrays; }
 
   BoidMMI *boid_mmi = nullptr;
   void set_boid_mmi(BoidMMI *p);
@@ -52,18 +52,17 @@ public:
   int get_type_index(BoidType *type) const;
 
 private:
-  Vector3 _get_chase_steering(BoidArrays::Pointers &p, BoidID boid,
-                              const BoidType *type,
+  Vector3 _get_chase_steering(BoidID boid, const BoidType *type,
                               const std::vector<Vector3> &targets);
 
-  void _compute_steering(BoidArrays::Pointers &p);
+  void _compute_steering();
 
-  void _compute_transforms(BoidArrays::Pointers &p, double delta);
+  void _compute_transforms(double delta);
   void _tick(double delta);
 
   std::vector<Vector3> _get_chase_target_positions();
   std::vector<Vector3> _get_avoid_target_positions();
-  void _sum_avoidance_push(BoidArrays::Pointers &p, NearbyLookup &nearby);
+  void _sum_avoidance_push();
 
 public:
   BoidSim();
@@ -71,8 +70,17 @@ public:
 
   void _physics_process(double delta) override;
 
-  int get_health(int boid);
-  void set_health(int boid, int health);
+  int get_health(int boid) {
+    if (arrays.boid_is_valid(boid))
+      return arrays.health(boid);
+    return 0;
+  }
+
+  void set_health(int boid, int health) {
+    if (arrays.boid_is_valid(boid))
+      arrays.health(boid) = health;
+  }
+
   void set_flash(int boid, double flash_time);
 };
 } // namespace godot

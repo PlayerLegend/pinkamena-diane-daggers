@@ -15,17 +15,13 @@
 #include <godot_cpp/variant/vector4.hpp>
 
 namespace godot {
-class BoidArrays : public Node {
-  GDCLASS(BoidArrays, Node)
-
-protected:
-  static void _bind_methods();
+class BoidArrays {
 
 private:
   BoidID boid_count = 0;
   NearbyLookup nearby_lookup;
-  PackedFloat32Array array_transform_floats;
   float *array_transform_floats_ptr;
+  BoidTransforms transforms;
   std::array<Vector3, MAX_BOIDS> array_velocity;
   std::array<int, MAX_BOIDS> array_health;
   std::array<Vector3, MAX_BOIDS> array_steering;
@@ -41,19 +37,28 @@ private:
   void _move_boid(int from, int to);
 
 public:
-  void refresh_pointers() {
-    array_transform_floats_ptr = array_transform_floats.ptrw();
-  }
+  void set_transform(BoidID boid, const Transform3D &new_xform) {
 
-  void set_transform(BoidID boid, const Transform3D &new_xform);
-  Transform3D get_transform(BoidID boid);
+    transforms.set(boid, new_xform);
+    nearby_lookup.insert(boid, new_xform.get_origin());
+  }
+  void get_nearby(std::vector<BoidID> &dest, Vector3 position, double radius) {
+    NearbyLookup::Results results(nearby_lookup, position);
+    results.fill_vector(dest, transforms, radius);
+  }
+  Transform3D get_transform(BoidID boid) { return transforms.get(boid); }
+  Vector3 pos(BoidID boid) { return transforms.pos(boid); }
   Vector3 &vel(BoidID boid) { return array_velocity[boid]; }
   int &health(BoidID boid) { return array_health[boid]; }
   Vector3 &steering(BoidID boid) { return array_steering[boid]; }
   size_t get_type_count() { return type_count; }
+  size_t get_boid_count() { return boid_count; }
+
+  bool boid_is_valid(int boid) { return boid >= 0 && boid < boid_count; }
 
   NearbyLookup &get_nearby_lookup() { return nearby_lookup; }
-  int type_of(BoidID boid) const;
+  int get_type_index(BoidID boid) const;
+  BoidType *get_type(BoidID boid) const;
 
   void set_types(TypedArray<BoidType> boid_types);
 

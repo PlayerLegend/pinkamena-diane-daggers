@@ -8,28 +8,19 @@ BoidSim::BoidSim() {}
 
 BoidSim::~BoidSim() {}
 
-int BoidSim::add_boid(int t, Vector3 pos, Quaternion r, Vector3 vel, int hp) {
-  if (!boid_arrays) {
-    static bool did_warn = false;
-    if (!did_warn) {
-      did_warn = true;
-      UtilityFunctions::push_warning("Missing BoidArrays in BoidSim");
-    }
-    return -1;
-  }
+int BoidSim::add_boid(int t, Transform3D xform, Vector3 vel, int hp) {
 
-  BoidID id = boid_arrays->add_boid(t, pos, r, vel, hp);
+  BoidID id = arrays.add_boid(t, xform, vel, hp);
   return id == BOID_NULL ? -1 : (int)id;
 }
+
 void BoidSim::remove(int boid) {
-  if (!boid_arrays)
-    return;
 
   if (boid >= 0 && boid < MAX_BOIDS) {
 
-    Ref<BoidState> state = boid_arrays->get_state(boid);
+    Ref<BoidState> state = arrays.get_state(boid);
 
-    boid_arrays->remove_boid(boid);
+    arrays.remove_boid(boid);
 
     if (state.is_valid()) {
       UtilityFunctions::print("Emit removed boid signal");
@@ -38,28 +29,10 @@ void BoidSim::remove(int boid) {
   }
 }
 void BoidSim::clear() {
-  if (boid_arrays)
-    boid_arrays->clear();
+  arrays.clear();
+
   if (boid_mmi)
     boid_mmi->clear();
-}
-
-int BoidSim::get_health(int boid) {
-  if (!boid_arrays)
-    return 0;
-  if (boid < 0 || boid >= (int)boid_arrays->get_boid_count())
-    return 0;
-  BoidArrays::Pointers p(*boid_arrays);
-  return p.health[boid];
-}
-
-void BoidSim::set_health(int boid, int health) {
-  if (!boid_arrays)
-    return;
-  if (boid < 0 || boid >= (int)boid_arrays->get_boid_count())
-    return;
-  BoidArrays::Pointers p(*boid_arrays);
-  p.health[boid] = health;
 }
 
 void BoidSim::set_flash(int boid, double flash_time) {
@@ -84,10 +57,6 @@ void BoidSim::set_types(TypedArray<BoidType> t) {
   types = t;
   _apply_types();
 }
-void BoidSim::set_boid_arrays(BoidArrays *p) {
-  boid_arrays = p;
-  _apply_types();
-}
 void BoidSim::set_boid_mmi(BoidMMI *p) {
   boid_mmi = p;
   _apply_types();
@@ -96,16 +65,15 @@ void BoidSim::set_boid_mmi(BoidMMI *p) {
 void BoidSim::_apply_types() {
   if (types.is_empty())
     return;
-  if (boid_arrays)
-    boid_arrays->set_types(types);
+  arrays.set_types(types);
   if (boid_mmi)
     boid_mmi->set_types(types);
 }
 
 void BoidSim::_bind_methods() {
-  ClassDB::bind_method(D_METHOD("add_boid", "type_index", "pos", "rotation",
-                                "velocity", "health"),
-                       &BoidSim::add_boid);
+  ClassDB::bind_method(
+      D_METHOD("add_boid", "type_index", "transform", "velocity", "health"),
+      &BoidSim::add_boid);
   ClassDB::bind_method(D_METHOD("remove", "boid"), &BoidSim::remove);
   ClassDB::bind_method(D_METHOD("raycast", "origin", "direction"),
                        &BoidSim::raycast);
@@ -116,13 +84,6 @@ void BoidSim::_bind_methods() {
                                 String::num_int64(PROPERTY_HINT_RESOURCE_TYPE) +
                                 ":BoidType"),
                "set_types", "get_types");
-
-  ClassDB::bind_method(D_METHOD("set_boid_arrays", "boid_arrays"),
-                       &BoidSim::set_boid_arrays);
-  ClassDB::bind_method(D_METHOD("get_boid_arrays"), &BoidSim::get_boid_arrays);
-  ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "boid_arrays",
-                            PROPERTY_HINT_NODE_TYPE, "BoidArrays"),
-               "set_boid_arrays", "get_boid_arrays");
 
   ClassDB::bind_method(D_METHOD("set_boid_mmi", "boid_mmi"),
                        &BoidSim::set_boid_mmi);

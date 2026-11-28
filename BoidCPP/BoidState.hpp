@@ -21,9 +21,8 @@ public:
 
   BOID_PROP(BoidType *, type)
   BOID_PROP(int, health)
-  BOID_PROP(Vector3, position)
   BOID_PROP(Vector3, velocity)
-  BOID_PROP(Quaternion, rotation)
+  BOID_PROP(Transform3D, transform)
 #undef BOID_PROP
 };
 } // namespace godot
