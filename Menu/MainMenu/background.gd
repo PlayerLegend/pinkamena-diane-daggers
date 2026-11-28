@@ -28,7 +28,7 @@ func _physics_process(delta: float) -> void:
                 randf_range(-1,1)
             ) * PI
         )
-        var boid = boid_sim.add_boid(type_index, boid_position, boid_rotation,Vector3.ZERO, boid_type.health)
+        var boid = boid_sim.add_boid(type_index, Transform3D(boid_rotation, boid_position),Vector3.ZERO, boid_type.health)
         print("Added boid ", boid, " type index ", type_index)
     else:
         boid_cooldown -= delta
