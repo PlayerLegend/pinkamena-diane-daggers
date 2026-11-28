@@ -1,18 +1,25 @@
 class_name WeaponLettersStream
 extends WeaponLetters
 
-var rate: float = 20.0
+var rate: float = 1000.0
 var cooldown: float
 
+var shot_delta = 1.0 / rate
+
+var count = 0
+
 func _process(delta: float):
-    cooldown = max(0, cooldown - delta)
+    if cooldown < shot_delta:
+        cooldown += delta
 
 func _can_fire() -> bool:
-    if cooldown > 0:
+    if cooldown < 0:
+        print("Exhausted after ", count)
+        count = 0
         return false
-        
+    count += 1
     return true
 
 func _after_fire(_projectile: Node):
-    cooldown = 1.0 / rate
+    cooldown -= shot_delta
     

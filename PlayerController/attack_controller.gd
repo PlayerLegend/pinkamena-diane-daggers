@@ -38,10 +38,9 @@ func _fire_stream():
         return
     for child in get_children():
         if child is WeaponLettersStream:
-            if not child.can_fire():
-                continue
             child.projectile_parent = projectile_parent
-            child.fire()
+            while child.can_fire():
+                child.fire()
             break
 
 
