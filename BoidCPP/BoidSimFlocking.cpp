@@ -1,6 +1,7 @@
 #include "BoidSim.hpp"
 
 #include <algorithm>
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -150,7 +151,7 @@ void BoidSim::_compute_steering() {
   _sum_avoidance_push();
 
   size_t boid_count = arrays.get_boid_count();
-  size_t iter_count = std::min((size_t)100, boid_count);
+  size_t iter_count = std::min((size_t)200, boid_count);
 
   for (size_t i = 0; i < iter_count; i++) {
     BoidID boid = boid_iteration_counter++ % boid_count;
@@ -243,13 +244,7 @@ void BoidSim::_compute_transforms(double delta) {
   if (!boid_mmi)
     return;
 
-  size_t boid_count = arrays.get_boid_count();
-  size_t iter_count = std::min((size_t)100, boid_count);
-
-  for (size_t i = 0; i < iter_count; i++) {
-    BoidID boid = boid_iteration_counter++ % boid_count;
-
-    // Transform3D boid_xform = arrays.pos[boid];
+  for (size_t boid = 0, max = arrays.get_boid_count(); boid < max; boid++) {
 
     Ref<BoidType> type = arrays.get_type(boid);
 
@@ -291,13 +286,15 @@ void BoidSim::_compute_transforms(double delta) {
   }
 }
 
-void BoidSim::_tick(double delta) {
-
-  tick++;
-  // if (tick % 10 == 0)
-  // boid_arrays->set_flocking_sums(flocking_sum);
-
+void BoidSim::_physics_process(double delta) {
+  if (Engine::get_singleton()->is_editor_hint())
+    return;
   _compute_steering();
+}
+
+void BoidSim::_process(double delta) {
+  if (Engine::get_singleton()->is_editor_hint())
+    return;
   _compute_transforms(delta);
   boid_mmi->finish_frame();
 }

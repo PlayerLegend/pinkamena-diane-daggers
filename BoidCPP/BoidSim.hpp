@@ -70,6 +70,7 @@ public:
   ~BoidSim();
 
   void _physics_process(double delta) override;
+  void _process(double delta) override;
 
   int get_health(int boid) {
     if (arrays.boid_is_valid(boid))

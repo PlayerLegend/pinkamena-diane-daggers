@@ -3,7 +3,6 @@
 
 using namespace godot;
 
-#include <godot_cpp/classes/engine.hpp>
 BoidSim::BoidSim() {}
 
 BoidSim::~BoidSim() {}
@@ -109,10 +108,4 @@ void BoidSim::_bind_methods() {
   ADD_SIGNAL(MethodInfo("boid_removed",
                         PropertyInfo(Variant::OBJECT, "boid_state",
                                      PROPERTY_HINT_NONE, "BoidState")));
-}
-
-void BoidSim::_physics_process(double delta) {
-  if (Engine::get_singleton()->is_editor_hint())
-    return;
-  _tick(delta);
 }
