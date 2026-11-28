@@ -87,14 +87,11 @@ omni_range = 5.735613
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Background" unique_id=2113383334]
 environment = SubResource("Environment_eqvia")
 
-[node name="BoidSim" type="BoidSim" parent="Background" unique_id=1336877118 node_paths=PackedStringArray("boid_arrays", "boid_mmi")]
+[node name="BoidSim" type="BoidSim" parent="Background" unique_id=1336877118 node_paths=PackedStringArray("boid_mmi")]
 types = Array[BoidType]([ExtResource("7_eqvia")])
-boid_arrays = NodePath("BoidArrays")
 boid_mmi = NodePath("BoidMMI")
 
 [node name="BoidMMI" type="BoidMMI" parent="Background/BoidSim" unique_id=1855478051]
-
-[node name="BoidArrays" type="BoidArrays" parent="Background/BoidSim" unique_id=1222639596]
 
 [connection signal="pressed" from="VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="net_connect" from="VBoxContainer/Network" to="." method="_on_network_net_connect"]
