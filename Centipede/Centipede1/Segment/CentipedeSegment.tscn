@@ -7,6 +7,7 @@
 radius = 0.50146484
 
 [node name="CentipedeSegment" type="AnimatableBody3D" unique_id=560210210]
+sync_to_physics = false
 script = ExtResource("1_pspmy")
 
 [node name="XtalTarget" parent="." unique_id=1797207347 instance=ExtResource("2_haxpm")]
