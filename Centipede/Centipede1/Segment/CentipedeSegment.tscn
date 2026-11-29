@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://cqbeyffithmai"]
+
+[ext_resource type="Script" uid="uid://c1jk68nrlklb3" path="res://Centipede/Centipede1/Segment/centipede_segment.gd" id="1_pspmy"]
+[ext_resource type="PackedScene" uid="uid://c0kp5ysyaagut" path="res://Xtal/XtalTarget.tscn" id="2_haxpm"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_q8hc1"]
+radius = 0.50146484
+
+[node name="CentipedeSegment" type="AnimatableBody3D" unique_id=560210210]
+script = ExtResource("1_pspmy")
+
+[node name="XtalTarget" parent="." unique_id=1797207347 instance=ExtResource("2_haxpm")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.16018078, 0.097112924)
+health = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=128805959]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_q8hc1")

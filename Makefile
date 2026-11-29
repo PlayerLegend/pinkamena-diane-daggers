@@ -1,6 +1,7 @@
 BLENDER       ?= blender
 OBJ_EXPORT_SCRIPT ?= blender-obj-export.py
 GLB_EXPORT_SCRIPT ?= blender-glb-export.py
+VAT_EXPORT_SCRIPT ?= blender-vat-glb-export.py
 
 PROJECT_NAME = 'DianeDaggers'
 
@@ -19,31 +20,31 @@ OBJ_BLEND_FILES ?= \
 	Skulls/Skull4/skull4.blend \
 	Squids/Squid1/squid1.blend \
 	Squids/Squid2/squid2.blend \
+	Centipede/Centipede1/Head/Centipede1Head.blend \
 
 GLB_BLEND_FILES ?= \
-	Centipede/Centipede1/CentipedeHead.blend \
-	Centipede/Centipede1/CentipedeSegment.blend \
 	PlayerController/Hoof.blend \
 	Blend/PinkiePie/PinkiePie.blend
 
+VAT_BLEND_FILES := \
+	Centipede/Centipede1/Segment/Centipede1Segment.blend
+
 OBJ_FILES := $(OBJ_BLEND_FILES:.blend=.obj)
 GLB_FILES := $(GLB_BLEND_FILES:.blend=.glb)
+VAT_FILES := $(VAT_BLEND_FILES:.blend=.glb)
 
-OTHER_GLB := \
-	Centipede/Centipede1/CentipedeSegment.glb
 
-all: $(OBJ_FILES) $(GLB_FILES)
+all: $(OBJ_FILES) $(GLB_FILES) $(VAT_FILES)
 	@echo $(OBJ_FILES)
 
-test: Centipede/Centipede1/CentipedeSegment.glb
-Centipede/Centipede1/CentipedeSegment.glb: Centipede/Centipede1/CentipedeSegment.blend
-	blender -b "$<" --python blender-vat-glb-export.py -- "$@"
+$(GLB_FILES): %.glb: %.blend $(GLB_EXPORT_SCRIPT)
+	$(BLENDER) --background "$<" --python $(GLB_EXPORT_SCRIPT) -- "$@"
+
+$(VAT_FILES): %.glb: %.blend $(VAT_EXPORT_SCRIPT)
+	$(BLENDER) --background "$<" --python $(VAT_EXPORT_SCRIPT) -- "$@"
 
 %.obj: %.blend $(EXPORT_SCRIPT)
 	$(BLENDER) --background "$<" --python $(OBJ_EXPORT_SCRIPT) -- "$@"
-
-%.glb: %.blend $(EXPORT_SCRIPT)
-	$(BLENDER) --background "$<" --python $(GLB_EXPORT_SCRIPT) -- "$@"
 
 web: build
 	@mkdir -p $(dir $(EXPORT_WEB_TARGET))

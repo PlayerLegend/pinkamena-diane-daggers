@@ -54,6 +54,7 @@ theme/custom="uid://yoxiy2q5374h"
 [netfox]
 
 autoconnect/enabled=false
+time/tickrate=20
 
 [physics]
 

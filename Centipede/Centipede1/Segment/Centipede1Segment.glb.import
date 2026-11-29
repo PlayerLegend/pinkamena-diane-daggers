@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://uxq2q1xp0n8t"
-path="res://.godot/imported/CentipedeHead.glb-3c4468b828d287da9be07b46c72bdd01.scn"
+uid="uid://c453frxno4kkq"
+path="res://.godot/imported/Centipede1Segment.glb-92472a401bb8a2b4a3c68b7994553b1f.scn"
 
 [deps]
 
-source_file="res://Centipede/Centipede1/CentipedeHead.glb"
-dest_files=["res://.godot/imported/CentipedeHead.glb-3c4468b828d287da9be07b46c72bdd01.scn"]
+source_file="res://Centipede/Centipede1/Segment/Centipede1Segment.glb"
+dest_files=["res://.godot/imported/Centipede1Segment.glb-92472a401bb8a2b4a3c68b7994553b1f.scn"]
 
 [params]
 
@@ -39,7 +39,19 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"meshes": {
+"Centipede1Segment_Circle_002": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://Centipede/Centipede1/Segment/Centipede1Segment.res",
+"save_to_file/path": "uid://cfmg2puqu4e3k"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

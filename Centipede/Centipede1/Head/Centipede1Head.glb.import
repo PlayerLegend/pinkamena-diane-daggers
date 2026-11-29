@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dbau4jtvhhbg4"
-path="res://.godot/imported/CentipedeSegment.glb-95d41950043a22dffe6ae579eb10eb0a.scn"
+uid="uid://uxq2q1xp0n8t"
+path="res://.godot/imported/Centipede1Head.glb-775e388c1e4333d01420f1cbdac8f5a0.scn"
 
 [deps]
 
-source_file="res://Centipede/Centipede1/CentipedeSegment.glb"
-dest_files=["res://.godot/imported/CentipedeSegment.glb-95d41950043a22dffe6ae579eb10eb0a.scn"]
+source_file="res://Centipede/Centipede1/Head/Centipede1Head.glb"
+dest_files=["res://.godot/imported/Centipede1Head.glb-775e388c1e4333d01420f1cbdac8f5a0.scn"]
 
 [params]
 

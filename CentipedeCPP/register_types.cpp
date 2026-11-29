@@ -1,6 +1,7 @@
 #include "register_types.hpp"
 
 #include "Centipede.hpp"
+#include "CentipedeConfig.hpp"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -15,6 +16,7 @@ void initialize_centipede(ModuleInitializationLevel p_level) {
   }
 
   GDREGISTER_CLASS(Centipede);
+  GDREGISTER_CLASS(CentipedeConfig);
 }
 
 void uninitialize_centipede(ModuleInitializationLevel p_level) {

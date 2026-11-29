@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cp2jqhygy4rs6"
-path.s3tc="res://.godot/imported/CentipedeHead_mane squiggles.png-64502ecabd9ba30e81eb4a0a96076617.s3tc.ctex"
+uid="uid://n0fuy33j5vdj"
+path.s3tc="res://.godot/imported/Centipede1Segment_Centipede1Segment.png-f5e3ef6a8c361b93e2a10325150e6ba8.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "5aab87f840e507915987697cdd202554"
+"md5": "8a4a7519671687ffd995e76011344789"
 }
 
 [deps]
 
-source_file="res://Centipede/Centipede1/CentipedeHead_mane squiggles.png"
-dest_files=["res://.godot/imported/CentipedeHead_mane squiggles.png-64502ecabd9ba30e81eb4a0a96076617.s3tc.ctex"]
+source_file="res://Centipede/Centipede1/Segment/Centipede1Segment_Centipede1Segment.png"
+dest_files=["res://.godot/imported/Centipede1Segment_Centipede1Segment.png-f5e3ef6a8c361b93e2a10325150e6ba8.s3tc.ctex"]
 
 [params]
 

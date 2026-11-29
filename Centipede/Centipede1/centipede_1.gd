@@ -19,9 +19,11 @@ func _helper_find_player() -> PlayerController:
                 dist = player_dist
     return result
 
+func _process(_delta: float):
+    advance()
+
 func _rollback_tick(delta: float, _tick, _is_fresh):
-    
-    
+
     if not is_multiplayer_authority() and _is_fresh:
         return
     

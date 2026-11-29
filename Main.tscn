@@ -51,7 +51,7 @@ color = Color(0, 0, 0, 1)
 
 [node name="Screen" parent="." unique_id=1531499629 node_paths=PackedStringArray("main_menu", "game_world_manager") instance=ExtResource("19_2gh4u")]
 material = SubResource("ShaderMaterial_2gh4u")
-render_height = 240
+render_height = 216
 main_menu = NodePath("../MainMenu")
 game_world_manager = NodePath("../GameWorldManager")
 

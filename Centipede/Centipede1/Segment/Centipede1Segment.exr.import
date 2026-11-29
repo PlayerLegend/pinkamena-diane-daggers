@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3ix3xxx1gig2"
-path="res://.godot/imported/CentipedeSegment_n.exr-0b5a474525f98db831c5d9add20a297d.ctex"
+uid="uid://6akx8ljmy4qa"
+path="res://.godot/imported/Centipede1Segment.exr-10be4636a58810c2ccb482bbc320c542.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Centipede/Centipede1/CentipedeSegment_n.exr"
-dest_files=["res://.godot/imported/CentipedeSegment_n.exr-0b5a474525f98db831c5d9add20a297d.ctex"]
+source_file="res://Centipede/Centipede1/Segment/Centipede1Segment.exr"
+dest_files=["res://.godot/imported/Centipede1Segment.exr-10be4636a58810c2ccb482bbc320c542.ctex"]
 
 [params]
 
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

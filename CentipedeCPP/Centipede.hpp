@@ -1,10 +1,14 @@
 #pragma once
 
+#include "CentipedeConfig.hpp"
+#include <godot_cpp/classes/multi_mesh.hpp>
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/script.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
+#include <unordered_map>
+
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <vector>
 
@@ -41,6 +45,8 @@ class Centipede : public Node3D {
   void send_recent(size_t);
   void receive_recent();
 
+  TypedArray<CentipedeConfig> config;
+
   TargetRing targets;
 
   double segment_spacing = 1.0;
@@ -51,6 +57,8 @@ class Centipede : public Node3D {
   void advance_targets();
   void advance_children();
   void setup_arrays();
+
+  void set_mmi_transforms();
 
 public:
   int head_index = 0;
@@ -82,6 +90,32 @@ public:
 
 protected:
   static void _bind_methods();
+
+  struct MMIRef {
+    int count = 0;
+    Ref<MultiMesh> multimesh;
+
+    void set_transform(Transform3D t) {
+      multimesh->set_instance_transform(count++, t);
+    }
+
+    void finish_frame() {
+      multimesh->set_visible_instance_count(count);
+      count = 0;
+    }
+  };
+
+  std::unordered_map<uint64_t, MMIRef> mesh_mmi;
+  std::unordered_map<uint64_t, MMIRef *> node_mmi;
+
+public:
+#define PROP(T, N)                                                             \
+  void set_##N(T v) { N = v; }                                                 \
+  T get_##N() const { return N; }
+
+  PROP(TypedArray<CentipedeConfig>, config)
+
+#undef PROP
 };
 
 } // namespace godot

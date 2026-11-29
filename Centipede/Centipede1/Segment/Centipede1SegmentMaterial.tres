@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bg1hj6fkt055t"]
+
+[ext_resource type="Shader" uid="uid://umv04ygwnuud" path="res://Centipede/centipede_segment.gdshader" id="1_xn2tu"]
+[ext_resource type="Texture2D" uid="uid://bx3evbxivhwcy" path="res://Centipede/Centipede1/Segment/Centipede1Segment.png" id="2_4laiv"]
+[ext_resource type="Texture2D" uid="uid://fahcfpxs7x1q" path="res://Centipede/Centipede1/Segment/Centipede1Segment_n.exr" id="2_n16qd"]
+[ext_resource type="Texture2D" uid="uid://6akx8ljmy4qa" path="res://Centipede/Centipede1/Segment/Centipede1Segment.exr" id="3_4laiv"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_xn2tu")
+shader_parameter/vat_positions = ExtResource("3_4laiv")
+shader_parameter/vat_normals = ExtResource("2_n16qd")
+shader_parameter/albedo_texture = ExtResource("2_4laiv")

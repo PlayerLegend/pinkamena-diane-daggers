@@ -2,10 +2,13 @@
 #include <algorithm>
 
 #include <godot_cpp/classes/engine.hpp>
+#include <godot_cpp/classes/multi_mesh_instance3d.hpp>
 
 using namespace godot;
 
 void Centipede::ready() {
+
+  std::unordered_map<Mesh *, int> instance_count;
 
   if (Engine::get_singleton()->is_editor_hint())
     return;
@@ -17,6 +20,50 @@ void Centipede::ready() {
   }
 
   set_as_top_level(true);
+
+  for (Ref<CentipedeConfig> row : config) {
+
+    if (!row.is_valid())
+      continue;
+
+    if (!row->mesh.is_valid())
+      continue;
+
+    if (!row->scene.is_valid())
+      continue;
+
+    MMIRef &ref = mesh_mmi[row->mesh->get_rid().get_id()];
+
+    if (!ref.multimesh.is_valid()) {
+      ref.multimesh.instantiate();
+      ref.multimesh->set_transform_format(MultiMesh::TRANSFORM_3D);
+      ref.multimesh->set_use_colors(false);
+      ref.multimesh->set_use_custom_data(false);
+      ref.multimesh->set_mesh(row->mesh);
+      ref.multimesh->set_visible_instance_count(0);
+
+      MultiMeshInstance3D *mmi = memnew(MultiMeshInstance3D);
+      mmi->set_multimesh(ref.multimesh);
+      if (row->material.is_valid())
+        mmi->set_material_override(row->material);
+      add_child(mmi, false, INTERNAL_MODE_BACK);
+      mmi->set_as_top_level(true);
+    }
+
+    for (int i = 0; i < row->count; i++) {
+
+      instance_count[row->mesh.ptr()]++;
+
+      Node *new_scene = row->scene->instantiate();
+      node_mmi[new_scene->get_instance_id()] = &ref;
+      add_child(new_scene);
+    }
+  }
+
+  for (auto pair : instance_count)
+    mesh_mmi[pair.first->get_rid().get_id()].multimesh->set_instance_count(
+        instance_count[pair.first]);
+
   setup_arrays();
   setup_multiplayer();
 }
@@ -157,17 +204,32 @@ void Centipede::advance_children() {
     if (!child)
       continue;
 
+    auto pair = node_mmi.find(child->get_instance_id());
+
     if (!did_set_head) {
       did_set_head = true;
       child->set_global_transform(get_global_transform());
+      if (pair != node_mmi.end())
+        pair->second->set_transform(get_global_transform());
       continue;
     }
 
     size_t prev = i + head_index;
     size_t next = prev + 1;
-    child->set_global_transform(targets[next].lerp(targets[prev], fac));
+    Transform3D new_xform = targets[next].lerp(targets[prev], fac);
+    child->set_global_transform(new_xform);
+
     i++;
+
+    if (pair == node_mmi.end())
+      continue;
+
+    if (pair != node_mmi.end())
+      pair->second->set_transform(new_xform);
   }
+
+  for (auto &pair : mesh_mmi)
+    pair.second.finish_frame();
 }
 
 void Centipede::advance() {
@@ -209,6 +271,15 @@ void Centipede::_bind_methods() {
                "set_recent_rotations", "get_recent_rotations");
   ADD_PROPERTY(PropertyInfo(Variant::INT, "head_index"), "set_head_index",
                "get_head_index");
+
+  ClassDB::bind_method(D_METHOD("set_config", "config"),
+                       &Centipede::set_config);
+  ClassDB::bind_method(D_METHOD("get_config"), &Centipede::get_config);
+  ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "config", PROPERTY_HINT_TYPE_STRING,
+                            String::num(Variant::OBJECT) + "/" +
+                                String::num(PROPERTY_HINT_RESOURCE_TYPE) +
+                                ":CentipedeConfig"),
+               "set_config", "get_config");
 }
 
 Node *Centipede::instantiate_global_class(const StringName &name) {
