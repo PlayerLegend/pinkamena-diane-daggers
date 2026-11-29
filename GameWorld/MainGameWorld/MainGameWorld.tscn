@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://byuu4u3gn4vmi" path="res://StaticMeshManager/StaticMeshManager.tscn" id="7_4hsto"]
 [ext_resource type="Script" uid="uid://euu43r4wd805" path="res://GameWorld/MainGameWorld/drop_spawner.gd" id="8_l5122"]
 [ext_resource type="PackedScene" uid="uid://cp3pewe063a34" path="res://Gibs/Cupcake/CupcakeGib.tscn" id="9_0xjj3"]
+[ext_resource type="Material" uid="uid://d2vads4i86new" path="res://GameWorld/MainGameWorld/AfterimageMaterial.tres" id="9_15qal"]
 [ext_resource type="PackedScene" uid="uid://cpbdy64obvfj6" path="res://Gibs/Ball1/Ball1Gib.tscn" id="10_4phr6"]
 [ext_resource type="PackedScene" uid="uid://bh07fmuqqi32k" path="res://Gibs/Hat1/Hat1Gib.tscn" id="11_e3ypn"]
 [ext_resource type="PackedScene" uid="uid://tgmwp568r7p6" path="res://Xtal/XtalPickup.tscn" id="12_ebbfy"]
@@ -55,6 +56,7 @@ spawn_parent = NodePath("../ActorsManager")
 [node name="AfterimageSpawner" type="Node3D" parent="." unique_id=901342506 node_paths=PackedStringArray("boid_sim")]
 script = ExtResource("6_tg2wk")
 boid_sim = NodePath("../BoidSim")
+afterimage_material = ExtResource("9_15qal")
 
 [node name="StaticMeshManager" parent="." unique_id=1745606803 instance=ExtResource("7_4hsto")]
 
@@ -83,9 +85,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.134716, 0)
 script = ExtResource("13_4b1ax")
 metadata/_custom_type_script = "uid://blxd2e2temnsn"
 
-[node name="ProjectileParent" type="Node3D" parent="." unique_id=291182081 node_paths=PackedStringArray("boid_sim")]
+[node name="ProjectileParent" type="Node3D" parent="." unique_id=291182081 node_paths=PackedStringArray("boid_sim", "afterimage_spawner")]
 script = ExtResource("15_qbr1c")
 boid_sim = NodePath("../BoidSim")
+afterimage_spawner = NodePath("../AfterimageSpawner")
 
 [node name="DecalSubViewport" type="SubViewport" parent="." unique_id=892893044]
 size = Vector2i(2048, 2048)

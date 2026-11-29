@@ -59,15 +59,12 @@ func _projectile_move(_delta: float) -> ProjectileHit:
 
         var hit = ProjectileHitNode.new(
             self,
-            body,
-            shape,
             result["position"],
             fly_direction,
             result["normal"],
+            body,
+            shape,
         )
-        
-        if body.has_method("_on_projectile_hit"):
-            body._on_projectile_hit(hit)
         
         return hit
     else:

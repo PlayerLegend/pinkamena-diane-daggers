@@ -10,7 +10,9 @@ var mesh: Mesh:
         mesh_instance_3d.mesh = value
         if mesh_instance_3d.mesh and projectile_material:
             mesh_instance_3d.set_surface_override_material(0, projectile_material)
-
+    get():
+        return mesh_instance_3d.mesh
+        
 func _ready() -> void:
     add_to_group("avoid_targets")
     mesh = mesh
@@ -18,7 +20,11 @@ func _ready() -> void:
     
 
 func _projectile_move(delta: float) -> ProjectileHit:
-    super(delta)
+    var hit = super(delta)
+    
+    if hit:
+        return hit
+        
     if not boid_sim:
         push_warning("Boidsim not set in projectile")
         queue_free()
@@ -31,13 +37,5 @@ func _projectile_move(delta: float) -> ProjectileHit:
     
     queue_free()
     
-    return ProjectileHitBoid.new(boid_sim, boid, self, position, fly_direction, -fly_direction)
+    return ProjectileHitBoid.new(self, position, fly_direction, -fly_direction, boid_sim, boid)
     
-func _fly_physics_hit(other: Node3D, shape: CollisionShape3D) -> void:
-    
-    if other is XtalTarget:
-        other.take_damage(1)
-    if other is Spider:
-        if shape is SpiderWeakPoint:
-            other.take_damage(1)
-    queue_free()

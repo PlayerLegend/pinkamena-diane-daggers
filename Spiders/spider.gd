@@ -84,8 +84,3 @@ func _rollback_tick(delta: float, _tick, _is_fresh):
     if speed > maxspeed:
         velocity *= maxspeed / speed
     move_and_slide(delta)
-
-func _on_projectile_hit(hit: ProjectileHit):
-    if hit is ProjectileHitNode:
-        if hit.shape is SpiderWeakPoint:
-            take_damage(1)
