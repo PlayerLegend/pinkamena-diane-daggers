@@ -7,3 +7,5 @@
 mesh = ExtResource("2_hkc2v")
 material_override = ExtResource("1_25snp")
 health = 10
+gib_count = 2
+drops_xtal = true

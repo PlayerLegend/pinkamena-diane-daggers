@@ -39,7 +39,7 @@ func _on_boid_removed(
         randf_range(-1,1),
         randf_range(0,1),
         randf_range(-1,1)
-    ) * 2.0
+    ) * state.velocity.length()
     
     for i in range(state.type.gib_count):
         throw_gib(state.transform.origin, state.velocity + Vector3.UP * 2.0 + randvel)
