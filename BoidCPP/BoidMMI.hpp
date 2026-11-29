@@ -30,7 +30,7 @@ public:
   void set_types(TypedArray<BoidType> boid_types);
 
   // void start_type(uint16_t type_index);
-  void set_transform(uint8_t type, const Transform3D &transform);
+  void set_transform(uint8_t type, float flash, const Transform3D &transform);
   // void finish_type(uint16_t type_index);
 
   void clear();

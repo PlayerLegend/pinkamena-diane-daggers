@@ -7,8 +7,8 @@ uniform float period : hint_range(0.05, 1.0) = 0.25;
 uniform vec2 pivot_yz = vec2(0.2, -0.15);
 uniform sampler2D albedo_texture : source_color;
 
-global uniform float shader_time;
-varying flat float flash_end;
+//global uniform float shader_time;
+varying flat float flash;
 
 uniform vec3 flash_color : source_color = vec3(0.0, 0.573, 0.859);
 
@@ -18,7 +18,7 @@ float get_angle() {
     return radians(mix(min_rotation, max_rotation, t * 0.5 + 0.5));
 }
 void vertex() {
-    flash_end = INSTANCE_CUSTOM.x;
+    flash = INSTANCE_CUSTOM.x;
     if (COLOR.r > 0.5) {
         float a = get_angle();       // hoisted per-frame by compiler
         float s = sin(a);
@@ -40,14 +40,15 @@ void vertex() {
 }
 
 void fragment() {
-    float active = step(shader_time, flash_end) * step(0.001, flash_end);
+    //float active = step(shader_time, flash_end) * step(0.001, flash_end);
+    
 
-    if (active > 0.5) {
+    if (flash > 0.001) {
         //ALBEDO = vec3(0.494, 0.831, 1.0);
         ALBEDO = vec3(1.0);
         //EMISSION = ALBEDO;
         //EMISSION = vec3(0.0, 0.573, 0.859);
-        EMISSION = flash_color;
+        EMISSION = flash_color * (1.0 + flash);
     }
     else {
         ALBEDO = texture(albedo_texture, UV).rgb;

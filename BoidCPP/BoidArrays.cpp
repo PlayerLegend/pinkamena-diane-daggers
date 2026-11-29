@@ -22,6 +22,7 @@ void BoidArrays::_move_boid(int from, int to) {
   vel[to] = vel[from];
   health[to] = health[from];
   steer[to] = steer[from];
+  flash[to] = flash[from];
   type_index[to] = type_index[from];
 
   nearby_lookup.unlink(to);

@@ -9,7 +9,7 @@ uniform vec3 noise_offset = vec3(0.0);
 
 varying vec3 world_pos;
 
-global uniform float flash_effect_time_now;
+global uniform float shader_time;
 instance uniform float flash_end;
 
 void vertex() {
@@ -25,7 +25,7 @@ void fragment() {
     ALPHA = 1.0;
     
     
-    float active = step(flash_effect_time_now, flash_end) * step(0.001, flash_end);
+    float active = step(shader_time, flash_end) * step(0.001, flash_end);
     if (active > 0.5)
         ALBEDO = vec3(1.0);
 }

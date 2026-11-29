@@ -35,7 +35,8 @@ void BoidSim::clear() {
 }
 
 void BoidSim::set_flash(int boid, double flash_time) {
-  // todo
+  if (arrays.boid_is_valid(boid))
+    arrays.flash[boid] = 1.0 / 20.0;
 }
 
 int BoidSim::get_type_index(BoidType *type) const {

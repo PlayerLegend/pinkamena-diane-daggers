@@ -25,7 +25,7 @@ void BoidMMI::set_types(TypedArray<BoidType> boid_types) {
     mm.instantiate();
     mm->set_transform_format(MultiMesh::TRANSFORM_3D);
     mm->set_use_colors(false);
-    mm->set_use_custom_data(false);
+    mm->set_use_custom_data(true);
     mm->set_mesh(type->get_mesh());
     // Allocate once; visible_instance_count controls how many are drawn.
     mm->set_instance_count(MAX_BOIDS);
@@ -48,11 +48,15 @@ void BoidMMI::finish_frame() {
   }
 }
 
-void BoidMMI::set_transform(uint8_t type, const Transform3D &transform) {
+void BoidMMI::set_transform(uint8_t type, float flash,
+                            const Transform3D &transform) {
 
-  if (type < multimeshes.size())
-    multimeshes[type].multimesh->set_instance_transform(
-        multimeshes[type].count++, transform);
+  if (type < multimeshes.size()) {
+    Ref<MultiMesh> mm = multimeshes[type].multimesh;
+    size_t i = multimeshes[type].count++;
+    mm->set_instance_transform(i, transform);
+    mm->set_instance_custom_data(i, Color(flash, 0, 0, 0));
+  }
 }
 
 void BoidMMI::clear() {

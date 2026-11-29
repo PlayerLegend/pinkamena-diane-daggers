@@ -6,3 +6,4 @@
 [resource]
 mesh = ExtResource("2_2qqd8")
 material_override = ExtResource("1_q0e3f")
+health = 5

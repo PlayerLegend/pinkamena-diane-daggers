@@ -36,6 +36,7 @@ public:
   std::array<int, MAX_BOIDS> health;
   std::array<Vector3, MAX_BOIDS> steer;
   std::array<uint8_t, MAX_BOIDS> type_index;
+  std::array<float, MAX_BOIDS> flash;
 
   void set_pos(BoidID boid, Vector3 p) {
     w_pos[boid] = p;

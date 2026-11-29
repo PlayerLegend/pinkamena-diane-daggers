@@ -281,8 +281,10 @@ void BoidSim::_compute_transforms(double delta) {
 
     arrays.rot[boid] = arrays.rot[boid].slerp(wish_rotation, turn_slerp_fac);
 
-    boid_mmi->set_transform(arrays.type_index[boid],
+    boid_mmi->set_transform(arrays.type_index[boid], arrays.flash[boid],
                             arrays.get_transform(boid));
+
+    arrays.flash[boid] -= delta;
   }
 }
 
