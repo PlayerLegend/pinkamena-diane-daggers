@@ -24,6 +24,10 @@ class Centipede : public Node3D {
     Transform3D lerp(const PathTarget &other, double fac) const;
   };
 
+  float animation_distance = 20.0;
+  float animation_time = 0;
+  Vector3 animation_lastpos = Vector3{};
+
   class TargetRing {
     std::vector<PathTarget> data;
 
@@ -95,8 +99,13 @@ protected:
     int count = 0;
     Ref<MultiMesh> multimesh;
 
-    void set_transform(Transform3D t) {
-      multimesh->set_instance_transform(count++, t);
+    void set_transform(const Transform3D &t, float time) {
+      size_t i = count++;
+
+      Color custom = {time, 0, 0, 0};
+      multimesh->set_instance_transform(i, t);
+      multimesh->set_instance_custom_data(i, custom);
+      UtilityFunctions::print("Set time ", i, " ", time);
     }
 
     void finish_frame() {

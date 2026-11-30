@@ -38,7 +38,7 @@ void Centipede::ready() {
       ref.multimesh.instantiate();
       ref.multimesh->set_transform_format(MultiMesh::TRANSFORM_3D);
       ref.multimesh->set_use_colors(false);
-      ref.multimesh->set_use_custom_data(false);
+      ref.multimesh->set_use_custom_data(true);
       ref.multimesh->set_mesh(row->mesh);
       ref.multimesh->set_visible_instance_count(0);
 
@@ -209,8 +209,9 @@ void Centipede::advance_children() {
     if (!did_set_head) {
       did_set_head = true;
       child->set_global_transform(get_global_transform());
-      if (pair != node_mmi.end())
-        pair->second->set_transform(get_global_transform());
+      if (pair != node_mmi.end()) {
+        pair->second->set_transform(get_global_transform(), animation_time);
+      }
       continue;
     }
 
@@ -225,7 +226,9 @@ void Centipede::advance_children() {
       continue;
 
     if (pair != node_mmi.end())
-      pair->second->set_transform(new_xform);
+      pair->second->set_transform(
+          new_xform,
+          animation_time - (segment_spacing / animation_distance) * i);
   }
 
   for (auto &pair : mesh_mmi)
@@ -235,6 +238,12 @@ void Centipede::advance_children() {
 void Centipede::advance() {
   if (Engine::get_singleton()->is_editor_hint() || targets.size() == 0)
     return;
+
+  Vector3 position = get_position();
+  animation_time +=
+      (position - animation_lastpos).length() / animation_distance;
+  animation_lastpos = position;
+  animation_time = animation_time - std::floor(animation_time);
 
   receive_recent();
   advance_targets();

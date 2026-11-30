@@ -9,7 +9,7 @@ uniform sampler2D albedo_texture : source_color;
 void vertex() {
     //vec3 model_position = MODEL_MATRIX[3].xyz;
     
-    float time = fract(TIME / 10.0);
+    float time = INSTANCE_CUSTOM.x;
     
     ivec2 size = textureSize(vat_positions, 0);
     float frame_f = fract(time) * float(size.y);

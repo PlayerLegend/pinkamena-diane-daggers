@@ -1,5 +1,5 @@
 class_name SpawnManager
-extends Node
+extends Node3D
 
 signal enemy_spawned(enemy: Node)
 
@@ -20,6 +20,9 @@ func _ready() -> void:
         _timer = _events[0].delay
 
 func _physics_process(delta: float) -> void:
+    if not visible:
+        return
+        
     if _events.is_empty():
         return
     _timer -= delta
