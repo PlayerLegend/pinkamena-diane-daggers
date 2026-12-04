@@ -1,60 +1,58 @@
+#pragma once
+
 #include "BoidDefs.hpp"
 #include <array>
 #include <cstddef>
+#include <godot_cpp/variant/vector3.hpp>
 #include <math.h>
+#include <unordered_set>
+#include <vector>
 
 namespace godot {
-template <std::size_t B> class BoidNearest {
-  static constexpr std::size_t N = 1 << B;
+class BoidArrays;
 
+template <std::size_t N> class BoidNearest {
+  static constexpr bool is_pow2(std::size_t n) {
+    return n != 0 && (n & (n - 1)) == 0;
+  }
+
+  static_assert(is_pow2(N), "kBufferSize must be a power of 2");
+
+private:
   std::array<BoidID, N> id;
   std::array<float, N> distance;
   size_t nearest = 0;
-  size_t wrap(size_t n) const {
+  size_t count = 0;
+
+  static size_t wrap(size_t n) {
     constexpr std::size_t Nmask = N - 1;
     return n & Nmask;
   }
 
-  size_t find_destination(float new_distance) {
-    size_t near = nearest;
-    size_t far = wrap(near - 1);
+  size_t find_destination(float new_distance) const;
 
-    while (near != far) {
-      size_t span = wrap(far - near);
-      size_t mid = wrap(near + span / 2);
+  void shift_index(std::size_t pos);
 
-      if (distance[mid] < new_distance)
-        near = wrap(mid + 1);
-      else
-        far = mid;
-    }
+  void insert(BoidID new_id, float new_distance);
 
-    return near;
-  }
+public:
+  std::unordered_set<BoidID> boid_set;
 
-  void insert(BoidID new_id, float new_distance) {
-    size_t last = wrap(nearest - 1);
+  bool contains(BoidID boid) { return boid_set.find(boid) != boid_set.end(); }
 
-    if (distance[last] < new_distance)
-      return;
+  void insert(const BoidArrays &arrays, Vector3 position, BoidID new_id);
 
-    if (new_distance < distance[nearest]) {
-      nearest = wrap(nearest - 1);
-      id[nearest] = new_id;
-      distance[nearest] = new_distance;
-    } else {
-      size_t dest = find_destination(new_distance);
-      id[dest] = new_id;
-      distance[dest] = new_distance;
-    }
-  }
+  std::size_t size() const { return count; }
 
-  BoidNearest() {
-    for (size_t i = 0; i < N; i++) {
-      id[i] = BOID_NULL;
-      distance[i] = INFINITY;
-    }
-  }
+  std::size_t count_within(float radius);
+
+  BoidID get_boid(size_t i) { return id[wrap(nearest + i)]; }
+  float get_distance(size_t i) { return distance[wrap(nearest + i)]; }
+
+  void clear();
+  void refresh(const BoidArrays &arrays, Vector3 position, uint8_t type_index);
+
+  BoidNearest() { clear(); }
 };
 
 } // namespace godot

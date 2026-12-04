@@ -1,4 +1,6 @@
 #pragma once
+
+#include <godot_cpp/classes/audio_stream.hpp>
 #include <godot_cpp/classes/material.hpp>
 #include <godot_cpp/classes/mesh.hpp>
 #include <godot_cpp/classes/resource.hpp>
@@ -10,6 +12,7 @@ class BoidType : public Resource {
 public:
   Ref<Mesh> mesh;
   Ref<Material> material_override;
+  Ref<AudioStream> idle_sound;
   int health = 1;
   float max_speed = 16;
   float min_speed = 4.5;
@@ -46,6 +49,7 @@ public:
 
   BOID_PROP(Ref<Mesh>, mesh)
   BOID_PROP(Ref<Material>, material_override)
+  BOID_PROP(Ref<AudioStream>, idle_sound)
   BOID_PROP(int, health)
   BOID_PROP(float, max_speed)
   BOID_PROP(float, min_speed)

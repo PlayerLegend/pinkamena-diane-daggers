@@ -43,6 +43,12 @@ public:
     nearby_lookup.insert(boid, p);
   }
 
+  Ref<BoidType> get_type_by_index(size_t type_index) const {
+    if (type_index < boid_types.size())
+      return boid_types[type_index];
+    return nullptr;
+  }
+
   void set_transform(BoidID boid, const Transform3D &new_xform) {
     set_pos(boid, new_xform.origin);
     rot[boid] = new_xform.basis.get_rotation_quaternion();
@@ -56,10 +62,13 @@ public:
     return Transform3D(Basis(rot[boid]), pos[boid]);
   }
 
-  size_t get_type_count() { return boid_types.size(); }
-  size_t get_boid_count() { return boid_count; }
+  size_t get_type_count() const { return boid_types.size(); }
+  size_t get_boid_count() const { return boid_count; }
 
-  bool boid_is_valid(int boid) { return boid >= 0 && boid < boid_count; }
+  bool boid_is_valid(int boid) const { return boid >= 0 && boid < boid_count; }
+  bool boid_is_type_index(int boid, int tind) const {
+    return boid_is_valid(boid) && type_index[boid] == tind;
+  }
 
   NearbyLookup &get_nearby_lookup() { return nearby_lookup; }
   Ref<BoidType> get_type(BoidID boid) const;

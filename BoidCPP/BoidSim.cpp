@@ -3,7 +3,7 @@
 
 using namespace godot;
 
-BoidSim::BoidSim() {}
+BoidSim::BoidSim() : sound(arrays, this) {}
 
 BoidSim::~BoidSim() {}
 
@@ -66,6 +66,7 @@ void BoidSim::_apply_types() {
   if (types.is_empty())
     return;
   arrays.set_types(types);
+  sound.set_types(types);
   if (boid_mmi)
     boid_mmi->set_types(types);
 }

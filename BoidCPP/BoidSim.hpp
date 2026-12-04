@@ -3,6 +3,8 @@
 #include "BoidArrays.hpp"
 #include "BoidDefs.hpp"
 #include "BoidMMI.hpp"
+#include "BoidNearest.hpp"
+#include "BoidSound.hpp"
 #include "BoidType.hpp"
 #include "FlockingSum.hpp"
 
@@ -38,9 +40,7 @@ protected:
 public:
   size_t boid_iteration_counter;
   BoidArrays arrays;
-  // BoidArrays *boid_arrays = nullptr;
-  // void set_boid_arrays(BoidArrays *p);
-  // BoidArrays *get_boid_arrays() const { return boid_arrays; }
+  BoidSound sound;
 
   BoidMMI *boid_mmi = nullptr;
   void set_boid_mmi(BoidMMI *p);
@@ -57,8 +57,9 @@ private:
                               const std::vector<Vector3> &targets);
 
   void _compute_steering();
-
   void _compute_transforms(double delta);
+
+  void _tick_audio();
   void _tick(double delta);
 
   std::vector<Vector3> _get_chase_target_positions();

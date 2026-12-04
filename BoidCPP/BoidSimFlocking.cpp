@@ -1,9 +1,11 @@
 #include "BoidSim.hpp"
 
 #include <algorithm>
+#include <godot_cpp/classes/camera3d.hpp>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
+#include <godot_cpp/classes/viewport.hpp>
 #include <godot_cpp/core/class_db.hpp>
 
 using namespace godot;
@@ -288,10 +290,21 @@ void BoidSim::_compute_transforms(double delta) {
   }
 }
 
+void BoidSim::_tick_audio() {
+  Camera3D *camera = get_viewport()->get_camera_3d();
+  if (!camera)
+    return;
+
+  Vector3 player = camera->get_global_position();
+
+  sound.process(player);
+}
+
 void BoidSim::_physics_process(double delta) {
   if (Engine::get_singleton()->is_editor_hint())
     return;
   _compute_steering();
+  _tick_audio();
 }
 
 void BoidSim::_process(double delta) {

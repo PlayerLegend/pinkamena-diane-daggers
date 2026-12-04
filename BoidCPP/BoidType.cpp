@@ -12,6 +12,8 @@ void BoidType::_bind_methods() {
                  "Mesh")
   BIND_BOID_PROP(material_override, Variant::OBJECT, "material_override",
                  PROPERTY_HINT_RESOURCE_TYPE, "Material")
+  BIND_BOID_PROP(idle_sound, Variant::OBJECT, "idle_sound",
+                 PROPERTY_HINT_RESOURCE_TYPE, "AudioStream")
   BIND_BOID_PROP(health, Variant::INT, "health")
   BIND_BOID_PROP(max_speed, Variant::FLOAT, "max_speed")
   BIND_BOID_PROP(min_speed, Variant::FLOAT, "min_speed")
