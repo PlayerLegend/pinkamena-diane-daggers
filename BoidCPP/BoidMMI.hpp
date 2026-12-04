@@ -13,8 +13,7 @@
 #include <vector>
 
 namespace godot {
-class BoidMMI : public Node {
-  GDCLASS(BoidMMI, Node);
+class BoidMMI {
   // static constexpr int TRANSFORM_FLOATS = 12;
   struct MMIRef {
     Ref<MultiMesh> multimesh;
@@ -27,7 +26,7 @@ protected:
 
 public:
   void finish_frame();
-  void set_types(TypedArray<BoidType> boid_types);
+  void set_types(Node *parent, TypedArray<BoidType> boid_types);
 
   // void start_type(uint16_t type_index);
   void set_transform(uint8_t type, float flash, const Transform3D &transform);

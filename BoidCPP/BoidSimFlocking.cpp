@@ -23,15 +23,8 @@ Vector3 _get_separation(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
 
   Vector3 boid_pos = arrays.pos[boid]; // p.pos[boid];
 
-  // NearbyLookup &nearby_lookup = boid_arrays->get_nearby_lookup();
-
   int count = 0;
 
-  // NearbyLookup::Results results(nearby_lookup, boid_pos);
-
-  // BoidID other;
-
-  // while ((other = results.next()) < MAX_BOIDS)
   for (auto other : nearby) {
     if (other == boid)
       continue;
@@ -243,9 +236,6 @@ Quaternion _look_rotation(const Vector3 &direction,
 
 void BoidSim::_compute_transforms(double delta) {
 
-  if (!boid_mmi)
-    return;
-
   for (size_t boid = 0, max = arrays.get_boid_count(); boid < max; boid++) {
 
     Ref<BoidType> type = arrays.get_type(boid);
@@ -283,8 +273,8 @@ void BoidSim::_compute_transforms(double delta) {
 
     arrays.rot[boid] = arrays.rot[boid].slerp(wish_rotation, turn_slerp_fac);
 
-    boid_mmi->set_transform(arrays.type_index[boid], arrays.flash[boid],
-                            arrays.get_transform(boid));
+    mmi.set_transform(arrays.type_index[boid], arrays.flash[boid],
+                      arrays.get_transform(boid));
 
     arrays.flash[boid] -= delta;
   }
@@ -311,5 +301,5 @@ void BoidSim::_process(double delta) {
   if (Engine::get_singleton()->is_editor_hint())
     return;
   _compute_transforms(delta);
-  boid_mmi->finish_frame();
+  mmi.finish_frame();
 }

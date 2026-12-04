@@ -29,9 +29,7 @@ void BoidSim::remove(int boid) {
 }
 void BoidSim::clear() {
   arrays.clear();
-
-  if (boid_mmi)
-    boid_mmi->clear();
+  mmi.clear();
 }
 
 void BoidSim::set_flash(int boid, double flash_time) {
@@ -57,18 +55,13 @@ void BoidSim::set_types(TypedArray<BoidType> t) {
   types = t;
   _apply_types();
 }
-void BoidSim::set_boid_mmi(BoidMMI *p) {
-  boid_mmi = p;
-  _apply_types();
-}
 
 void BoidSim::_apply_types() {
   if (types.is_empty())
     return;
   arrays.set_types(types);
   sound.set_types(types);
-  if (boid_mmi)
-    boid_mmi->set_types(types);
+  mmi.set_types(this, types);
 }
 
 void BoidSim::_bind_methods() {
@@ -86,9 +79,6 @@ void BoidSim::_bind_methods() {
                                 ":BoidType"),
                "set_types", "get_types");
 
-  ClassDB::bind_method(D_METHOD("set_boid_mmi", "boid_mmi"),
-                       &BoidSim::set_boid_mmi);
-  ClassDB::bind_method(D_METHOD("get_boid_mmi"), &BoidSim::get_boid_mmi);
   ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "boid_mmi",
                             PROPERTY_HINT_NODE_TYPE, "BoidMMI"),
                "set_boid_mmi", "get_boid_mmi");

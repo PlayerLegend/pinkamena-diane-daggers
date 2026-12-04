@@ -3,17 +3,16 @@
 
 using namespace godot;
 
-void BoidMMI::set_types(TypedArray<BoidType> boid_types) {
-  // Tear down anything from a previous call.
-  TypedArray<Node> old_children = get_children();
-  for (int i = 0; i < old_children.size(); i++) {
-    if (MultiMeshInstance3D *mmi =
-            Object::cast_to<MultiMeshInstance3D>(old_children[i])) {
-      remove_child(mmi);
-      mmi->queue_free();
-    }
+void BoidMMI::set_types(Node *parent, TypedArray<BoidType> boid_types) {
+  if (!multimeshes.empty()) {
+    UtilityFunctions::push_error("Ignored double set types in BoidMMI");
+    return;
   }
-  multimeshes.clear();
+
+  if (!parent) {
+    UtilityFunctions::push_error("Null parent in BoidMMI");
+    return;
+  }
 
   for (int i = 0; i < boid_types.size(); i++) {
     Ref<BoidType> type = boid_types[i];
@@ -27,7 +26,7 @@ void BoidMMI::set_types(TypedArray<BoidType> boid_types) {
     mm->set_use_colors(false);
     mm->set_use_custom_data(true);
     mm->set_mesh(type->get_mesh());
-    // Allocate once; visible_instance_count controls how many are drawn.
+
     mm->set_instance_count(MAX_BOIDS);
     mm->set_visible_instance_count(0);
 
@@ -36,7 +35,7 @@ void BoidMMI::set_types(TypedArray<BoidType> boid_types) {
     if (type->get_material_override().is_valid())
       mmi->set_material_override(type->get_material_override());
 
-    add_child(mmi);
+    parent->add_child(mmi);
     multimeshes.push_back(MMIRef{mm});
   }
 }

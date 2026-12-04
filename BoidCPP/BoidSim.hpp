@@ -41,10 +41,7 @@ public:
   size_t boid_iteration_counter;
   BoidArrays arrays;
   BoidSound sound;
-
-  BoidMMI *boid_mmi = nullptr;
-  void set_boid_mmi(BoidMMI *p);
-  BoidMMI *get_boid_mmi() const { return boid_mmi; }
+  BoidMMI mmi;
 
   TypedArray<BoidType> types;
   void set_types(TypedArray<BoidType> t);
