@@ -38,6 +38,9 @@ void BoidMMI::set_types(Node *parent, TypedArray<BoidType> boid_types) {
     parent->add_child(mmi);
     multimeshes.push_back(MMIRef{mm});
   }
+
+  for (int i = 0; i < boid_types.size(); i++)
+    set_transform(i, 0, Transform3D{});
 }
 
 void BoidMMI::finish_frame() {
