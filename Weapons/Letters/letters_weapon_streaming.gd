@@ -1,7 +1,7 @@
 class_name WeaponLettersStream
 extends WeaponLetters
 
-var rate: float = 1000 #20.0
+var rate: float = 20.0
 var cooldown: float
 
 var shot_delta = 1.0 / rate
