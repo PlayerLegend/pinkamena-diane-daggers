@@ -15,17 +15,16 @@ public:
   Ref<AudioStream> idle_sound;
   int health = 1;
   float max_speed = 16;
-  float min_speed = 4.5;
+  float min_speed = 4.0;
   float max_force = 12;
 
-  float weight_separation = 0.8;
+  float weight_separation = 0.3;
   float weight_alignment = 0.1;
   float weight_cohesion = 0.2;
-  float weight_bounds = 1.1;
   float weight_floor = 0.5;
   float weight_obstacles = 1.0;
-  float weight_avoidance = 2.0;
-  float weight_chase = 1.0;
+  float weight_avoidance = 1.0;
+  float weight_chase = 1.2;
   float weight_ceiling = 0.1;
 
   float radius_collision = 0.5;
@@ -57,7 +56,6 @@ public:
   BOID_PROP(float, weight_separation)
   BOID_PROP(float, weight_alignment)
   BOID_PROP(float, weight_cohesion)
-  BOID_PROP(float, weight_bounds)
   BOID_PROP(float, weight_floor)
   BOID_PROP(float, weight_obstacles)
   BOID_PROP(float, weight_chase)

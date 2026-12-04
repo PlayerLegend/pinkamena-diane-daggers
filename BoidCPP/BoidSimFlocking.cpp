@@ -217,6 +217,24 @@ Vector3 BoidSim::_get_chase_steering(BoidID boid, Ref<BoidType> type,
   }
 }
 
+Vector3 _velocity_accelerate(double delta, Vector3 current_velocity,
+                             Vector3 wishdir, Vector3 forward,
+                             Ref<BoidType> type) {
+
+  auto fac = Math::max(0.0f, wishdir.dot(forward));
+
+  const Vector3 wishvel =
+      forward * Math::lerp(type->min_speed, type->max_speed, fac);
+  // const double current_speed = current_velocity.dot(forward);
+
+  // const double add_speed =
+  // Math::max((double)0, Math::min(delta, current_speed - type->max_speed));
+
+  const Vector3 delta_v = wishvel - current_velocity;
+
+  return current_velocity + delta_v * delta / 0.5;
+}
+
 Quaternion _look_rotation(const Vector3 &direction,
                           const Vector3 &up = Vector3(0, 1, 0)) {
   Vector3 dir = direction.normalized();
@@ -234,8 +252,16 @@ Quaternion _look_rotation(const Vector3 &direction,
   return b.get_rotation_quaternion();
 }
 
-void BoidSim::_compute_transforms(double delta) {
+Quaternion _quaternion_look_toward(double delta, Vector3 wish_forward,
+                                   Quaternion q, Ref<BoidType> type) {
+  Quaternion wish_rotation = _look_rotation(wish_forward);
 
+  const float turn_slerp_fac = 1.0f - Math::exp(-type->turn_rate * delta);
+
+  return q.slerp(wish_rotation, turn_slerp_fac);
+}
+
+void BoidSim::_compute_transforms(double delta) {
   for (size_t boid = 0, max = arrays.get_boid_count(); boid < max; boid++) {
 
     Ref<BoidType> type = arrays.get_type(boid);
@@ -243,35 +269,24 @@ void BoidSim::_compute_transforms(double delta) {
     if (!type.is_valid())
       continue;
 
+    Quaternion &boid_rot = arrays.rot[boid];
+
+    boid_rot =
+        _quaternion_look_toward(delta, arrays.steer[boid], boid_rot, type);
+
+    Vector3 forward = arrays.rot[boid].xform(Vector3(0, 0, -1));
     Vector3 &boid_vel = arrays.vel[boid];
-    Vector3 new_velocity =
-        boid_vel + arrays.steer[boid].limit_length(type->max_force) * delta;
+    const Vector3 &boid_steer = arrays.steer[boid];
+
+    boid_vel = _velocity_accelerate(delta, boid_vel, boid_steer.normalized(),
+                                    forward, type);
 
     float height = arrays.pos[boid].y;
 
-    if (height < type->floor_height + type->radius_collision &&
-        new_velocity.y < 0)
-      new_velocity.y = 0.1;
+    if (height < type->floor_height + type->radius_collision && boid_vel.y < 0)
+      boid_vel.y = 0.1;
 
-    float speed = new_velocity.length();
-
-    Vector3 dir;
-    if (speed > 0.001f)
-      dir = new_velocity / speed;
-    else
-      dir = arrays.rot[boid].xform(Vector3(0, 0, -1));
-
-    new_velocity = dir * Math::clamp(speed, type->min_speed, type->max_speed);
-
-    arrays.vel[boid] = new_velocity;
-    arrays.set_pos(boid, arrays.pos[boid] + new_velocity * delta);
-
-    Quaternion wish_rotation = _look_rotation(new_velocity);
-
-    const float turn_slerp_fac =
-        1.0f - Math::exp(-type->turn_rate * (float)delta);
-
-    arrays.rot[boid] = arrays.rot[boid].slerp(wish_rotation, turn_slerp_fac);
+    arrays.set_pos(boid, arrays.pos[boid] + boid_vel * delta);
 
     mmi.set_transform(arrays.type_index[boid], arrays.flash[boid],
                       arrays.get_transform(boid));
