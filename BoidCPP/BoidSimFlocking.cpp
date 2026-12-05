@@ -76,6 +76,49 @@ Vector3 _get_cohesion(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
                         type->max_speed);
 }
 
+struct BoidTarget {
+  Vector3 position;
+  Vector3 direction;
+};
+
+static Camera3D *find_camera(Node *node) {
+  if (!node)
+    return nullptr;
+
+  if (Camera3D *cam = Object::cast_to<Camera3D>(node))
+    return cam;
+
+  for (int i = 0; i < node->get_child_count(); i++)
+    if (Camera3D *cam = find_camera(node->get_child(i)))
+      return cam;
+
+  return nullptr;
+}
+
+Vector3 get_camera_forward(Node *p_node) {
+  Camera3D *cam = find_camera(p_node);
+  if (!cam)
+    return Vector3();
+
+  return -cam->get_global_transform().basis.get_column(2);
+}
+
+std::vector<BoidTarget> _get_group_targets(Node *parent, const String &name) {
+  std::vector<BoidTarget> result;
+
+  TypedArray<Node> avoid_targets = parent->get_tree()->get_nodes_in_group(name);
+
+  for (auto node : avoid_targets) {
+    Node3D *node_3d = Object::cast_to<Node3D>(node);
+
+    if (node_3d)
+      result.push_back(BoidTarget{node_3d->get_global_position(),
+                                  get_camera_forward(node_3d)});
+  }
+
+  return result;
+}
+
 std::vector<Vector3> BoidSim::_get_group_positions(const String &name) {
   std::vector<Vector3> result;
 
@@ -118,8 +161,69 @@ void BoidSim::_sum_avoidance_push() {
   }
 }
 
+static const BoidTarget *
+_get_nearest_chase_target(Vector3 self,
+                          const std::vector<BoidTarget> &targets) {
+  const BoidTarget *result = nullptr;
+  float best = INFINITY;
+
+  for (auto &target : targets) {
+    float dist = self.distance_squared_to(target.position);
+    if (dist < best) {
+      best = dist;
+      result = &target;
+    }
+  }
+
+  return result;
+}
+
+Vector3 _get_chase_steering(const BoidArrays &arrays, BoidID boid,
+                            Ref<BoidType> type,
+                            const std::vector<BoidTarget> &targets) {
+  Vector3 pos = arrays.pos[boid];
+  const BoidTarget *target = _get_nearest_chase_target(pos, targets);
+  if (target) {
+    if (type->cowardly) {
+
+      Vector3 direction = target->position - pos;
+
+      if (direction.is_zero_approx())
+        return Vector3{};
+
+      float distance = direction.length();
+      direction /= distance;
+
+      float chase_fac = (1.0 + direction.dot(target->direction)) / 2.0;
+
+      Vector3 chase = _steer_towards(arrays.vel[boid], target->position - pos,
+                                     type->max_speed) *
+                      type->weight_chase;
+
+      Vector3 cross_fac = target->direction.cross(direction);
+      cross_fac.x = 0;
+      cross_fac.z = 0;
+      Vector3 flee_dir = cross_fac.cross(direction).normalized();
+
+      Vector3 flee =
+          _steer_towards(arrays.vel[boid], flee_dir, type->max_speed) *
+          type->weight_chase;
+
+      return flee.lerp(chase, chase_fac) / (distance * distance);
+
+    } else {
+      return _steer_towards(arrays.vel[boid], target->position - pos,
+                            type->max_speed) *
+             type->weight_chase;
+    }
+  } else {
+    return Vector3{};
+  }
+}
+
 void BoidSim::_compute_steering() {
-  std::vector<Vector3> chase_targets = _get_group_positions("chase_targets");
+  std::vector<BoidTarget> chase_targets =
+      _get_group_targets(this, "chase_targets");
 
   std::vector<BoidID> nearby;
 
@@ -146,7 +250,8 @@ void BoidSim::_compute_steering() {
     arrays.get_nearby(nearby, boid_pos, BOID_NEIGHBOR_RADIUS);
 
     Vector3 steer_flock = _get_boid_pass_steering(nearby, arrays, boid, type);
-    Vector3 steer_chase = _get_chase_steering(boid, type, chase_targets);
+    Vector3 steer_chase =
+        _get_chase_steering(arrays, boid, type, chase_targets);
     Vector3 steer_avoid =
         _steer_towards(boid_vel, avoid_push[boid], type->max_speed) *
         type->weight_avoidance;
@@ -167,35 +272,6 @@ void BoidSim::_compute_steering() {
     if (height > ceiling)
       steering += _steer_towards(boid_vel, Vector3{0, -1, 0}, type->max_speed) *
                   type->weight_ceiling * height_fac / type->radius_collision;
-  }
-}
-
-static bool _get_nearest_chase_target(Vector3 &out, Vector3 self,
-                                      const std::vector<Vector3> &targets) {
-  bool result = false;
-  float best = INFINITY;
-
-  for (auto pos : targets) {
-    float dist = self.distance_squared_to(pos);
-    if (dist < best) {
-      best = dist;
-      out = pos;
-      result = true;
-    }
-  }
-
-  return result;
-}
-
-Vector3 BoidSim::_get_chase_steering(BoidID boid, Ref<BoidType> type,
-                                     const std::vector<Vector3> &targets) {
-  Vector3 target;
-  Vector3 pos = arrays.pos[boid];
-  if (_get_nearest_chase_target(target, pos, targets)) {
-    return _steer_towards(arrays.vel[boid], target - pos, type->max_speed) *
-           type->weight_chase;
-  } else {
-    return Vector3{};
   }
 }
 

@@ -1,11 +1,20 @@
 [gd_resource type="BoidType" format=3 uid="uid://cawou1u2hgk6o"]
 
+[ext_resource type="AudioStream" uid="uid://rbl7yelgvsnx" path="res://Sounds/laugh5.wav" id="1_2qqd8"]
 [ext_resource type="Material" uid="uid://ccxd18s7i7rc6" path="res://Skulls/Skull3/mat_skull_3.tres" id="1_q0e3f"]
 [ext_resource type="ArrayMesh" uid="uid://cajnvf7obxamg" path="res://Skulls/Skull2/skull2.obj" id="2_2qqd8"]
 
 [resource]
 mesh = ExtResource("2_2qqd8")
 material_override = ExtResource("1_q0e3f")
+idle_sound = ExtResource("1_2qqd8")
 health = 5
+min_speed = 8.0
+weight_separation = 0.3
+weight_alignment = -0.1
+weight_cohesion = -0.3
+weight_chase = 2.0
+turn_rate = 1.5
 gib_count = 1
 drops_xtal = true
+cowardly = true

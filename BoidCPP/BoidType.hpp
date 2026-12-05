@@ -19,8 +19,8 @@ public:
   float max_force = 12;
 
   float weight_separation = 0.8;
-  float weight_alignment = 0.1;
-  float weight_cohesion = 0.2;
+  float weight_alignment = 0.2;
+  float weight_cohesion = 0.1;
   float weight_floor = 5.0;
   float weight_obstacles = 1.0;
   float weight_avoidance = 1.0;
@@ -39,6 +39,7 @@ public:
 
   int gib_count = 0;
   bool drops_xtal = false;
+  bool cowardly = false;
 
   static void _bind_methods();
 
@@ -67,6 +68,7 @@ public:
   BOID_PROP(float, turn_rate)
   BOID_PROP(int, gib_count)
   BOID_PROP(bool, drops_xtal)
+  BOID_PROP(bool, cowardly)
 
 #undef BOID_PROP
 };

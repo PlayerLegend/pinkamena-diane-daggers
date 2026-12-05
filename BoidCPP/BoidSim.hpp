@@ -50,8 +50,8 @@ public:
   int get_type_index(BoidType *type) const;
 
 private:
-  Vector3 _get_chase_steering(BoidID boid, Ref<BoidType> type,
-                              const std::vector<Vector3> &targets);
+  // Vector3 _get_chase_steering(BoidID boid, Ref<BoidType> type,
+  // const std::vector<Vector3> &targets);
 
   void _compute_steering();
   void _compute_transforms(double delta);

@@ -23,7 +23,6 @@
 [ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="20_e3ypn"]
 [ext_resource type="BoidType" uid="uid://cvagjti2y45cp" path="res://BoidTypes/Skull3Type.tres" id="21_15qal"]
 [ext_resource type="Script" uid="uid://ctie8h6204yyg" path="res://GameWorld/MainGameWorld/boid_sim.gd" id="22_4phr6"]
-[ext_resource type="PackedScene" uid="uid://bp6b5mb741712" path="res://Centipede/Centipede1/Centipede1.tscn" id="24_15qal"]
 
 [sub_resource type="Environment" id="Environment_0lili"]
 background_mode = 1
@@ -96,7 +95,5 @@ size = Vector2i(2048, 2048)
 [node name="BoidSim" type="BoidSim" parent="." unique_id=1000670076]
 types = Array[BoidType]([ExtResource("19_4phr6"), ExtResource("20_e3ypn"), ExtResource("21_15qal")])
 script = ExtResource("22_4phr6")
-
-[node name="Centipede1" parent="." unique_id=1453582697 instance=ExtResource("24_15qal")]
 
 [connection signal="child_entered_tree" from="ProjectileParent" to="." method="_on_projectile_parent_child_entered_tree"]
