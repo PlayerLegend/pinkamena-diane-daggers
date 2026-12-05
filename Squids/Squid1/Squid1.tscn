@@ -9,6 +9,7 @@
 [ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="4_gu4xj"]
 [ext_resource type="Shader" uid="uid://crg60oti12e6c" path="res://Squids/squid.gdshader" id="9_yhlmd"]
 [ext_resource type="Texture2D" uid="uid://s2okqjxbkma" path="res://Squids/Squid1/squid1_color.png" id="10_yhlmd"]
+[ext_resource type="Script" uid="uid://b5nu4gahy0ie4" path="res://Squids/boid_obstacle.gd" id="11_qcav0"]
 [ext_resource type="PackedScene" uid="uid://c0kp5ysyaagut" path="res://Xtal/XtalTarget.tscn" id="11_yhlmd"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_yhlmd"]
@@ -73,3 +74,15 @@ transform = Transform3D(1, 0, 0, 0, 0.9420926, -0.3353529, 0, 0.3353529, 0.94209
 [node name="PainSound" type="AudioStreamPlayer3D" parent="." unique_id=720694255]
 
 [node name="DeathSound" type="AudioStreamPlayer3D" parent="." unique_id=835463050]
+
+[node name="BoidObstacle" type="Marker3D" parent="." unique_id=739523777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.81050634, 0)
+script = ExtResource("11_qcav0")
+
+[node name="BoidObstacle2" type="Marker3D" parent="." unique_id=327148110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8879185, 0)
+script = ExtResource("11_qcav0")
+
+[node name="BoidObstacle3" type="Marker3D" parent="." unique_id=1184999005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9199607, 0)
+script = ExtResource("11_qcav0")

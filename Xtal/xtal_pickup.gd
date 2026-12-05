@@ -1,27 +1,32 @@
 class_name XtalPickup
-extends SlideBody3D
+extends Node3D
 
 @export var target_height: float = 1
 @onready var hum_sound: AudioStreamPlayer3D = $HumSound
 
+var _position_oscillator: DampedOscillatorVector3
+
 var time: float
 
+var rest_height: float = 0.3
+
 func _ready():
-    sync_to_physics = false
+    #sync_to_physics = false
     hum_sound.play()
+    print("CREATE XTAL TARGET")
 
-func get_height() -> float:
-    var query := PhysicsRayQueryParameters3D.create(
-        global_position,
-        global_position + Vector3.DOWN * 1000.0
-    )
-    query.exclude = [get_rid()]
-
-    var hit := get_world_3d().direct_space_state.intersect_ray(query)
-    if hit.is_empty():
-        return NAN
-
-    return global_position.y - hit.position.y
+#func get_height() -> float:
+    #var query := PhysicsRayQueryParameters3D.create(
+        #global_position,
+        #global_position + Vector3.DOWN * 1000.0
+    #)
+    ##query.exclude = [get_rid()]
+#
+    #var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    #if hit.is_empty():
+        #return NAN
+#
+    #return global_position.y - hit.position.y
     
 func _helper_find_spider() -> Spider:
     var dist = INF
@@ -49,14 +54,16 @@ func _helper_find_player() -> PlayerController:
                 dist = player_dist
     return result
 
-func _helper_fly_to_spider(_delta: float, spider: Spider):
+func _helper_fly_to_spider(delta: float, spider: Spider):
     
     if (spider.global_position - global_position).length_squared() < 0.5:
         spider.gem_count += 1
         queue_free()
         return
     var wishdir = (spider.global_position - global_position).normalized()
-    velocity = wishdir * 3
+    
+    position += wishdir * 3 * delta
+    _position_oscillator = null
     
 func _helper_fly_to_player(delta: float, player: PlayerController):
     if not player:
@@ -67,24 +74,27 @@ func _helper_fly_to_player(delta: float, player: PlayerController):
         queue_free()
         return
         
-    var wishdir = (player.global_position - global_position).normalized()
-    var wishvel = 30 * wishdir
-    var fric = velocity.slide(wishdir)    
-    var delta_v = (wishvel - velocity) * delta - fric * delta
-    var height = get_height()
-    if is_nan(height):
-        height = player.global_position.y
-        delta_v.y += (player.position.y - position.y)*delta
-    else:
-        delta_v.y += (target_height - height) * delta
+    _position_oscillator.target = player.position
+    _position_oscillator.delta = delta
+    position = _position_oscillator.position
     
-    velocity += delta_v
-
+    if position.y < rest_height:
+        _position_oscillator.velocity.y = 0
+        position.y = rest_height
+    
 func _rollback_tick(delta: float, _tick, _is_fresh):
     
     if not is_multiplayer_authority() and _is_fresh:
         return
+
+    if not _position_oscillator:
+        _position_oscillator = DampedOscillatorVector3.new(10, 0.5)
+        _position_oscillator.position = position
+        _position_oscillator.target = position
+    
         
+    print("xtal pos ", position)
+    
     time += delta
 
     rotation = rotation.lerp(Vector3(0,0,0), delta)
@@ -94,6 +104,6 @@ func _rollback_tick(delta: float, _tick, _is_fresh):
     else:
         var player := _helper_find_player()
         _helper_fly_to_player(delta, player)
-    print("Velocity ", velocity)
-    move_and_slide(delta)
+    #print("Velocity ", velocity)
+    #move_and_slide(delta)
         

@@ -10,16 +10,16 @@ var anim_time: float
 
 var last_position: Vector3
 
-#func _ready():
+func _ready():
     #var anim := animation_player.get_animation("staggered")
 #
     #animation_player.play("staggered")
     #animation_player.speed_scale = 1.0 / anim.length
     #animation_player.pause()
     #
-    #for child in get_children():
-        #if child is XtalTarget:
-            #child.xtal_died.connect(_xtal_died)
+    for child in get_children():
+        if child is XtalTarget:
+            child.xtal_died.connect(_xtal_died)
     #
 #func _process(_delta: float):
     #var distance = (position - last_position).length()

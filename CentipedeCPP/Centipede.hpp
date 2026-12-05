@@ -105,7 +105,6 @@ protected:
       Color custom = {time, 0, 0, 0};
       multimesh->set_instance_transform(i, t);
       multimesh->set_instance_custom_data(i, custom);
-      UtilityFunctions::print("Set time ", i, " ", time);
     }
 
     void finish_frame() {

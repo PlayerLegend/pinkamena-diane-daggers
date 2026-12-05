@@ -55,7 +55,6 @@ func _drop_xtal(where: Transform3D):
     get_parent().add_child(new_xtal)
     new_xtal.global_transform = where
 
-    
 func _xtal_died(xtal: XtalTarget):
     health -= 1
     _drop_xtal(xtal.global_transform)

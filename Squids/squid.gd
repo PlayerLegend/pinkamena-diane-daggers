@@ -46,10 +46,11 @@ func _ready():
 func spawn_boid(boid_type: BoidType):
     
     assert(spawn_output)
-    var new_xform = spawn_output.global_transform
     var offs = Vector3(randf_range(-1,1), 5, randf_range(-1,1)).normalized()
     var new_vel = 3 * offs
     var type_index = boid_sim.get_type_index(boid_type)
+    var new_xform = spawn_output.global_transform
+    new_xform.basis = Basis.looking_at(offs)
     boid_sim.add_boid(type_index, new_xform, new_vel, boid_type.health)
 
 func attack_idle(delta: float):
