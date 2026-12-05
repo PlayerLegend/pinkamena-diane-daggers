@@ -12,6 +12,7 @@ func _on_projectile_hit(hit: ProjectileHit):
             remove(hit.boid)
         else:
             set_flash(hit.boid, 1.0 / 20.0)
+            set_velocity(hit.boid, get_velocity(hit.boid) * 0.1)
 
 func add_projectile(projectile: Projectile):
     projectile.projectile_hit.connect(_on_projectile_hit)

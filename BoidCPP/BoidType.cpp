@@ -22,6 +22,7 @@ void BoidType::_bind_methods() {
   BIND_BOID_PROP(weight_alignment, Variant::FLOAT, "weight_alignment")
   BIND_BOID_PROP(weight_cohesion, Variant::FLOAT, "weight_cohesion")
   BIND_BOID_PROP(weight_floor, Variant::FLOAT, "weight_floor")
+  BIND_BOID_PROP(weight_bounds, Variant::FLOAT, "weight_bounds")
   BIND_BOID_PROP(weight_obstacles, Variant::FLOAT, "weight_obstacles")
   BIND_BOID_PROP(weight_chase, Variant::FLOAT, "weight_chase")
   BIND_BOID_PROP(weight_ceiling, Variant::FLOAT, "weight_ceiling")

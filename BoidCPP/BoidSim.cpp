@@ -13,6 +13,28 @@ int BoidSim::add_boid(int t, Transform3D xform, Vector3 vel, int hp) {
   return id == BOID_NULL ? -1 : (int)id;
 }
 
+Ref<BoidState> BoidSim::get_state(int boid) {
+  if (arrays.boid_is_valid(boid))
+    return arrays.get_state(boid);
+  return nullptr;
+}
+
+void BoidSim::set_state(int boid, Ref<BoidState> state) {
+  if (arrays.boid_is_valid(boid))
+    arrays.set_state(boid, state);
+}
+
+Vector3 BoidSim::get_velocity(int boid) {
+  if (arrays.boid_is_valid(boid))
+    return arrays.vel[boid];
+  return Vector3{};
+}
+
+void BoidSim::set_velocity(int boid, Vector3 velocity) {
+  if (arrays.boid_is_valid(boid))
+    arrays.vel[boid] = velocity;
+}
+
 void BoidSim::remove(int boid) {
 
   if (boid >= 0 && boid < MAX_BOIDS) {
@@ -79,12 +101,18 @@ void BoidSim::_bind_methods() {
                                 ":BoidType"),
                "set_types", "get_types");
 
-  ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "boid_mmi",
-                            PROPERTY_HINT_NODE_TYPE, "BoidMMI"),
-               "set_boid_mmi", "get_boid_mmi");
+  ClassDB::bind_method(D_METHOD("get_state", "boid"), &BoidSim::get_state);
+  ClassDB::bind_method(D_METHOD("set_state", "boid", "state"),
+                       &BoidSim::set_state);
+
   ClassDB::bind_method(D_METHOD("get_health", "boid"), &BoidSim::get_health);
   ClassDB::bind_method(D_METHOD("set_health", "boid", "health"),
                        &BoidSim::set_health);
+
+  ClassDB::bind_method(D_METHOD("get_velocity", "boid"),
+                       &BoidSim::get_velocity);
+  ClassDB::bind_method(D_METHOD("set_velocity", "boid", "velocity"),
+                       &BoidSim::set_velocity);
 
   ClassDB::bind_method(D_METHOD("set_flash", "boid", "health"),
                        &BoidSim::set_flash);

@@ -11,10 +11,13 @@
 using namespace godot;
 
 Vector3 _steer_towards(Vector3 have_vel, Vector3 wishdir, float wishspeed) {
+
+  return wishdir.normalized() * wishspeed;
+
   // reynolds steering
-  if (wishdir.is_zero_approx())
-    return Vector3{};
-  return wishdir.normalized() * wishspeed - have_vel;
+  // if (wishdir.is_zero_approx())
+  //   return Vector3{};
+  // return wishdir.normalized() * wishspeed - have_vel;
 }
 
 Vector3 _get_separation(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
@@ -46,11 +49,11 @@ Vector3 _get_separation(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
 Vector3 _get_alignment(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
                        const std::vector<BoidID> &nearby) {
   Vector3 velocity_sum;
+
   for (auto other : nearby) {
     if (other != boid)
       velocity_sum += arrays.vel[other];
   }
-  velocity_sum /= (double)nearby.size();
 
   return _steer_towards(arrays.vel[boid], velocity_sum, type->max_speed);
 }
@@ -204,12 +207,15 @@ Vector3 _get_chase_steering(const BoidArrays &arrays, BoidID boid,
       cross_fac.x = 0;
       cross_fac.z = 0;
       Vector3 flee_dir = cross_fac.cross(direction).normalized();
+      // float flee_dist = 1.0 + Math::max(0.0f,
+      // direction.dot(target->direction));
 
-      Vector3 flee =
-          _steer_towards(arrays.vel[boid], flee_dir, type->max_speed) *
-          type->weight_chase;
+      Vector3 flee = _steer_towards(arrays.vel[boid],
+                                    flee_dir - 0.9 * direction.normalized(),
+                                    type->max_speed) *
+                     type->weight_chase / (1.0 + distance / type->max_speed);
 
-      return flee.lerp(chase, chase_fac) / (distance * distance);
+      return flee.lerp(chase, chase_fac);
 
     } else {
       return _steer_towards(arrays.vel[boid], target->position - pos,
@@ -219,6 +225,23 @@ Vector3 _get_chase_steering(const BoidArrays &arrays, BoidID boid,
   } else {
     return Vector3{};
   }
+}
+
+Vector3 _get_bounds_steering(BoidArrays &arrays, BoidID boid,
+                             Ref<BoidType> type) {
+  Vector3 dir = -arrays.pos[boid];
+
+  dir.y = 0;
+
+  float fac = Math::clamp<double>(dir.length() / type->max_speed, 0.0, 1.0);
+
+  Vector3 tangent = dir.cross(Vector3(0, 1, 0)).normalized();
+
+  float tdot = tangent.dot(arrays.vel[boid]);
+
+  return _steer_towards(arrays.vel[boid], dir + tangent * tdot,
+                        type->max_speed) *
+         type->weight_bounds * fac;
 }
 
 void BoidSim::_compute_steering() {
@@ -257,11 +280,13 @@ void BoidSim::_compute_steering() {
         type->weight_avoidance;
     avoid_push[boid] = Vector3{};
 
+    Vector3 steer_bounds = _get_bounds_steering(arrays, boid, type);
+
     float height = boid_pos.y;
 
     Vector3 &steering = arrays.steer[boid];
 
-    steering = steer_flock + steer_chase + steer_avoid;
+    steering = steer_flock + steer_chase + steer_avoid + steer_bounds;
 
     float height_fac = Math::abs(target_height - height);
 
@@ -329,13 +354,19 @@ Quaternion _fix_roll(Quaternion q, Vector3 up, float speed) {
 
 Quaternion _quaternion_look_toward(double delta, Vector3 wish_forward,
                                    Quaternion q, Ref<BoidType> type) {
-
   Vector3 up = q.xform(Vector3(0, 1, 0));
   Quaternion wish_rotation = _look_rotation(wish_forward, up);
 
   const float turn_slerp_fac = 1.0f - Math::exp(-type->turn_rate * delta);
 
   return q.slerp(wish_rotation, turn_slerp_fac);
+}
+
+Vector3 _get_accel_dir(const Vector3 &have_vel, const Vector3 &wishdir,
+                       Ref<BoidType> type) {
+  Vector3 wishvel = type->max_speed * wishdir;
+
+  return (wishvel - have_vel).normalized();
 }
 
 void BoidSim::_compute_transforms(double delta) {
@@ -347,18 +378,17 @@ void BoidSim::_compute_transforms(double delta) {
       continue;
 
     Quaternion &boid_rot = arrays.rot[boid];
+    Vector3 &boid_vel = arrays.vel[boid];
+    const Vector3 &boid_steer = arrays.steer[boid];
+    const Vector3 wishdir = boid_steer.normalized();
 
-    boid_rot =
-        _quaternion_look_toward(delta, arrays.steer[boid], boid_rot, type);
+    boid_rot = _quaternion_look_toward(delta, wishdir, boid_rot, type);
 
     boid_rot = _fix_roll(boid_rot, Vector3(0, 1, 0), delta / 0.5);
 
     Vector3 forward = arrays.rot[boid].xform(Vector3(0, 0, -1));
-    Vector3 &boid_vel = arrays.vel[boid];
-    const Vector3 &boid_steer = arrays.steer[boid];
 
-    boid_vel = _velocity_accelerate(delta, boid_vel, boid_steer.normalized(),
-                                    forward, type);
+    boid_vel = _velocity_accelerate(delta, boid_vel, wishdir, forward, type);
 
     float height = arrays.pos[boid].y;
 

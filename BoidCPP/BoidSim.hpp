@@ -50,9 +50,6 @@ public:
   int get_type_index(BoidType *type) const;
 
 private:
-  // Vector3 _get_chase_steering(BoidID boid, Ref<BoidType> type,
-  // const std::vector<Vector3> &targets);
-
   void _compute_steering();
   void _compute_transforms(double delta);
 
@@ -69,6 +66,9 @@ public:
   void _physics_process(double delta) override;
   void _process(double delta) override;
 
+  Ref<BoidState> get_state(int);
+  void set_state(int, Ref<BoidState>);
+
   int get_health(int boid) {
     if (arrays.boid_is_valid(boid))
       return arrays.health[boid];
@@ -79,6 +79,9 @@ public:
     if (arrays.boid_is_valid(boid))
       arrays.health[boid] = health;
   }
+
+  Vector3 get_velocity(int boid);
+  void set_velocity(int boid, Vector3);
 
   void set_flash(int boid, double flash_time);
 };

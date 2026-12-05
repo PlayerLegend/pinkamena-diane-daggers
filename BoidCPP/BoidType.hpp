@@ -14,7 +14,7 @@ public:
   Ref<Material> material_override;
   Ref<AudioStream> idle_sound;
   int health = 1;
-  float max_speed = 16;
+  float max_speed = 14;
   float min_speed = 4.0;
   float acceleration = 1.0;
 
@@ -22,6 +22,7 @@ public:
   float weight_alignment = 0.2;
   float weight_cohesion = 0.1;
   float weight_floor = 5.0;
+  float weight_bounds = 0.3;
   float weight_obstacles = 1.0;
   float weight_avoidance = 1.0;
   float weight_chase = 1.2;
@@ -31,7 +32,7 @@ public:
 
   float floor_height = 0;
 
-  float ceiling_height = 10.0;
+  float ceiling_height = 4.0;
 
   float height_target = 0.5;
 
@@ -58,6 +59,7 @@ public:
   BOID_PROP(float, weight_alignment)
   BOID_PROP(float, weight_cohesion)
   BOID_PROP(float, weight_floor)
+  BOID_PROP(float, weight_bounds)
   BOID_PROP(float, weight_obstacles)
   BOID_PROP(float, weight_chase)
   BOID_PROP(float, weight_ceiling)

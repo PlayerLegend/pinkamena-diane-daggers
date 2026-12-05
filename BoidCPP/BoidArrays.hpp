@@ -87,6 +87,7 @@ public:
   }
 
   Ref<BoidState> get_state(BoidID boid);
+  void set_state(BoidID, Ref<BoidState>);
   BoidArrays();
 };
 } // namespace godot

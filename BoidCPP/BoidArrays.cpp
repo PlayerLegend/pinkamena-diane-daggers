@@ -14,6 +14,13 @@ Ref<BoidState> BoidArrays::get_state(BoidID boid) {
   return result;
 }
 
+void BoidArrays::set_state(BoidID boid, Ref<BoidState> state) {
+  health[boid] = state->health;
+  set_pos(boid, state->transform.origin);
+  rot[boid] = state->transform.basis.get_rotation_quaternion();
+  vel[boid] = state->velocity;
+}
+
 void BoidArrays::_move_boid(int from, int to) {
   if (from == to)
     return;
