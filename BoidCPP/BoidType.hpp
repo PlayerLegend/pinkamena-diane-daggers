@@ -16,7 +16,7 @@ public:
   int health = 1;
   float max_speed = 16;
   float min_speed = 4.0;
-  float max_force = 12;
+  float acceleration = 1.0;
 
   float weight_separation = 0.8;
   float weight_alignment = 0.2;
@@ -53,7 +53,7 @@ public:
   BOID_PROP(int, health)
   BOID_PROP(float, max_speed)
   BOID_PROP(float, min_speed)
-  BOID_PROP(float, max_force)
+  BOID_PROP(float, acceleration)
   BOID_PROP(float, weight_separation)
   BOID_PROP(float, weight_alignment)
   BOID_PROP(float, weight_cohesion)

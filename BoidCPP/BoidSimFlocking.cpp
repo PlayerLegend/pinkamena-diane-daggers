@@ -278,19 +278,21 @@ void BoidSim::_compute_steering() {
 Vector3 _velocity_accelerate(double delta, Vector3 current_velocity,
                              Vector3 wishdir, Vector3 forward,
                              Ref<BoidType> type) {
-
   auto fac = Math::max(0.0f, wishdir.dot(forward));
+  const double wishspeed = Math::lerp(type->min_speed, type->max_speed, fac);
 
-  const Vector3 wishvel =
-      forward * Math::lerp(type->min_speed, type->max_speed, fac);
-  // const double current_speed = current_velocity.dot(forward);
-
-  // const double add_speed =
-  // Math::max((double)0, Math::min(delta, current_speed - type->max_speed));
+  const Vector3 wishvel = forward * wishspeed;
 
   const Vector3 delta_v = wishvel - current_velocity;
+  const Vector3 accel_dir = delta_v.normalized();
 
-  return current_velocity + delta_v * delta / 0.5;
+  const double have_speed = accel_dir.dot(current_velocity);
+  const double cap = Math::max((double)0, wishspeed - have_speed);
+
+  const double add_speed =
+      Math::min(cap, delta * wishspeed * type->acceleration);
+
+  return current_velocity + accel_dir * add_speed;
 }
 
 Quaternion _look_rotation(const Vector3 &direction,

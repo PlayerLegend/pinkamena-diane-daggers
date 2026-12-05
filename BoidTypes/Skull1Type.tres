@@ -1,6 +1,6 @@
 [gd_resource type="BoidType" format=3 uid="uid://vfs5uauflrmo"]
 
-[ext_resource type="AudioStream" uid="uid://bs80bp5tlrp2m" path="res://Sounds/laugh1.wav" id="1_2jq3w"]
+[ext_resource type="AudioStream" uid="uid://ba0c1ksk2btie" path="res://Sounds/laugh6.wav" id="1_2jq3w"]
 [ext_resource type="Material" uid="uid://ccxd18s7i7rc6" path="res://Skulls/Skull3/mat_skull_3.tres" id="1_5ouey"]
 [ext_resource type="ArrayMesh" uid="uid://mor87fxp7iva" path="res://Skulls/Skull1/skull1.obj" id="2_2jq3w"]
 
