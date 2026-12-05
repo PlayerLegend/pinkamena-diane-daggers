@@ -52,7 +52,7 @@ func _process(_delta: float) -> void:
     if not player_controller or game_world_manager.game_world is MenuWorld:
         camera_3d.global_transform = main_menu.get_camera_global_transform()
     else:
-        camera_3d.global_transform = player_controller.get_camera_global_transform()
+        camera_3d.global_transform = player_controller.camera.global_transform
     
 func _ready():
     get_viewport().disable_3d = true

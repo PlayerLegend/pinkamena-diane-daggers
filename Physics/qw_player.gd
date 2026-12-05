@@ -1,7 +1,7 @@
 class_name QWPlayer
 extends PhysicsCharacter
 
-@export var walk_gravity = 20
+@export var walk_gravity: float = 20
 @export var walk_friction: float = 6.0
 @export var walk_speed: float = 8 #64 #16
 @export var walk_acceleration: float = 10.0

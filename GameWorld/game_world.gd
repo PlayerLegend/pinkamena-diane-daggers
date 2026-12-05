@@ -21,7 +21,7 @@ func _helper_find_spawn() -> Transform3D:
         return Transform3D.IDENTITY
 
 func add_player(player: PlayerController):
-    player.teleport(_helper_find_spawn())
+    player.teleport = _helper_find_spawn()
     player.enable_light = player_light
 
 func play_sound(sound: AudioStream):

@@ -33,15 +33,16 @@ noise = SubResource("FastNoiseLite_87n76")
 
 [sub_resource type="GDScript" id="GDScript_mj3g2"]
 
-[node name="PlayerController" type="AnimatableBody3D" unique_id=401983748 node_paths=PackedStringArray("body_light", "weapons_controller", "camera")]
+[node name="PlayerController" type="AnimatableBody3D" unique_id=401983748 node_paths=PackedStringArray("body_light", "weapons_controller", "input", "camera")]
 collision_mask = 15
 sync_to_physics = false
 script = ExtResource("1_u0xto")
 body_light = NodePath("OmniLight3D")
 weapons_controller = NodePath("WeaponsController")
-camera = NodePath("CamLook/Camera3D")
 audio_jump_land = ExtResource("2_q3rbo")
 audio_jump_bhop = ExtResource("2_pmdbm")
+input = NodePath("Input")
+camera = NodePath("CamLook")
 metadata/_custom_type_script = "uid://bjcbs7mr6mqi2"
 
 [node name="WeaponsController" type="Node3D" parent="." unique_id=1770874646 node_paths=PackedStringArray("input")]
