@@ -152,7 +152,7 @@ surface_material_override/1 = ExtResource("13_pmdbm")
 [node name="ProjectileSource" type="Marker3D" parent="HoofTranslation/HoofRotation/HoofVisual" unique_id=1969984047]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.407559e-08, 0.01597938, 0.504166)
 
-[node name="AudioJump" type="AudioStreamPlayer" parent="." unique_id=647775485]
+[node name="AudioJump" type="AudioStreamPlayer3D" parent="." unique_id=1001667401]
 
 [node name="ShotVoice" type="AudioStreamPlayer3D" parent="." unique_id=1485825353]
 

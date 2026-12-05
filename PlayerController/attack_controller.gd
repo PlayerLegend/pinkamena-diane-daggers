@@ -32,7 +32,6 @@ func _fire_shot():
                 child.fire()
             break
 
-
 func _fire_stream():
     if not projectile_parent:
         return

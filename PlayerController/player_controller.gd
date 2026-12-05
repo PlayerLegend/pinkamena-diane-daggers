@@ -48,7 +48,8 @@ var _light_fade_target: float
         
 @onready var rollback_synchronizer = $RollbackSynchronizer
 @onready var camera_controller = $CamLook
-@onready var audio_jump: AudioStreamPlayer = $AudioJump
+
+@onready var audio_jump: AudioStreamPlayer3D = $AudioJump
 @export var audio_jump_land: AudioStream
 @export var audio_jump_bhop: AudioStream
 
@@ -58,15 +59,11 @@ func _process(delta: float):
     var shot_fac = -weapons_controller.attack_charge * 0.6
     hoof_rotation.transform = camera_controller.transform
     hoof_translation.position = hoof_rotation.basis.z * shot_fac
-    var bone_idx = hoof_skel.find_bone("Hoof.003")
-    var bone_global = hoof_skel.global_transform * hoof_skel.get_bone_global_pose(bone_idx)
     
     var light_decay = delta
     if body_light.energy_scale > 1.0:
         light_decay *= 10
     body_light.energy_scale = lerp(body_light.energy_scale, _light_fade_target, light_decay)
-    var local_direction = quaternion.inverse() * ground_normal
-    camera_controller.position = camera_controller.position.slerp(local_direction * camera_offset, delta)
 
 
 func _helper_find_spawn() -> Node3D:

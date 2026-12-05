@@ -10,7 +10,6 @@ var _roll_oscillator: DampedOscillatorFloat
 var _jump_oscillator: DampedOscillatorFloat
 var _lean_oscillator: DampedOscillatorFloat
 var _mouse_scale: float = 1.0/300.0
-var _accel_lerp: Vector3
 
 func _get_roll() -> float:
     var forward := -global_basis.z
@@ -53,7 +52,6 @@ func _get_velocity_roll(delta: float):
     
 func _process(delta: float) -> void:
     var pitch_roll := physics_character.get_pitch_roll(basis)
-    _accel_lerp = _accel_lerp.lerp(physics_character.acceleration, delta * 10.0)
     
     weapon.quaternion *= _get_mouselook()
     weapon.quaternion *= _get_roll_fix(delta, pitch_roll)
