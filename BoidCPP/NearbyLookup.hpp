@@ -33,7 +33,7 @@ public:
 
   class Results {
     std::array<BoidID, 8> heads;
-    NearbyLookup &parent;
+    const NearbyLookup &parent;
     uint8_t head_index = 0;
     Vector3 position;
 
@@ -64,11 +64,11 @@ public:
       }
     }
 
-    Results(NearbyLookup &p, Vector3 pos)
+    Results(const NearbyLookup &p, Vector3 pos)
         : parent(p), heads(p.lookup_area(pos)), position(pos) {}
   };
 
-  std::array<BoidID, 8> lookup_area(Vector3 pos) {
+  std::array<BoidID, 8> lookup_area(Vector3 pos) const {
     const int32_t x0 = f2i(pos.x - BOID_NEIGHBOR_RADIUS);
     const int32_t y0 = f2i(pos.y - BOID_NEIGHBOR_RADIUS);
     const int32_t z0 = f2i(pos.z - BOID_NEIGHBOR_RADIUS);
@@ -82,7 +82,7 @@ public:
     return heads;
   }
 
-  BoidID next(BoidID boid) {
+  BoidID next(BoidID boid) const {
     if (boid < MAX_BOIDS)
       return links[boid].next;
     return BOID_NULL;

@@ -10,18 +10,19 @@
 
 using namespace godot;
 
-Vector3 _steer_towards(Vector3 have_vel, Vector3 wishdir, float wishspeed) {
+// Vector3 _steer_towards(Vector3 have_vel, Vector3 wishdir, float wishspeed) {
 
-  return wishdir.normalized() * wishspeed;
+//   return wishdir.normalized() * wishspeed;
 
-  // reynolds steering
-  // if (wishdir.is_zero_approx())
-  //   return Vector3{};
-  // return wishdir.normalized() * wishspeed - have_vel;
-}
+// reynolds steering
+// if (wishdir.is_zero_approx())
+//   return Vector3{};
+// return wishdir.normalized() * wishspeed - have_vel;
+// }
 
-Vector3 _get_separation(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
-                        const std::vector<BoidID> &nearby) {
+Vector3 _get_dir_separation(const BoidArrays &arrays, BoidID boid,
+                            Ref<BoidType> type,
+                            const std::vector<BoidID> &nearby) {
   Vector3 push_separation = Vector3{};
 
   Vector3 boid_pos = arrays.pos[boid]; // p.pos[boid];
@@ -43,11 +44,12 @@ Vector3 _get_separation(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
       break;
   }
 
-  return _steer_towards(arrays.vel[boid], push_separation, type->max_speed);
+  return push_separation.normalized() * type->weight_separation;
 }
 
-Vector3 _get_alignment(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
-                       const std::vector<BoidID> &nearby) {
+Vector3 _get_dir_alignment(const BoidArrays &arrays, BoidID boid,
+                           Ref<BoidType> type,
+                           const std::vector<BoidID> &nearby) {
   Vector3 velocity_sum;
 
   for (auto other : nearby) {
@@ -55,11 +57,12 @@ Vector3 _get_alignment(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
       velocity_sum += arrays.vel[other];
   }
 
-  return _steer_towards(arrays.vel[boid], velocity_sum, type->max_speed);
+  return velocity_sum.normalized() * type->weight_alignment;
 }
 
-Vector3 _get_cohesion(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
-                      const std::vector<BoidID> &nearby) {
+Vector3 _get_dir_cohesion(const BoidArrays &arrays, BoidID boid,
+                          Ref<BoidType> type,
+                          const std::vector<BoidID> &nearby) {
   Vector3 position_sum;
   int count = 0;
 
@@ -75,8 +78,7 @@ Vector3 _get_cohesion(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
 
   Vector3 centroid = position_sum / (double)count;
 
-  return _steer_towards(arrays.vel[boid], centroid - arrays.pos[boid],
-                        type->max_speed);
+  return (centroid - arrays.pos[boid]).normalized() * type->weight_cohesion;
 }
 
 struct BoidTarget {
@@ -137,17 +139,17 @@ std::vector<Vector3> BoidSim::_get_group_positions(const String &name) {
   return result;
 }
 
-Vector3 _get_boid_pass_steering(const std::vector<BoidID> &nearby,
-                                BoidArrays &arrays, BoidID boid,
-                                Ref<BoidType> type) {
+// Vector3 _get_boid_pass_steering(const std::vector<BoidID> &nearby,
+//                                 BoidArrays &arrays, BoidID boid,
+//                                 Ref<BoidType> type) {
+//   Vector3 separation = _get_separation(arrays, boid, type, nearby);
+//   Vector3 alignment = _get_alignment(arrays, boid, type, nearby);
+//   Vector3 cohesion = _get_cohesion(arrays, boid, type, nearby);
 
-  Vector3 separation = _get_separation(arrays, boid, type, nearby);
-  Vector3 alignment = _get_alignment(arrays, boid, type, nearby);
-  Vector3 cohesion = _get_cohesion(arrays, boid, type, nearby);
-
-  return separation * type->weight_separation +
-         alignment * type->weight_alignment + cohesion * type->weight_cohesion;
-}
+//   return separation * type->weight_separation +
+//          alignment * type->weight_alignment + cohesion *
+//          type->weight_cohesion;
+// }
 
 void BoidSim::_sum_avoidance_push() {
   std::vector<BoidID> results_array;
@@ -181,9 +183,9 @@ _get_nearest_chase_target(Vector3 self,
   return result;
 }
 
-Vector3 _get_chase_steering(const BoidArrays &arrays, BoidID boid,
-                            Ref<BoidType> type,
-                            const std::vector<BoidTarget> &targets) {
+Vector3 _get_dir_chase(const BoidArrays &arrays, BoidID boid,
+                       Ref<BoidType> type,
+                       const std::vector<BoidTarget> &targets) {
   Vector3 pos = arrays.pos[boid];
   const BoidTarget *target = _get_nearest_chase_target(pos, targets);
   if (target) {
@@ -199,9 +201,7 @@ Vector3 _get_chase_steering(const BoidArrays &arrays, BoidID boid,
 
       float chase_fac = (1.0 + direction.dot(target->direction)) / 2.0;
 
-      Vector3 chase = _steer_towards(arrays.vel[boid], target->position - pos,
-                                     type->max_speed) *
-                      type->weight_chase;
+      Vector3 chase_wishdir = (target->position - pos).normalized();
 
       Vector3 cross_fac = target->direction.cross(direction);
       cross_fac.x = 0;
@@ -210,25 +210,23 @@ Vector3 _get_chase_steering(const BoidArrays &arrays, BoidID boid,
       // float flee_dist = 1.0 + Math::max(0.0f,
       // direction.dot(target->direction));
 
-      Vector3 flee = _steer_towards(arrays.vel[boid],
-                                    flee_dir - 0.9 * direction.normalized(),
-                                    type->max_speed) *
-                     type->weight_chase / (1.0 + distance / type->max_speed);
+      float flee_fac = 1.0 / (1.0 + distance / type->max_speed);
 
-      return flee.lerp(chase, chase_fac);
+      Vector3 flee_wishdir =
+          (flee_dir - 0.5 * direction.normalized()).normalized() * flee_fac;
+
+      return flee_wishdir.lerp(chase_wishdir, chase_fac);
 
     } else {
-      return _steer_towards(arrays.vel[boid], target->position - pos,
-                            type->max_speed) *
-             type->weight_chase;
+      return (target->position - pos).normalized() * type->weight_chase;
     }
   } else {
     return Vector3{};
   }
 }
 
-Vector3 _get_bounds_steering(BoidArrays &arrays, BoidID boid,
-                             Ref<BoidType> type) {
+Vector3 _get_dir_bounds(const BoidArrays &arrays, BoidID boid,
+                        Ref<BoidType> type) {
   Vector3 dir = -arrays.pos[boid];
 
   dir.y = 0;
@@ -239,16 +237,68 @@ Vector3 _get_bounds_steering(BoidArrays &arrays, BoidID boid,
 
   float tdot = tangent.dot(arrays.vel[boid]);
 
-  return _steer_towards(arrays.vel[boid], dir + tangent * tdot,
-                        type->max_speed) *
-         type->weight_bounds * fac;
+  return (dir + tangent * tdot).normalized() * type->weight_bounds * fac;
+}
+
+Vector3 _get_dir_height(const BoidArrays &arrays, BoidID boid,
+                        Ref<BoidType> type) {
+
+  const Vector3 &boid_pos = arrays.pos[boid];
+  const Vector3 &boid_vel = arrays.vel[boid];
+
+  float height = boid_pos.y;
+
+  float floor_force =
+      (type->floor_height + type->radius_collision * 2.0 - height);
+  floor_force = floor_force * floor_force * floor_force;
+
+  if (floor_force > 0)
+    return Vector3(0, type->weight_floor * floor_force, 0);
+
+  if (height > type->ceiling_height)
+    return Vector3(0, -type->weight_ceiling * (height - type->ceiling_height),
+                   0);
+
+  return Vector3{};
+}
+
+static Vector3 _get_dir(const BoidArrays &arrays,
+                        const std::array<Vector3, MAX_BOIDS> &avoid_push,
+                        BoidID boid,
+                        const std::vector<BoidTarget> &chase_targets) {
+
+  static std::vector<BoidID> nearby;
+
+  Ref<BoidType> type = arrays.get_type(boid);
+
+  if (!type.is_valid())
+    return Vector3{};
+
+  float ceiling = type->ceiling_height;
+
+  arrays.get_nearby(nearby, arrays.pos[boid], BOID_NEIGHBOR_RADIUS);
+
+  Vector3 dir = _get_dir_separation(arrays, boid, type, nearby) +
+                _get_dir_alignment(arrays, boid, type, nearby) +
+                _get_dir_cohesion(arrays, boid, type, nearby)
+
+                + _get_dir_chase(arrays, boid, type, chase_targets) +
+                _get_dir_bounds(arrays, boid, type) +
+                _get_dir_height(arrays, boid, type) +
+                avoid_push[boid].normalized() * type->weight_avoidance;
+
+  if (arrays.pos[boid].y < type->floor_height + type->radius_collision)
+    dir.y = 10.0;
+  else if (arrays.pos[boid].y <
+           type->floor_height + 2.0 * type->radius_collision)
+    dir.y = 1.0;
+
+  return dir;
 }
 
 void BoidSim::_compute_steering() {
   std::vector<BoidTarget> chase_targets =
       _get_group_targets(this, "chase_targets");
-
-  std::vector<BoidID> nearby;
 
   _sum_avoidance_push();
 
@@ -257,46 +307,8 @@ void BoidSim::_compute_steering() {
 
   for (size_t i = 0; i < iter_count; i++) {
     BoidID boid = boid_iteration_counter++ % boid_count;
-
-    Ref<BoidType> type = arrays.get_type(boid);
-
-    if (!type.is_valid())
-      continue;
-
-    float target_height = type->floor_height + type->radius_collision * 2.0;
-
-    float ceiling = type->ceiling_height;
-
-    Vector3 boid_pos = arrays.pos[boid];
-    const Vector3 &boid_vel = arrays.vel[boid];
-
-    arrays.get_nearby(nearby, boid_pos, BOID_NEIGHBOR_RADIUS);
-
-    Vector3 steer_flock = _get_boid_pass_steering(nearby, arrays, boid, type);
-    Vector3 steer_chase =
-        _get_chase_steering(arrays, boid, type, chase_targets);
-    Vector3 steer_avoid =
-        _steer_towards(boid_vel, avoid_push[boid], type->max_speed) *
-        type->weight_avoidance;
+    arrays.steer[boid] = _get_dir(arrays, avoid_push, boid, chase_targets);
     avoid_push[boid] = Vector3{};
-
-    Vector3 steer_bounds = _get_bounds_steering(arrays, boid, type);
-
-    float height = boid_pos.y;
-
-    Vector3 &steering = arrays.steer[boid];
-
-    steering = steer_flock + steer_chase + steer_avoid + steer_bounds;
-
-    float height_fac = Math::abs(target_height - height);
-
-    if (height < target_height)
-      steering += _steer_towards(boid_vel, Vector3{0, 1, 0}, type->max_speed) *
-                  type->weight_floor * height_fac;
-    // else
-    if (height > ceiling)
-      steering += _steer_towards(boid_vel, Vector3{0, -1, 0}, type->max_speed) *
-                  type->weight_ceiling * height_fac / type->radius_collision;
   }
 }
 

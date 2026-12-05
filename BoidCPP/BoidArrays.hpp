@@ -54,7 +54,8 @@ public:
     rot[boid] = new_xform.basis.get_rotation_quaternion();
   }
 
-  void get_nearby(std::vector<BoidID> &dest, Vector3 position, double radius) {
+  void get_nearby(std::vector<BoidID> &dest, Vector3 position,
+                  double radius) const {
     NearbyLookup::Results results(nearby_lookup, position);
     results.fill_vector(dest, pos, radius);
   }
