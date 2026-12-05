@@ -49,19 +49,19 @@ script = ExtResource("4_0458q")
 guide_action_shoot = ExtResource("8_m11co")
 input = NodePath("../Input")
 
-[node name="LettersWeaponStreaming" parent="WeaponsController" unique_id=426797018 node_paths=PackedStringArray("projectile_source") instance=ExtResource("10_m11co")]
+[node name="LettersWeaponStreaming" parent="WeaponsController" unique_id=426797018 node_paths=PackedStringArray("projectile_source", "shot_voice") instance=ExtResource("10_m11co")]
 projectile_scene = ExtResource("7_t4tlh")
 projectile_source = NodePath("../../HoofTranslation/HoofRotation/HoofVisual/ProjectileSource")
 attack_progression = ExtResource("8_c0akw")
 shot_sound = ExtResource("9_c0akw")
-shot_volume_db = -19.5
+shot_voice = NodePath("../../ShotVoice")
 
-[node name="LettersWeaponShot" parent="WeaponsController" unique_id=1495723169 node_paths=PackedStringArray("projectile_source") instance=ExtResource("8_tj7lp")]
+[node name="LettersWeaponShot" parent="WeaponsController" unique_id=1495723169 node_paths=PackedStringArray("projectile_source", "shot_voice") instance=ExtResource("8_tj7lp")]
 projectile_scene = ExtResource("7_t4tlh")
 projectile_source = NodePath("../../HoofTranslation/HoofRotation/HoofVisual/ProjectileSource")
 accuracy_fac = 0.71
 shot_sound = ExtResource("9_c0akw")
-shot_volume_db = -17.5
+shot_voice = NodePath("../../ShotVoice")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1865844835]
 shape = SubResource("SphereShape3D_ycagd")
@@ -152,5 +152,7 @@ surface_material_override/1 = ExtResource("13_pmdbm")
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.407559e-08, 0.01597938, 0.504166)
 
 [node name="AudioJump" type="AudioStreamPlayer" parent="." unique_id=647775485]
+
+[node name="ShotVoice" type="AudioStreamPlayer3D" parent="." unique_id=1485825353]
 
 [editable path="HoofTranslation/HoofRotation/HoofVisual"]

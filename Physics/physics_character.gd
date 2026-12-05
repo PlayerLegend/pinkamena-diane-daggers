@@ -16,7 +16,22 @@ var _ground_fac: float = cos(deg_to_rad(ground_angle_degrees))
 
 func get_walk_basis(look_basis: Basis):
     return Basis.looking_at(-look_basis.z.slide(ground_normal), ground_normal)
+
+
+func get_wishdir(look: Basis, walk: Vector2):
     
+    var is_inverted = look.y.dot(ground_normal) < 0
+    
+    if is_inverted:
+        walk.y *= -1
+    
+    var wishdir = walk.x * look.x + walk.y * look.z
+    
+    wishdir = wishdir - ground_normal * ground_normal.dot(wishdir)
+    
+    return wishdir.normalized()
+
+
 func get_pitch_roll(look: Basis) -> Vector2:
     var n := ground_normal
     var pitch := asin(clampf((-look.z).dot(n), -1.0, 1.0))
