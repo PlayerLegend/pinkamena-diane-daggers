@@ -59,8 +59,7 @@ private:
   void _tick_audio();
   void _tick(double delta);
 
-  std::vector<Vector3> _get_chase_target_positions();
-  std::vector<Vector3> _get_avoid_target_positions();
+  std::vector<Vector3> _get_group_positions(const String &name);
   void _sum_avoidance_push();
 
 public:

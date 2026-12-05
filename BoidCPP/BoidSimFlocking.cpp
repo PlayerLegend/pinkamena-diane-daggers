@@ -76,29 +76,12 @@ Vector3 _get_cohesion(BoidArrays &arrays, BoidID boid, Ref<BoidType> type,
                         type->max_speed);
 }
 
-std::vector<Vector3> BoidSim::_get_avoid_target_positions() {
+std::vector<Vector3> BoidSim::_get_group_positions(const String &name) {
   std::vector<Vector3> result;
 
-  TypedArray<Node> avoid_targets =
-      get_tree()->get_nodes_in_group("avoid_targets");
+  TypedArray<Node> avoid_targets = get_tree()->get_nodes_in_group(name);
 
   for (auto node : avoid_targets) {
-    Node3D *node_3d = Object::cast_to<Node3D>(node);
-
-    if (node_3d)
-      result.push_back(node_3d->get_global_position());
-  }
-
-  return result;
-}
-
-std::vector<Vector3> BoidSim::_get_chase_target_positions() {
-  std::vector<Vector3> result;
-
-  TypedArray<Node> chase_targets =
-      get_tree()->get_nodes_in_group("chase_targets");
-
-  for (auto node : chase_targets) {
     Node3D *node_3d = Object::cast_to<Node3D>(node);
 
     if (node_3d)
@@ -111,7 +94,6 @@ std::vector<Vector3> BoidSim::_get_chase_target_positions() {
 Vector3 _get_boid_pass_steering(const std::vector<BoidID> &nearby,
                                 BoidArrays &arrays, BoidID boid,
                                 Ref<BoidType> type) {
-  // FlockingSum::Sum sum = flocking_sum.get_sum(p.pos[boid]);
 
   Vector3 separation = _get_separation(arrays, boid, type, nearby);
   Vector3 alignment = _get_alignment(arrays, boid, type, nearby);
@@ -124,7 +106,7 @@ Vector3 _get_boid_pass_steering(const std::vector<BoidID> &nearby,
 void BoidSim::_sum_avoidance_push() {
   std::vector<BoidID> results_array;
 
-  for (auto avoid_position : _get_avoid_target_positions()) {
+  for (auto avoid_position : _get_group_positions("avoid_targets")) {
     arrays.get_nearby(results_array, avoid_position, BOID_AVOIDANCE_RADIUS);
     for (auto boid : results_array) {
       Vector3 offset = arrays.pos[boid] - avoid_position;
@@ -137,11 +119,9 @@ void BoidSim::_sum_avoidance_push() {
 }
 
 void BoidSim::_compute_steering() {
-  std::vector<Vector3> chase_targets = _get_chase_target_positions();
+  std::vector<Vector3> chase_targets = _get_group_positions("chase_targets");
 
   std::vector<BoidID> nearby;
-
-  // NearbyLookup &nearby_lookup = boid_arrays->get_nearby_lookup();
 
   _sum_avoidance_push();
 
@@ -156,7 +136,7 @@ void BoidSim::_compute_steering() {
     if (!type.is_valid())
       continue;
 
-    float floor = type->floor_height + type->radius_collision * 2.0;
+    float target_height = type->floor_height + type->radius_collision * 2.0;
 
     float ceiling = type->ceiling_height;
 
@@ -178,13 +158,15 @@ void BoidSim::_compute_steering() {
 
     steering = steer_flock + steer_chase + steer_avoid;
 
-    if (height < floor)
-      steering += _steer_towards(boid_vel, Vector3{0, 1, 0}, type->max_speed) *
-                  type->weight_floor;
+    float height_fac = Math::abs(target_height - height);
 
+    if (height < target_height)
+      steering += _steer_towards(boid_vel, Vector3{0, 1, 0}, type->max_speed) *
+                  type->weight_floor * height_fac;
+    // else
     if (height > ceiling)
       steering += _steer_towards(boid_vel, Vector3{0, -1, 0}, type->max_speed) *
-                  type->weight_ceiling;
+                  type->weight_ceiling * height_fac / type->radius_collision;
   }
 }
 
@@ -252,9 +234,26 @@ Quaternion _look_rotation(const Vector3 &direction,
   return b.get_rotation_quaternion();
 }
 
+Quaternion _fix_roll(Quaternion q, Vector3 up, float speed) {
+  Vector3 forward = q.xform(Vector3(0, 0, -1));
+  Vector3 current_up = q.xform(Vector3(0, 1, 0));
+
+  float roll_error_sin = current_up.cross(up).dot(forward);
+
+  float half_angle = 0.5 * speed * roll_error_sin;
+
+  Quaternion fix = Quaternion(forward.x * half_angle, forward.y * half_angle,
+                              forward.z * half_angle, 1.0)
+                       .normalized();
+
+  return fix * q;
+}
+
 Quaternion _quaternion_look_toward(double delta, Vector3 wish_forward,
                                    Quaternion q, Ref<BoidType> type) {
-  Quaternion wish_rotation = _look_rotation(wish_forward);
+
+  Vector3 up = q.xform(Vector3(0, 1, 0));
+  Quaternion wish_rotation = _look_rotation(wish_forward, up);
 
   const float turn_slerp_fac = 1.0f - Math::exp(-type->turn_rate * delta);
 
@@ -273,6 +272,8 @@ void BoidSim::_compute_transforms(double delta) {
 
     boid_rot =
         _quaternion_look_toward(delta, arrays.steer[boid], boid_rot, type);
+
+    boid_rot = _fix_roll(boid_rot, Vector3(0, 1, 0), delta / 0.5);
 
     Vector3 forward = arrays.rot[boid].xform(Vector3(0, 0, -1));
     Vector3 &boid_vel = arrays.vel[boid];

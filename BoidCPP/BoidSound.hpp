@@ -19,7 +19,7 @@ class BoidSound {
   struct BoidSoundType {
     const BoidArrays &arrays;
 
-    static constexpr size_t voice_count = 32;
+    static constexpr size_t voice_count = 8;
     uint8_t type_index;
     BoidNearest<voice_count> nearest;
 

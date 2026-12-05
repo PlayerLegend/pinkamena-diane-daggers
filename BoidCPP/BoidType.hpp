@@ -18,10 +18,10 @@ public:
   float min_speed = 4.0;
   float max_force = 12;
 
-  float weight_separation = 0.3;
+  float weight_separation = 0.8;
   float weight_alignment = 0.1;
   float weight_cohesion = 0.2;
-  float weight_floor = 0.5;
+  float weight_floor = 5.0;
   float weight_obstacles = 1.0;
   float weight_avoidance = 1.0;
   float weight_chase = 1.2;
@@ -35,7 +35,7 @@ public:
 
   float height_target = 0.5;
 
-  float turn_rate = 4.0;
+  float turn_rate = 2.0;
 
   int gib_count = 0;
   bool drops_xtal = false;

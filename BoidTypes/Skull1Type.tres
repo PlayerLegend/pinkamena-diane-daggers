@@ -8,6 +8,4 @@
 mesh = ExtResource("2_2jq3w")
 material_override = ExtResource("1_5ouey")
 idle_sound = ExtResource("1_2jq3w")
-min_speed = 4.0
-weight_separation = 2.0
 turn_rate = 1.0
