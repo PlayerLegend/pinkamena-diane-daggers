@@ -19,6 +19,10 @@ class_name PlayerController
 @onready var hoof_skel: Skeleton3D = $HoofTranslation/HoofRotation/HoofVisual/HoofArmature/Skeleton3D
 @onready var projectile_source: Marker3D = $HoofTranslation/HoofRotation/HoofVisual/ProjectileSource
 
+var attack_charge: float:
+    get():
+        return weapons_controller.attack_charge
+
 var _teleport_to: Variant = null
 
 @export var projectile_parent: Node:

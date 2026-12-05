@@ -8,10 +8,17 @@
 [ext_resource type="AudioStream" uid="uid://4wewfm78vbsi" path="res://Xtal/magic-hum.wav" id="6_lqxim"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_qdswm"]
+radius = 0.35619012
 
-[node name="XtalPickup" type="Node3D" unique_id=1633535934]
+[sub_resource type="SphereShape3D" id="SphereShape3D_q8hc1"]
+radius = 0.7768077
+
+[node name="XtalPickup" type="AnimatableBody3D" unique_id=341515302 node_paths=PackedStringArray("keepout")]
 top_level = true
+collision_layer = 32
+collision_mask = 0
 script = ExtResource("1_iy387")
+keepout = NodePath("Keepout")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1180036008]
 mesh = ExtResource("2_pam7v")
@@ -35,3 +42,10 @@ shape = SubResource("SphereShape3D_qdswm")
 
 [node name="HumSound" type="AudioStreamPlayer3D" parent="." unique_id=49661390]
 stream = ExtResource("6_lqxim")
+
+[node name="Keepout" type="Area3D" parent="." unique_id=1807586268]
+collision_layer = 0
+collision_mask = 32
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Keepout" unique_id=1723421989]
+shape = SubResource("SphereShape3D_q8hc1")

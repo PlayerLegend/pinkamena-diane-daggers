@@ -1,19 +1,19 @@
 class_name XtalPickup
-extends Node3D
+extends AnimatableBody3D
 
 @export var target_height: float = 1
 @onready var hum_sound: AudioStreamPlayer3D = $HumSound
 
 var _position_oscillator: DampedOscillatorVector3
+@export var keepout: Area3D
 
 var time: float
 
 var rest_height: float = 0.3
 
 func _ready():
-    #sync_to_physics = false
+    sync_to_physics = false
     hum_sound.play()
-    print("CREATE XTAL TARGET")
 
 #func get_height() -> float:
     #var query := PhysicsRayQueryParameters3D.create(
@@ -60,10 +60,12 @@ func _helper_fly_to_spider(delta: float, spider: Spider):
         spider.gem_count += 1
         queue_free()
         return
+        
     var wishdir = (spider.global_position - global_position).normalized()
     
     position += wishdir * 3 * delta
-    _position_oscillator = null
+    _position_oscillator.velocity = Vector3.ZERO
+    _position_oscillator.position = position
     
 func _helper_fly_to_player(delta: float, player: PlayerController):
     if not player:
@@ -74,7 +76,18 @@ func _helper_fly_to_player(delta: float, player: PlayerController):
         queue_free()
         return
         
-    _position_oscillator.target = player.position
+    if is_zero_approx(player.attack_charge):
+        _position_oscillator.target = player.position
+    else:
+        _position_oscillator.target = position
+        _position_oscillator.target.y = rest_height
+        
+    for body in keepout.get_overlapping_bodies():
+        if body is XtalPickup:
+            var direction = position - body.position
+            if not direction.is_zero_approx():
+                _position_oscillator.velocity += delta * direction / direction.length_squared()
+        
     _position_oscillator.delta = delta
     position = _position_oscillator.position
     
@@ -91,9 +104,7 @@ func _rollback_tick(delta: float, _tick, _is_fresh):
         _position_oscillator = DampedOscillatorVector3.new(10, 0.5)
         _position_oscillator.position = position
         _position_oscillator.target = position
-    
-        
-    print("xtal pos ", position)
+        _position_oscillator.velocity = Vector3(randf_range(-1,1), 0, randf_range(-1,1)) * 3.0
     
     time += delta
 
