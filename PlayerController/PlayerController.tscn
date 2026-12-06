@@ -77,11 +77,12 @@ physics_character = NodePath("..")
 [node name="Camera3D" type="Camera3D" parent="CamLook" unique_id=1026726029]
 
 [node name="HoofRotation" type="Node3D" parent="CamLook" unique_id=1606819447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.333, -0.16049133)
 
 [node name="HoofTranslation" type="Node3D" parent="CamLook/HoofRotation" unique_id=920370711]
 
 [node name="HoofVisual" parent="CamLook/HoofRotation/HoofTranslation" unique_id=1166108711 instance=ExtResource("2_mj3g2")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, -0.33322963, -0.20944302)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, -0.045374766)
 
 [node name="SpringBoneSimulator3D" type="SpringBoneSimulator3D" parent="CamLook/HoofRotation/HoofTranslation/HoofVisual/HoofArmature/Skeleton3D" parent_id_path=PackedInt32Array(1166108711, 1633939222) index="0" unique_id=794747021]
 active = false
