@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dfji8b32nl6s4"]
+
+[ext_resource type="Script" uid="uid://bo6fi3soqoiug" path="res://Spiders/spider_egg.gd" id="1_bhxph"]
+[ext_resource type="ArrayMesh" uid="uid://dayvctvq68uxx" path="res://Arena/Tile.obj" id="2_8mles"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_qdswm"]
+radius = 1.8082367
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_q8hc1"]
+radius = 0.69696844
+
+[node name="Spider1Egg" type="StaticBody3D" unique_id=727802120 node_paths=PackedStringArray("keepout")]
+collision_layer = 4
+collision_mask = 4
+script = ExtResource("1_bhxph")
+keepout = NodePath("Area3D")
+metadata/_custom_type_script = "uid://bo6fi3soqoiug"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=936873240]
+mesh = ExtResource("2_8mles")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=984717620]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=180386520]
+shape = SubResource("SphereShape3D_qdswm")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2129069943]
+shape = SubResource("SphereShape3D_q8hc1")

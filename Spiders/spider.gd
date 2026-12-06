@@ -6,10 +6,15 @@ extends SlideBody3D
 @export var weak_point: StaticBody3D
 @export var visual_mesh: SpiderMesh
 @export var animation_tree: AnimationTree
+@export var projectile_parent: Node
+@export var egg_scene: PackedScene
 var dead_time: float
 @export var hit_sound: AudioStreamPlayer3D
+@export var attack_frequency: float = 2.0
+@export var auto_place: bool = true
 
-var gem_count: int
+var gem_count: int = 0
+var attack_cooldown: float = 0.1
 
 func take_damage(amount: int):
     visual_mesh.flash()
@@ -20,16 +25,20 @@ func take_damage(amount: int):
         playback.travel("die")
 
 func _ready():
+    assert(projectile_parent)
+    assert(egg_scene)
     sync_to_physics = false
-    var fly_direction: Vector3
-    fly_direction.x = randf_range(-1,1)
-    fly_direction.z = randf_range(-1,1)
-    fly_direction = fly_direction.normalized()
     
-    var height = position.y
-    position = -(arena_radius + 10.0) * fly_direction
-    position.y = height
-    add_to_group("spiders")
+    if auto_place:
+        var fly_direction: Vector3
+        fly_direction.x = randf_range(-1,1)
+        fly_direction.z = randf_range(-1,1)
+        fly_direction = fly_direction.normalized()
+        
+        var height = position.y
+        position = -(arena_radius + 10.0) * fly_direction
+        position.y = height
+        add_to_group("spiders")
     
 func _helper_find_player() -> PlayerController:
     var dist = INF
@@ -53,7 +62,26 @@ func _helper_get_avoid_dir(player: PlayerController) -> Vector3:
     if dot < 0:
         dir = -dir
     return dir
-    
+
+func _get_launch_dir():
+    var dir = -basis.z + basis.x * randf_range(-1,1) * 0.3 + basis.y * 0.3
+    return dir.normalized()
+
+func launch_egg():
+    var egg: SpiderEgg = egg_scene.instantiate()
+    projectile_parent.add_child(egg)
+    egg.velocity = _get_launch_dir() * 8.0
+    egg.position = self.position
+
+func _process_attack(delta: float):
+    if gem_count <= 0:
+        attack_cooldown = attack_frequency
+    elif attack_cooldown < 0:
+        attack_cooldown = attack_frequency
+        launch_egg()
+        gem_count -= 1
+    else:
+        attack_cooldown -= delta
 
 func _rollback_tick(delta: float, _tick, _is_fresh):
     
@@ -67,6 +95,8 @@ func _rollback_tick(delta: float, _tick, _is_fresh):
         if dead_time > 5.0:
             queue_free()
         return
+    
+    _process_attack(delta)
     
     var goal_position = position.normalized() * arena_radius
     goal_position.y = position.y

@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://cfc3qdihmr3e7"]
+
+[ext_resource type="Script" uid="uid://bo6fi3soqoiug" path="res://Spiders/spider_egg.gd" id="1_p7h1j"]
+[ext_resource type="ArrayMesh" uid="uid://dayvctvq68uxx" path="res://Arena/Tile.obj" id="2_8x87k"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_qdswm"]
+size = Vector2(11.12, 10.385)
+
+[node name="SpiderEggTest" type="Node3D" unique_id=1914941420]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1406789900]
+transform = Transform3D(1, 0, 0, 0, 0.93308616, 0.35965294, 0, -0.35965294, 0.93308616, 0, 5.1735926, 8.240251)
+
+[node name="SpiderEgg" type="AnimatableBody3D" parent="." unique_id=388130763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6521201, 0.70103836, 0)
+script = ExtResource("1_p7h1j")
+velocity = Vector3(-8, 1.315, 0)
+metadata/_custom_type_script = "uid://bo6fi3soqoiug"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SpiderEgg" unique_id=752963878]
+mesh = ExtResource("2_8x87k")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1730702361]
+mesh = SubResource("PlaneMesh_qdswm")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1547639881]
+transform = Transform3D(1, 0, 0, 0, 0.7515368, 0.6596912, 0, -0.6596912, 0.7515368, 0, 1.3472495, 3.4494877)
