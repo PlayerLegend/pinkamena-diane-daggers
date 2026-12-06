@@ -9,10 +9,12 @@ uniform vec3 noise_offset = vec3(0.0);
 
 varying vec3 world_pos;
 
-global uniform float shader_time;
-instance uniform float flash_end;
+//global uniform float shader_time;
+//instance uniform float flash_end;
+varying flat float flash;
 
 void vertex() {
+    flash = INSTANCE_CUSTOM.r;
     world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -22,10 +24,7 @@ void fragment() {
     float noise_value = texture(noise_texture_3d, sample_pos).r;
 
     ALBEDO = mix(dark_color.rgb, light_color.rgb, noise_value);
-    ALPHA = 1.0;
     
-    
-    float active = step(shader_time, flash_end) * step(0.001, flash_end);
-    if (active > 0.5)
-        ALBEDO = vec3(1.0);
+    //if (flash > 0.0001)
+        //ALBEDO = vec3(1.0);
 }

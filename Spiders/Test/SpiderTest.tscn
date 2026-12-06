@@ -7,9 +7,10 @@
 [sub_resource type="PlaneMesh" id="PlaneMesh_ym8yo"]
 size = Vector2(11.12, 10.385)
 
-[node name="SpiderTest" type="Node3D" unique_id=1062446861 node_paths=PackedStringArray("spider_1")]
+[node name="SpiderTest" type="Node3D" unique_id=1062446861 node_paths=PackedStringArray("spider_1", "spider_egg_spatial_hash")]
 script = ExtResource("1_ascsg")
 spider_1 = NodePath("Spider1")
+spider_egg_spatial_hash = NodePath("SpiderEggSpatialHash")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=241465646]
 transform = Transform3D(1, 0, 0, 0, 0.93308616, 0.35965294, 0, -0.35965294, 0.93308616, 0, 5.1735926, 8.240251)
@@ -20,8 +21,10 @@ mesh = SubResource("PlaneMesh_ym8yo")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=898283998]
 transform = Transform3D(1, 0, 0, 0, 0.7515368, 0.6596912, 0, -0.6596912, 0.7515368, 0, 1.3472495, 3.4494877)
 
-[node name="Spider1" parent="." unique_id=1250429410 node_paths=PackedStringArray("projectile_parent") instance=ExtResource("1_e4rnf")]
+[node name="Spider1" parent="." unique_id=1250429410 instance=ExtResource("1_e4rnf")]
 transform = Transform3D(-0.4157429, 0, 0.9094822, 0, 1, 0, -0.9094822, 0, -0.4157429, 6.0257387, 0, -2.5508733)
-projectile_parent = NodePath("..")
 egg_scene = ExtResource("3_3sh57")
 auto_place = false
+
+[node name="SpiderEggSpatialHash" type="SpatialHashPlane" parent="." unique_id=1073211114]
+node_size = 2.0

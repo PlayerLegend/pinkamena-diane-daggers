@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://duhhga2lawhe8"]
+
+[ext_resource type="Shader" uid="uid://crg60oti12e6c" path="res://Squids/squid.gdshader" id="1_0y4aw"]
+[ext_resource type="Texture2D" uid="uid://s2okqjxbkma" path="res://Squids/Squid1/squid1_color.png" id="2_n8v2b"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0y4aw")
+shader_parameter/amplitude = 15.0
+shader_parameter/scale_amplitude = 0.07
+shader_parameter/time_period = 3.0
+shader_parameter/height_period = 1.0
+shader_parameter/phase_offset = 0.0
+shader_parameter/tint_color = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_n8v2b")

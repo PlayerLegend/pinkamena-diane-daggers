@@ -1,48 +1,20 @@
 [gd_scene format=3 uid="uid://emivj6qf322m"]
 
-[ext_resource type="Script" uid="uid://dbw41yoekaikh" path="res://Squids/Squid1/squid_1.gd" id="1_dq5yt"]
-[ext_resource type="ArrayMesh" uid="uid://bq2m3sdocqw4" path="res://Squids/Squid1/squid1.obj" id="1_ugp72"]
-[ext_resource type="PackedScene" uid="uid://tgmwp568r7p6" path="res://Xtal/XtalPickup.tscn" id="2_qcr0k"]
-[ext_resource type="BoidType" uid="uid://vfs5uauflrmo" path="res://BoidTypes/Skull1Type.tres" id="3_gu4xj"]
+[ext_resource type="Script" uid="uid://d12ob8dup1a2q" path="res://Squids/Squid1/squid_1.gd" id="1_gmivs"]
 [ext_resource type="Script" uid="uid://d350u8evihs1u" path="res://addons/netfox/rollback/rollback-synchronizer.gd" id="3_xo4qj"]
 [ext_resource type="Script" uid="uid://dour8fehaaugp" path="res://addons/netfox/tick-interpolator.gd" id="4_gbdfl"]
-[ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="4_gu4xj"]
-[ext_resource type="Shader" uid="uid://crg60oti12e6c" path="res://Squids/squid.gdshader" id="9_yhlmd"]
-[ext_resource type="Texture2D" uid="uid://s2okqjxbkma" path="res://Squids/Squid1/squid1_color.png" id="10_yhlmd"]
 [ext_resource type="Script" uid="uid://b5nu4gahy0ie4" path="res://Squids/boid_obstacle.gd" id="11_qcav0"]
 [ext_resource type="PackedScene" uid="uid://c0kp5ysyaagut" path="res://Xtal/XtalTarget.tscn" id="11_yhlmd"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yhlmd"]
-render_priority = 0
-shader = ExtResource("9_yhlmd")
-shader_parameter/amplitude = 15.0
-shader_parameter/scale_amplitude = 0.07
-shader_parameter/time_period = 3.0
-shader_parameter/height_period = 1.0
-shader_parameter/phase_offset = 0.0
-shader_parameter/tint_color = Color(1, 1, 1, 1)
-shader_parameter/albedo_texture = ExtResource("10_yhlmd")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_qcav0"]
-render_priority = 0
-shader = ExtResource("9_yhlmd")
-shader_parameter/amplitude = 15.0
-shader_parameter/scale_amplitude = 0.07
-shader_parameter/time_period = 3.0
-shader_parameter/height_period = 1.0
-shader_parameter/phase_offset = 0.0
-shader_parameter/tint_color = Color(1, 1, 1, 1)
-shader_parameter/albedo_texture = ExtResource("10_yhlmd")
-
-[node name="Squid1" type="AnimatableBody3D" unique_id=1995379469 node_paths=PackedStringArray("rollback_synchronizer", "spawn_output", "pain_sound", "death_sound")]
+[node name="Squid1" type="AnimatableBody3D" unique_id=375518338 node_paths=PackedStringArray("body_mmi_target", "xtal_target", "rollback_synchronizer", "spawn_output", "pain_sound", "death_sound")]
 collision_layer = 0
 collision_mask = 0
-script = ExtResource("1_dq5yt")
+script = ExtResource("1_gmivs")
+body_mmi_target = NodePath("BodyMMITarget")
+xtal_target = NodePath("XtalTarget")
 rollback_synchronizer = NodePath("RollbackSynchronizer")
-xtal_scene = ExtResource("2_qcr0k")
 spawn_count = Array[int]([10, 1])
-spawn_boid_type = Array[BoidType]([ExtResource("3_gu4xj"), ExtResource("4_gu4xj")])
-spawn_output = NodePath("Marker3D")
+spawn_output = NodePath("SpawnOutput")
 pain_sound = NodePath("PainSound")
 death_sound = NodePath("DeathSound")
 metadata/_custom_type_script = "uid://bm5ew4s8dcg4e"
@@ -60,13 +32,8 @@ root = NodePath("..")
 properties = Array[String]([":position", ":fly_direction"])
 metadata/_custom_type_script = "uid://dour8fehaaugp"
 
-[node name="Marker3D" type="Marker3D" parent="." unique_id=2056346256]
+[node name="SpawnOutput" type="Marker3D" parent="." unique_id=2056346256]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 2.935523, 0)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=23948159]
-mesh = ExtResource("1_ugp72")
-surface_material_override/0 = SubResource("ShaderMaterial_yhlmd")
-surface_material_override/2 = SubResource("ShaderMaterial_qcav0")
 
 [node name="XtalTarget" parent="." unique_id=1797207347 instance=ExtResource("11_yhlmd")]
 transform = Transform3D(1, 0, 0, 0, 0.9420926, -0.3353529, 0, 0.3353529, 0.9420926, 0, 2.0108657, -0.7945068)
@@ -86,3 +53,5 @@ script = ExtResource("11_qcav0")
 [node name="BoidObstacle3" type="Marker3D" parent="." unique_id=1184999005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9199607, 0)
 script = ExtResource("11_qcav0")
+
+[node name="BodyMMITarget" type="MMITarget" parent="." unique_id=1090076165]

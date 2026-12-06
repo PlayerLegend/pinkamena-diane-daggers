@@ -8,6 +8,11 @@ BoidSim::BoidSim() : sound(arrays, this) {}
 BoidSim::~BoidSim() {}
 
 int BoidSim::add_boid(int t, Transform3D xform, Vector3 vel, int hp) {
+  if (hp < 1) {
+    Ref<BoidType> type = arrays.get_type_by_index(t);
+    if (type.is_valid())
+      hp = type->health;
+  }
 
   BoidID id = arrays.add_boid(t, xform, vel, hp);
   return id == BOID_NULL ? -1 : (int)id;

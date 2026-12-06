@@ -16,7 +16,7 @@ template <std::size_t N> class BoidNearest {
     return n != 0 && (n & (n - 1)) == 0;
   }
 
-  static_assert(is_pow2(N), "kBufferSize must be a power of 2");
+  static_assert(is_pow2(N), "BoidNearest size must be a power of 2");
 
 private:
   std::array<BoidID, N> id;

@@ -6,7 +6,6 @@ extends SlideBody3D
 @export var weak_point: StaticBody3D
 @export var visual_mesh: SpiderMesh
 @export var animation_tree: AnimationTree
-@export var projectile_parent: Node
 @export var egg_scene: PackedScene
 var dead_time: float
 @export var hit_sound: AudioStreamPlayer3D
@@ -25,8 +24,8 @@ func take_damage(amount: int):
         playback.travel("die")
 
 func _ready():
-    assert(projectile_parent)
     assert(egg_scene)
+    
     sync_to_physics = false
     
     if auto_place:
@@ -69,11 +68,14 @@ func _get_launch_dir():
 
 func launch_egg():
     var egg: SpiderEgg = egg_scene.instantiate()
-    projectile_parent.add_child(egg)
+    get_parent().add_child(egg)
     egg.velocity = _get_launch_dir() * 8.0
     egg.position = self.position
 
 func _process_attack(delta: float):
+    if not is_multiplayer_authority():
+        return
+    
     if gem_count <= 0:
         attack_cooldown = attack_frequency
     elif attack_cooldown < 0:

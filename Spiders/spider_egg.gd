@@ -5,22 +5,24 @@ extends StaticBody3D
 @export var velocity: Vector3
 @export var lifetime: float = 10.0
 @export var keepout: Area3D
+@export var spatial_hash: SpatialHashPlane:
+    set(value):
+        spatial_hash = value
+        if spatial_hash:
+            spatial_hash.insert(self)
 
 signal spider_egg_finished(egg: SpiderEgg)
 
 var _position_oscillator: DampedOscillatorVector3
 
 func _physics_avoid(delta: float):
-    for body in keepout.get_overlapping_bodies():
-        if body == self:
-            continue
-            
-        if body is SpiderEgg:
-            var direction = position - body.position
-            if not direction.is_zero_approx():
-                _position_oscillator.velocity += delta * direction / direction.length_squared()
+    if not spatial_hash:
+        return
         
-
+    var direction := spatial_hash.dir_to_centroid(self)
+    if not direction.is_zero_approx():
+        _position_oscillator.velocity -= delta * direction / direction.length_squared()
+    
 func _physics_process(delta: float) -> void:
     
     if not _position_oscillator:

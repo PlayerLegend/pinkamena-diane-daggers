@@ -23,10 +23,24 @@
 [ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="20_e3ypn"]
 [ext_resource type="BoidType" uid="uid://cvagjti2y45cp" path="res://BoidTypes/Skull3Type.tres" id="21_15qal"]
 [ext_resource type="Script" uid="uid://ctie8h6204yyg" path="res://GameWorld/MainGameWorld/boid_sim.gd" id="22_4phr6"]
+[ext_resource type="ArrayMesh" uid="uid://ddp7o7gxehw8a" path="res://Squids/Squid1/Squid1VisualMesh.res" id="24_15qal"]
+[ext_resource type="ArrayMesh" uid="uid://c5cii037leqgm" path="res://Xtal/XtalMesh.res" id="25_4b1ax"]
 
 [sub_resource type="Environment" id="Environment_0lili"]
 background_mode = 1
 ambient_light_source = 1
+
+[sub_resource type="MultiMesh" id="MultiMesh_qdswm"]
+transform_format = 1
+use_custom_data = true
+visible_instance_count = 0
+mesh = ExtResource("24_15qal")
+
+[sub_resource type="MultiMesh" id="MultiMesh_15qal"]
+transform_format = 1
+use_custom_data = true
+visible_instance_count = 0
+mesh = ExtResource("25_4b1ax")
 
 [node name="MainGameWorld" type="Node3D" unique_id=1209546168 node_paths=PackedStringArray("arena", "boid_sim")]
 script = ExtResource("1_lc3mr")
@@ -41,7 +55,8 @@ decal_subviewport = NodePath("../DecalSubViewport")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1097827450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.139495, 0)
-omni_range = 81.01641
+light_energy = 0.5
+omni_range = 40.0
 
 [node name="DecalCanvas" parent="." unique_id=1855920060 node_paths=PackedStringArray("sub_viewport") instance=ExtResource("3_qbr1c")]
 decal_material = ExtResource("5_l5122")
@@ -74,10 +89,13 @@ volume_db = -4.444
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=595729715]
 environment = SubResource("Environment_0lili")
 
-[node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim")]
+[node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim", "spider_egg_spatial_hash", "squid1_mmi", "xtal_mmi")]
 spawn_path = NodePath(".")
 script = ExtResource("12_se08m")
 boid_sim = NodePath("../BoidSim")
+spider_egg_spatial_hash = NodePath("../SpiderEggSpatialHash")
+squid1_mmi = NodePath("../Squid1MMI")
+xtal_mmi = NodePath("../XtalMMI")
 
 [node name="PlayerSpawner" type="Node3D" parent="." unique_id=517530346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.134716, 0)
@@ -95,5 +113,14 @@ size = Vector2i(2048, 2048)
 [node name="BoidSim" type="BoidSim" parent="." unique_id=1000670076]
 types = Array[BoidType]([ExtResource("19_4phr6"), ExtResource("20_e3ypn"), ExtResource("21_15qal")])
 script = ExtResource("22_4phr6")
+
+[node name="SpiderEggSpatialHash" type="SpatialHashPlane" parent="." unique_id=24599929]
+node_size = 2.0
+
+[node name="Squid1MMI" type="MMITracker" parent="." unique_id=1378063359]
+multimesh = SubResource("MultiMesh_qdswm")
+
+[node name="XtalMMI" type="MMITracker" parent="." unique_id=78441714]
+multimesh = SubResource("MultiMesh_15qal")
 
 [connection signal="child_entered_tree" from="ProjectileParent" to="." method="_on_projectile_parent_child_entered_tree"]

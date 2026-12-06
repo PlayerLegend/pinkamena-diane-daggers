@@ -1,5 +1,7 @@
 #include "register_types.hpp"
 
+#include "SpatialHashPlane.hpp"
+#include "TrackMMI.hpp"
 #include "boid.hpp"
 
 #include <gdextension_interface.h>
@@ -17,6 +19,9 @@ void initialize_boidsim(ModuleInitializationLevel p_level) {
   GDREGISTER_CLASS(BoidType);
   GDREGISTER_CLASS(BoidState);
   GDREGISTER_CLASS(BoidSim);
+  GDREGISTER_CLASS(SpatialHashPlane);
+  GDREGISTER_CLASS(MMITarget);
+  GDREGISTER_CLASS(MMITracker);
 }
 
 void uninitialize_boidsim(ModuleInitializationLevel p_level) {

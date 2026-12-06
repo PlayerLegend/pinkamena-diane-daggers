@@ -9,7 +9,6 @@ var fly_direction: Vector3
 
 @export var xtal_scene: PackedScene
 @export var spawn_count: Array[int]
-@export var spawn_boid_type: Array[BoidType]
 @export var spawn_rate: float = 0.05
 @export var attack_rate: float = 20
 @export var spawn_output: Node3D
@@ -43,15 +42,14 @@ func _ready():
             xtal_count += 1
             child.xtal_died.connect(_xtal_died)
 
-func spawn_boid(boid_type: BoidType):
+func spawn_boid(type_index: int):
     
     assert(spawn_output)
     var offs = Vector3(randf_range(-1,1), 5, randf_range(-1,1)).normalized()
     var new_vel = 3 * offs
-    var type_index = boid_sim.get_type_index(boid_type)
     var new_xform = spawn_output.global_transform
     new_xform.basis = Basis.looking_at(offs)
-    boid_sim.add_boid(type_index, new_xform, new_vel, boid_type.health)
+    boid_sim.add_boid(type_index, new_xform, new_vel, 0)
 
 func attack_idle(delta: float):
     if not boid_sim:
@@ -78,7 +76,7 @@ func attack_idle(delta: float):
         
         did_spawn_count += 1
         
-        spawn_boid(spawn_boid_type[did_spawn_index])
+        spawn_boid(did_spawn_index)
         
         return
 
@@ -131,12 +129,10 @@ func _xtal_died(xtal: XtalTarget):
     if xtal_count == 0:
         if death_sound:
             death_sound.play()
-    drop_xtal(xtal.global_transform)
+    if is_multiplayer_authority():
+        drop_xtal(xtal.global_transform)
 
 func _xtal_damaged(_xtal: XtalTarget):
     if pain_sound:
         pain_sound.play()
-    
-            
-            
     
