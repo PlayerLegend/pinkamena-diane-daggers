@@ -55,6 +55,10 @@ test-web:
 	make web
 	python3 test-web.py $(dir $(EXPORT_WEB_TARGET))
 
+test-desktop:
+	scons
+	godot
+
 clean:
 	scons -c
 	rm -rf build

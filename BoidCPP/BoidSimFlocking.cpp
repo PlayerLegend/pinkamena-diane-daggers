@@ -27,8 +27,6 @@ Vector3 _get_dir_separation(const BoidArrays &arrays, BoidID boid,
 
   Vector3 boid_pos = arrays.pos[boid]; // p.pos[boid];
 
-  int count = 0;
-
   for (auto other : nearby) {
     if (other == boid)
       continue;
@@ -38,10 +36,6 @@ Vector3 _get_dir_separation(const BoidArrays &arrays, BoidID boid,
 
     if (dist2 < BOID_SEPARATION_SQUARED && dist2 > 0.01)
       push_separation += offset / dist2;
-
-    count++;
-    if (count > 12)
-      break;
   }
 
   return push_separation.normalized() * type->weight_separation;

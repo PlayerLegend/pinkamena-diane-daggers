@@ -1,13 +1,12 @@
 extends Node3D
 
 var boid_cooldown: float
-@export var boid_type: BoidType
 @export var boid_sim: BoidSim
 @export var boid_spawn_point: Marker3D
 @export var boid_target_point: Marker3D
 
 func _random_boid_position():
-    var result = Vector3(randf_range(-1,1),0,randf_range(-0.1,0.1)) * 3
+    var result = Vector3(randf_range(-1,1),0,randf_range(-0.1,0.1)) * 2
     return boid_spawn_point.position + result
 
 func _ready():
@@ -18,9 +17,9 @@ func _physics_process(delta: float) -> void:
     if not visible:
         return
     if boid_cooldown <= 0:
-        boid_cooldown = 0.05
+        boid_cooldown = 0.1
         var boid_position = _random_boid_position()
-        var type_index = boid_sim.get_type_index(boid_type)
+        #var type_index = boid_sim.get_type_index(boid_type)
         var boid_rotation = Quaternion.from_euler(
             Vector3(
                 randf_range(-1,1),
@@ -28,8 +27,15 @@ func _physics_process(delta: float) -> void:
                 randf_range(-1,1)
             ) * PI
         )
-        var boid = boid_sim.add_boid(type_index, Transform3D(boid_rotation, boid_position),Vector3.ZERO, boid_type.health)
-        print("Added boid ", boid, " type index ", type_index)
+        boid_sim.add_boid(
+            0,
+            Transform3D(
+                boid_rotation, 
+                boid_position
+            ),
+            Vector3.ZERO, 
+            0
+        )
     else:
         boid_cooldown -= delta
         

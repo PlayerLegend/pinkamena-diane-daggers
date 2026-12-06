@@ -28,20 +28,13 @@ var _letter_index: int = 0
 
 
 @export var shot_sound: AudioStream
-@export_range(-40.0, 6.0, 0.5) var shot_volume_db: float = 0.0
-@export_range(0.0, 0.3, 0.01) var shot_pitch_variance: float = 0.05
+@export var shot_voice: AudioStreamPlayer3D
 
 func _play_shot_sound() -> void:
-    if shot_sound == null:
-        return
-    var player := AudioStreamPlayer3D.new()
-    player.stream = shot_sound
-    player.volume_db = shot_volume_db
-    player.pitch_scale = 1.0 + randf_range(-shot_pitch_variance, shot_pitch_variance)
-    projectile_parent.add_child(player)
-    player.global_position = projectile_source.global_position
-    player.finished.connect(player.queue_free)
-    player.play()
+    shot_voice.stream = shot_sound
+    shot_voice.pitch_scale = randf_range(0.95, 1.05)
+    shot_voice.play()
+    shot_voice.position = position
     
 func _can_peer_use(_peer_id: int) -> bool:
     return true
@@ -73,6 +66,8 @@ func _reconcile(_projectile: Node, _local_data: Dictionary, _remote_data: Dictio
     pass
 
 func _ready() -> void:
+    assert(shot_voice)
+    assert(shot_sound)
     markov_chain = MarkovChain.new(2)
     markov_chain.load_from_file("res://passages.txt")
     _build_glyph_dict(GLYPH_CHARS)
@@ -136,13 +131,6 @@ func _refresh_passage(max_attempts: int = 5) -> void:
 
 
 ## Removes everything except letters and numbers (A-Z, a-z, 0-9).
+var _non_alnum := RegEx.create_from_string("[^0-9A-Za-z]")
 func filter_passage(passage: String) -> String:
-    var result := ""
-    for i in range(passage.length()):
-        var c := passage.unicode_at(i)
-        var is_digit := c >= 48 and c <= 57
-        var is_upper := c >= 65 and c <= 90
-        var is_lower := c >= 97 and c <= 122
-        if is_digit or is_upper or is_lower:
-            result += passage[i]
-    return result
+    return _non_alnum.sub(passage, "", true)

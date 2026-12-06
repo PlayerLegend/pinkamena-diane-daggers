@@ -6,10 +6,11 @@
 [resource]
 mesh = ExtResource("2_pyxgh")
 idle_sound = ExtResource("1_02xxa")
-max_speed = 3.0
-min_speed = 0.5
-acceleration = 0.3
-weight_alignment = 0.315
-weight_cohesion = 0.26
+max_speed = 1.0
+min_speed = 0.1
+acceleration = 0.2
+weight_alignment = 0.05
+weight_cohesion = 0.41
 floor_height = -100.0
 ceiling_height = 100.0
+turn_rate = 1.0

@@ -7,10 +7,12 @@ class_name PlayerController
 @export var camera_offset: float = 0.5
 @export var weapons_controller: PlayerControllerWeapons
 @onready var xtal_pickup_sound: AudioStreamPlayer3D = $XtalPickupSound
-@onready var hoof_translation: Node3D = $HoofTranslation
-@onready var hoof_rotation: Node3D = $HoofTranslation/HoofRotation
-@onready var hoof_skel: Skeleton3D = $HoofTranslation/HoofRotation/HoofVisual/HoofArmature/Skeleton3D
+#@onready var hoof_translation: Node3D = $HoofTranslation
+#@onready var hoof_rotation: Node3D = $HoofTranslation/HoofRotation
+#@onready var hoof_skel: Skeleton3D = $HoofTranslation/HoofRotation/HoofVisual/HoofArmature/Skeleton3D
 @onready var projectile_source: Marker3D = $HoofTranslation/HoofRotation/HoofVisual/ProjectileSource
+@export var hoof_translation: Node3D
+@export var hoof_rotation: Node3D
 
 var attack_charge: float:
     get():
@@ -57,8 +59,9 @@ var look_direction: Vector3
 
 func _process(delta: float):
     var shot_fac = -weapons_controller.attack_charge * 0.6
-    hoof_rotation.transform = camera_controller.transform
-    hoof_translation.position = hoof_rotation.basis.z * shot_fac
+    #hoof_rotation.transform = camera_controller.transform
+    #hoof_rotation.quaternion = camera_controller.quaternion.inverse().slerp(Quaternion.IDENTITY, 0.5)
+    hoof_translation.position.z = shot_fac
     
     var light_decay = delta
     if body_light.energy_scale > 1.0:
