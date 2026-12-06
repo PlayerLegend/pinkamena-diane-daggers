@@ -10,7 +10,7 @@ var attack_charge: float
 var attack_pressed: bool
 var attack_released: bool
 
-@export var attack_stream_threshold: float = 0.15
+@export var attack_stream_threshold: float = 0.25
 @export var attack_shot_setback: float = -0.5
 
 var attack_power: int
