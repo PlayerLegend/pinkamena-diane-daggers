@@ -1,8 +1,7 @@
 extends MultiplayerSpawner
 @export var boid_sim: BoidSim
 @export var spider_egg_spatial_hash: SpatialHashPlane
-@export var squid1_mmi: MMITracker
-@export var xtal_mmi: MMITracker
+@export var mmi_tracker: MMITracker
 
 func _ready():
     assert(boid_sim)
@@ -13,6 +12,6 @@ func _on_child_entered_tree(node: Node) -> void:
     if node is Squid:
         node.boid_sim = boid_sim
         if node is Squid1:
-            node.set_mmi.call_deferred(squid1_mmi, xtal_mmi)
+            mmi_tracker.track_recursive.call_deferred(node)
     elif node is SpiderEgg:
         node.spatial_hash = spider_egg_spatial_hash

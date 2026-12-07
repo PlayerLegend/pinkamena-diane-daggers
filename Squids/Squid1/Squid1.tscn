@@ -55,3 +55,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9199607, 0)
 script = ExtResource("11_qcav0")
 
 [node name="BodyMMITarget" type="MMITarget" parent="." unique_id=1090076165]
+mm_index = 1
