@@ -25,6 +25,6 @@ void fragment() {
 
     ALBEDO = mix(dark_color.rgb, light_color.rgb, noise_value);
     
-    //if (flash > 0.0001)
-        //ALBEDO = vec3(1.0);
+    if (flash > 0.0001)
+        ALBEDO = vec3(1.0);
 }

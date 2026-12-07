@@ -1,4 +1,5 @@
 #include "TrackMMI.hpp"
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/multi_mesh.hpp>
 #include <stack>
 
@@ -35,6 +36,9 @@ void MMITracker::set_meshes(const TypedArray<MultiMesh> &val) {
 }
 
 void MMITracker::_process(double) {
+
+  if (Engine::get_singleton()->is_editor_hint())
+    return;
 
   size_t mesh_count = meshes.size();
 

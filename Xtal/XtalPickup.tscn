@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://tgmwp568r7p6"]
 
 [ext_resource type="Script" uid="uid://0gycetugw2x6" path="res://Xtal/xtal_pickup.gd" id="1_iy387"]
-[ext_resource type="ArrayMesh" uid="uid://dhsxh5jue710o" path="res://Blend/Xtal/Xtal.obj" id="2_pam7v"]
-[ext_resource type="Material" uid="uid://bmgrj0ssscwt4" path="res://Blend/Xtal/mat_xtal.tres" id="3_lqxim"]
 [ext_resource type="Script" uid="uid://d350u8evihs1u" path="res://addons/netfox/rollback/rollback-synchronizer.gd" id="4_pm31x"]
 [ext_resource type="Script" uid="uid://dour8fehaaugp" path="res://addons/netfox/tick-interpolator.gd" id="5_vqjms"]
 [ext_resource type="AudioStream" uid="uid://4wewfm78vbsi" path="res://Xtal/magic-hum.wav" id="6_lqxim"]
@@ -19,10 +17,6 @@ collision_layer = 32
 collision_mask = 0
 script = ExtResource("1_iy387")
 keepout = NodePath("Keepout")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1180036008]
-mesh = ExtResource("2_pam7v")
-surface_material_override/0 = ExtResource("3_lqxim")
 
 [node name="RollbackSynchronizer" type="Node" parent="." unique_id=396117955 node_paths=PackedStringArray("root")]
 script = ExtResource("4_pm31x")
@@ -49,3 +43,5 @@ collision_mask = 32
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Keepout" unique_id=1723421989]
 shape = SubResource("SphereShape3D_q8hc1")
+
+[node name="MMITarget" type="MMITarget" parent="." unique_id=1656475937]

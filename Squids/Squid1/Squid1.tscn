@@ -1,22 +1,17 @@
 [gd_scene format=3 uid="uid://emivj6qf322m"]
 
-[ext_resource type="Script" uid="uid://d12ob8dup1a2q" path="res://Squids/Squid1/squid_1.gd" id="1_gmivs"]
+[ext_resource type="Script" uid="uid://bm5ew4s8dcg4e" path="res://Squids/squid.gd" id="1_gmivs"]
+[ext_resource type="PackedScene" uid="uid://tgmwp568r7p6" path="res://Xtal/XtalPickup.tscn" id="2_aocda"]
 [ext_resource type="Script" uid="uid://d350u8evihs1u" path="res://addons/netfox/rollback/rollback-synchronizer.gd" id="3_xo4qj"]
 [ext_resource type="Script" uid="uid://dour8fehaaugp" path="res://addons/netfox/tick-interpolator.gd" id="4_gbdfl"]
 [ext_resource type="Script" uid="uid://b5nu4gahy0ie4" path="res://Squids/boid_obstacle.gd" id="11_qcav0"]
 [ext_resource type="PackedScene" uid="uid://c0kp5ysyaagut" path="res://Xtal/XtalTarget.tscn" id="11_yhlmd"]
 
-[node name="Squid1" type="AnimatableBody3D" unique_id=375518338 node_paths=PackedStringArray("body_mmi_target", "xtal_target", "rollback_synchronizer", "spawn_output", "pain_sound", "death_sound")]
+[node name="Squid1" type="AnimatableBody3D" unique_id=375518338]
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_gmivs")
-body_mmi_target = NodePath("BodyMMITarget")
-xtal_target = NodePath("XtalTarget")
-rollback_synchronizer = NodePath("RollbackSynchronizer")
-spawn_count = Array[int]([10, 1])
-spawn_output = NodePath("SpawnOutput")
-pain_sound = NodePath("PainSound")
-death_sound = NodePath("DeathSound")
+xtal_scene = ExtResource("2_aocda")
 metadata/_custom_type_script = "uid://bm5ew4s8dcg4e"
 
 [node name="RollbackSynchronizer" type="Node" parent="." unique_id=349656129 node_paths=PackedStringArray("root")]

@@ -18,14 +18,14 @@ OBJ_BLEND_FILES ?= \
 	Skulls/Skull2/skull2.blend \
 	Skulls/Skull3/skull3.blend \
 	Skulls/Skull4/skull4.blend \
-	Squids/Squid2/squid2.blend \
 	Centipede/Centipede1/Head/Centipede1Head.blend \
 
 GLB_BLEND_FILES ?= \
 	PlayerController/Hoof.blend \
 	Blend/PinkiePie/PinkiePie.blend \
-	Squids/Squid1/squid1.blend \
 	Xtal/Xtal.blend \
+	Squids/Squid1/squid1.blend \
+	Squids/Squid2/squid2.blend \
 
 VAT_BLEND_FILES := \
 	Centipede/Centipede1/Segment/Centipede1Segment.blend

@@ -25,6 +25,7 @@
 [ext_resource type="Script" uid="uid://ctie8h6204yyg" path="res://GameWorld/MainGameWorld/boid_sim.gd" id="22_4phr6"]
 [ext_resource type="ArrayMesh" uid="uid://33qd4jinbide" path="res://Squids/Squid1/Squid1VisualMesh.res" id="24_15qal"]
 [ext_resource type="ArrayMesh" uid="uid://c4quj1y4xe0av" path="res://Xtal/XtalMesh.res" id="25_4b1ax"]
+[ext_resource type="ArrayMesh" uid="uid://bjr7pyrm7ogjf" path="res://Squids/Squid2/Squid2VisualMesh.res" id="26_x212k"]
 
 [sub_resource type="Environment" id="Environment_0lili"]
 background_mode = 1
@@ -41,6 +42,11 @@ transform_format = 1
 use_custom_data = true
 visible_instance_count = 0
 mesh = ExtResource("24_15qal")
+
+[sub_resource type="MultiMesh" id="MultiMesh_fw1hb"]
+transform_format = 1
+use_custom_data = true
+mesh = ExtResource("26_x212k")
 
 [node name="MainGameWorld" type="Node3D" unique_id=1209546168 node_paths=PackedStringArray("arena", "boid_sim")]
 script = ExtResource("1_lc3mr")
@@ -117,7 +123,7 @@ script = ExtResource("22_4phr6")
 node_size = 2.0
 
 [node name="MMITracker" type="MMITracker" parent="." unique_id=1378063359]
-meshes = Array[MultiMesh]([SubResource("MultiMesh_qdswm"), SubResource("MultiMesh_q8hc1")])
+meshes = Array[MultiMesh]([SubResource("MultiMesh_qdswm"), SubResource("MultiMesh_q8hc1"), SubResource("MultiMesh_fw1hb")])
 process_priority = 1
 
 [connection signal="child_entered_tree" from="ProjectileParent" to="." method="_on_projectile_parent_child_entered_tree"]
