@@ -71,7 +71,11 @@ Ref<BoidType> BoidArrays::get_type(BoidID boid) const {
 
 void BoidArrays::remove_boid(BoidID boid) {
   if (boid < boid_count) {
-    _move_boid(boid_count - 1, boid);
+    BoidID from = boid_count - 1;
+    if (from != boid)
+      _move_boid(from, boid);
+    else
+      nearby_lookup.unlink(boid);
     boid_count--;
   }
 
