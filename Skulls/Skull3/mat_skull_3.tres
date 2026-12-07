@@ -11,3 +11,4 @@ shader_parameter/max_rotation = -66.6869946176325
 shader_parameter/period = 0.20400000806006
 shader_parameter/pivot_yz = Vector2(0.08, -0.05)
 shader_parameter/albedo_texture = ExtResource("2_sp2sk")
+shader_parameter/flash_color = Color(0, 0.573, 0.859, 1)

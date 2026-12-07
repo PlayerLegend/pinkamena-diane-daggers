@@ -34,19 +34,26 @@ ambient_light_source = 1
 [sub_resource type="MultiMesh" id="MultiMesh_qdswm"]
 transform_format = 1
 use_custom_data = true
-visible_instance_count = 0
+instance_count = 1
+visible_instance_count = 1
 mesh = ExtResource("25_4b1ax")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
 
 [sub_resource type="MultiMesh" id="MultiMesh_q8hc1"]
 transform_format = 1
 use_custom_data = true
-visible_instance_count = 0
+instance_count = 1
+visible_instance_count = 1
 mesh = ExtResource("24_15qal")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
 
 [sub_resource type="MultiMesh" id="MultiMesh_fw1hb"]
 transform_format = 1
 use_custom_data = true
+instance_count = 1
+visible_instance_count = 1
 mesh = ExtResource("26_x212k")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
 
 [node name="MainGameWorld" type="Node3D" unique_id=1209546168 node_paths=PackedStringArray("arena", "boid_sim")]
 script = ExtResource("1_lc3mr")
@@ -61,8 +68,7 @@ decal_subviewport = NodePath("../DecalSubViewport")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1097827450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.139495, 0)
-light_color = Color(0.78623676, 0.7990342, 1, 1)
-light_energy = 0.5
+light_color = Color(0.9764706, 0.72156864, 0.8235294, 1)
 omni_range = 40.0
 
 [node name="DecalCanvas" parent="." unique_id=1855920060 node_paths=PackedStringArray("sub_viewport") instance=ExtResource("3_qbr1c")]

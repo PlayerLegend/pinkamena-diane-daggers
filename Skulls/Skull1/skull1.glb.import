@@ -1,0 +1,74 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://b3sw7i1b3q0li"
+path="res://.godot/imported/skull1.glb-c952cc3a6814d51622988523518a99c2.scn"
+
+[deps]
+
+source_file="res://Skulls/Skull1/skull1.glb"
+dest_files=["res://.godot/imported/skull1.glb-c952cc3a6814d51622988523518a99c2.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"coat outline.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Skulls/Skull3/mat_skull_3_outline.material",
+"use_external/path": "uid://drvefn2je5i2m"
+},
+"color": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Skulls/Skull3/mat_skull_3.tres",
+"use_external/path": "uid://ccxd18s7i7rc6"
+},
+"mane outline.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Skulls/Skull3/mat_skull_3_outline.material",
+"use_external/path": "uid://drvefn2je5i2m"
+}
+},
+"meshes": {
+"skull1_Circle_009": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://Skulls/Skull1/Skull1Mesh.res",
+"save_to_file/path": "uid://doeenovlj1qgi"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

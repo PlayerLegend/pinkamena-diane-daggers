@@ -54,4 +54,8 @@ void fragment() {
         ALBEDO = texture(albedo_texture, UV).rgb;
         //EMISSION = vec3(0.071, 0.0, 0.031) * 0.2;
     }
+    
+    ROUGHNESS = 1.0;
+    METALLIC = 0.0;
+    SPECULAR = 0.0;
 }
