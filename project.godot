@@ -15,6 +15,10 @@ run/main_scene="uid://d0o31wwd8cyak"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[audio]
+
+general/3d_panning_strength=2.0
+
 [autoload]
 
 GUIDE="*uid://p2jwrgjcbexr"
