@@ -32,6 +32,10 @@ void MMITracker::set_meshes(const TypedArray<MultiMesh> &val) {
     mm->set_use_colors(false);
 
     mesh_mmi.emplace_back(this, mm);
+
+    mm->set_instance_count(1);
+    mm->set_instance_transform(0, Transform3D{});
+    mm->set_visible_instance_count(1);
   }
 }
 
