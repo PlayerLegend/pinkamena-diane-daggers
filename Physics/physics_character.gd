@@ -1,5 +1,13 @@
-extends AnimatableBody3D
 class_name PhysicsCharacter
+extends AnimatableBody3D
+
+var did_teleport: bool
+var teleport: Transform3D:
+    set(value):
+        did_teleport = true
+        sync_to_physics = false
+        teleport = value
+        global_transform = value
 
 var _vel_last: Vector3
 var _onground_last: bool = true
@@ -16,7 +24,6 @@ var _ground_fac: float = cos(deg_to_rad(ground_angle_degrees))
 
 func get_walk_basis(look_basis: Basis):
     return Basis.looking_at(-look_basis.z.slide(ground_normal), ground_normal)
-
 
 func get_wishdir(look: Basis, walk: Vector2):
     
@@ -105,6 +112,14 @@ func slide_to_position(target: Vector3) -> PhysicsCollision:
     return result
 
 func move_and_slide(delta: float) -> PhysicsCollision:
+    
+    if did_teleport:
+        #print("Physchar did teleport ", teleport.origin)
+        global_transform = teleport
+        #print("Result ", global_transform)
+        velocity = Vector3.ZERO
+        did_teleport = false
+        
     var onground = check_onground()
     if onground and not _onground_last:
         just_landed.emit(self)
@@ -114,3 +129,6 @@ func move_and_slide(delta: float) -> PhysicsCollision:
     acceleration = (velocity - _vel_last) / delta
     _vel_last = velocity
     return result
+
+func _ready():
+    sync_to_physics = false

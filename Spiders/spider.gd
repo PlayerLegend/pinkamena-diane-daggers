@@ -1,5 +1,5 @@
 class_name Spider
-extends SlideBody3D
+extends PhysicsCharacter
 
 @export var health: int = 25
 @export var arena_radius: float = 11 * 3
@@ -24,20 +24,8 @@ func take_damage(amount: int):
         playback.travel("die")
 
 func _ready():
+    super()
     assert(egg_scene)
-    
-    sync_to_physics = false
-    
-    if auto_place:
-        var fly_direction: Vector3
-        fly_direction.x = randf_range(-1,1)
-        fly_direction.z = randf_range(-1,1)
-        fly_direction = fly_direction.normalized()
-        
-        var height = position.y
-        position = -(arena_radius + 10.0) * fly_direction
-        position.y = height
-        add_to_group("spiders")
     
 func _helper_find_player() -> PlayerController:
     var dist = INF

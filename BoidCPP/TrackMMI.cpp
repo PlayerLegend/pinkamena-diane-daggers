@@ -101,10 +101,6 @@ void MMITracker::_process(double) {
 
       mmi.mm->set_visible_instance_count(
           Math::min<uint16_t>(mmi.visible, mmi.allocated));
-
-      UtilityFunctions::print("Set visible instance count ",
-                              Math::min<uint16_t>(mmi.visible, mmi.allocated),
-                              " on ", i);
     }
     i++;
   }

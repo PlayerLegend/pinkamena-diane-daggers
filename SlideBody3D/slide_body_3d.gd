@@ -1,10 +1,21 @@
-extends AnimatableBody3D
+extends StaticBody3D
 
 class_name SlideBody3D
 
 var velocity: Vector3
 
+var did_teleport: bool
+var teleport: Transform3D:
+    set(value):
+        teleport = value
+        did_teleport = true
+
 func move_and_slide(delta: float) -> SlideCollision3D:
+    if did_teleport:
+        global_transform = teleport
+        velocity = Vector3.ZERO
+        did_teleport = false
+    
     var start_pos = global_position
     var motion: Vector3 = velocity * delta
     

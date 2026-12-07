@@ -19,6 +19,7 @@ func _ready():
     assert(boid_sim)
     assert(menu_world)
     assert(arena)
+    omni_light_3d.omni_range = arena.light_radius
     
 func _check_for_deaths():
     if time < 0.5:

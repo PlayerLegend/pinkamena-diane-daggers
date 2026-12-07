@@ -61,6 +61,7 @@ decal_subviewport = NodePath("../DecalSubViewport")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1097827450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.139495, 0)
+light_color = Color(0.78623676, 0.7990342, 1, 1)
 light_energy = 0.5
 omni_range = 40.0
 
@@ -95,12 +96,13 @@ volume_db = -4.444
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=595729715]
 environment = SubResource("Environment_0lili")
 
-[node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim", "spider_egg_spatial_hash", "mmi_tracker")]
+[node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim", "spider_egg_spatial_hash", "mmi_tracker", "arena")]
 spawn_path = NodePath(".")
 script = ExtResource("12_se08m")
 boid_sim = NodePath("../BoidSim")
 spider_egg_spatial_hash = NodePath("../SpiderEggSpatialHash")
 mmi_tracker = NodePath("../MMITracker")
+arena = NodePath("../Arena")
 
 [node name="PlayerSpawner" type="Node3D" parent="." unique_id=517530346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.134716, 0)

@@ -10,6 +10,18 @@ extends Node3D
 @export_flags_3d_physics var tile_collision_mask: int = 1
 @export_flags_3d_render var tile_render_layer: int = 1
 
+var enemy_spawn_radius: float:
+    get():
+        return spawn_radius  * tile_width + 5
+
+var enemy_edge_radius: float:
+    get():
+        return spawn_radius  * tile_width - 5
+
+var light_radius: float:
+    get():
+        return enemy_spawn_radius - 2
+
 var time: float = 0
 var tiles: Array[AnimatableBody3D] = []
 var multimesh_instance: MultiMeshInstance3D

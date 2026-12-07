@@ -1,8 +1,8 @@
-extends SlideBody3D
-
 class_name Squid
+extends PhysicsCharacter
 
-var fly_direction: Vector3
+var destination: Vector3
+
 @export var arena_radius: float = 11 * 3 * 1.05
 
 @export var rollback_synchronizer: RollbackSynchronizer
@@ -26,17 +26,7 @@ var xtal_count: int
 var dead_time: float
 
 func _ready():
-    sync_to_physics = false
-    fly_direction.x = randf_range(-1,1)
-    fly_direction.z = randf_range(-1,1)
-    fly_direction = fly_direction.normalized()
-    
-    rotation.y = randf_range(0,1) * PI
-    
-    var height = position.y
-    position = -arena_radius * fly_direction
-    position.y = height
-    
+    super()
     for child in get_children():
         if child is XtalTarget:
             xtal_count += 1
@@ -103,10 +93,16 @@ func _rollback_tick(delta: float, _tick, _is_fresh):
     if attack_cooldown < 0:
         attack()
         
-    if position.dot(fly_direction) > arena_radius * 0.9:
-        fly_direction = Vector3(0,0,0)
+    var displacement = destination - position
     
-    velocity = fly_direction * 0.4
+    var distance = displacement.length()
+    
+    var speed = 0.4
+    
+    if distance > speed * delta:
+        velocity = speed * displacement.normalized()
+    else:
+        velocity = Vector3.ZERO
     
     move_and_slide(delta)
 
@@ -117,7 +113,7 @@ func _process(delta: float):
         if dead_time >= 8.0:
             queue_free()
     else:
-        rotation.y += delta / 3.14
+        rotation.y += delta / PI
 
 func drop_xtal(where: Transform3D):
     var new_xtal = xtal_scene.instantiate()
