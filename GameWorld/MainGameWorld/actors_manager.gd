@@ -13,12 +13,20 @@ func _ready():
 func _place_actor_outside(node: Node3D):
     var dir = Vector3(0,0,-1) * Quaternion(Vector3(0,1,0), randf_range(0, 2 * PI))
     
-    node.teleport = Transform3D(Basis.looking_at(dir), -dir * arena.enemy_spawn_radius)
     
-    print("Set position ", node.teleport.origin)
+    #print("Set position ", node.teleport.origin)
     
     if node is Squid:
-        node.destination = dir * arena.enemy_edge_radius
+        node.set_path(
+            -dir * arena.enemy_spawn_radius,
+            dir * arena.enemy_edge_radius
+        )
+    else:
+        node.teleport = Transform3D(
+            Basis.looking_at(dir),
+            -dir * arena.enemy_spawn_radius
+        )
+        
 
 func _on_child_entered_tree(node: Node) -> void:
     mmi_tracker.track_recursive.call_deferred(node)

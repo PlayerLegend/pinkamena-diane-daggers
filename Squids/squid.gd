@@ -1,11 +1,9 @@
 class_name Squid
 extends PhysicsCharacter
 
-var destination: Vector3
-
 @export var arena_radius: float = 11 * 3 * 1.05
 
-@export var rollback_synchronizer: RollbackSynchronizer
+#@export var rollback_synchronizer: RollbackSynchronizer
 
 @export var xtal_scene: PackedScene
 @export var spawn_count: Array[int]
@@ -23,15 +21,49 @@ var did_spawn_index: int = 999
 var did_spawn_count: int
 var xtal_count: int
 
-var dead_time: float
+var _set_path: bool
+var _set_start: Vector3
+var _set_end: Vector3
 
-func _ready():
-    super()
+var _path_start: Vector3
+var _path_direction: Vector3
+var _path_distance: float
+var _path_time: float
+
+var _dead_time: float
+
+func _ready_xtals():
     for child in get_children():
         if child is XtalTarget:
             xtal_count += 1
             child.xtal_died.connect(_xtal_died)
+    
 
+func _ready_multiplayer():
+    
+    var rollback_synchronizer := RollbackSynchronizer.new()
+    rollback_synchronizer.root = self
+    rollback_synchronizer.enable_prediction = true
+    rollback_synchronizer.state_properties = [
+        ":_path_start",
+        ":_path_direction",
+        ":_path_distance",
+        ":_path_time",
+    ]
+    add_child(rollback_synchronizer)
+    rollback_synchronizer.process_settings()
+    
+    var tick_interpolator := TickInterpolator.new()
+    tick_interpolator.root = self
+    tick_interpolator.properties = [
+        ":transform",
+    ]
+
+func _ready():
+    super()
+    _ready_xtals()
+    _ready_multiplayer()
+    
 func spawn_boid(type_index: int):
     
     assert(spawn_output)
@@ -41,7 +73,7 @@ func spawn_boid(type_index: int):
     new_xform.basis = Basis.looking_at(offs)
     boid_sim.add_boid(type_index, new_xform, new_vel, 0)
 
-func attack_idle(delta: float):
+func _physics_attack_idle(delta: float):
     if not boid_sim:
         push_warning("Missing Boidsim")
         return
@@ -74,13 +106,32 @@ func attack():
     attack_cooldown = attack_rate
     did_spawn_count = 0
     did_spawn_index = 0
+
+func set_path(start: Vector3, end: Vector3):
+    _set_path = true
+    _set_start = start
+    _set_end = end
+
+func _physics_move(delta: float):
+    _path_time += delta
+    
+    if _set_path:
+        _set_path = false
+        _path_start = _set_start
+        var dir = _set_end - _set_start
+        _path_distance = dir.length()
+        _path_direction = dir.normalized()
+        _path_time = 0
+    
+    var speed = 0.4
+    var distance = min(_path_time * speed, _path_distance)
+    
+    slide_to_position(_path_start + distance * _path_direction)
     
 func _rollback_tick(delta: float, _tick, _is_fresh):
     if not visible:
         return
         
-    #delta *= NetworkTime.physics_factor
-    
     if not is_multiplayer_authority() and _is_fresh:
         return
     
@@ -89,28 +140,18 @@ func _rollback_tick(delta: float, _tick, _is_fresh):
         collision_layer = 0
         return
     
-    attack_idle(delta)
+    _physics_attack_idle(delta)
+    
     if attack_cooldown < 0:
         attack()
-        
-    var displacement = destination - position
     
-    var distance = displacement.length()
-    
-    var speed = 0.4
-    
-    if distance > speed * delta:
-        velocity = speed * displacement.normalized()
-    else:
-        velocity = Vector3.ZERO
-    
-    move_and_slide(delta)
+    _physics_move(delta)
 
 func _process(delta: float):
     if xtal_count <= 0:
-        dead_time += delta
-        rotation.y += delta * dead_time * 5 + delta / 0.314
-        if dead_time >= 8.0:
+        _dead_time += delta
+        rotation.y += delta * _dead_time * 5 + delta / 0.314
+        if _dead_time >= 8.0:
             queue_free()
     else:
         rotation.y += delta / PI

@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bm5ew4s8dcg4e" path="res://Squids/squid.gd" id="1_gmivs"]
 [ext_resource type="PackedScene" uid="uid://tgmwp568r7p6" path="res://Xtal/XtalPickup.tscn" id="2_aocda"]
-[ext_resource type="Script" uid="uid://d350u8evihs1u" path="res://addons/netfox/rollback/rollback-synchronizer.gd" id="3_xo4qj"]
-[ext_resource type="Script" uid="uid://dour8fehaaugp" path="res://addons/netfox/tick-interpolator.gd" id="4_gbdfl"]
 [ext_resource type="Script" uid="uid://b5nu4gahy0ie4" path="res://Squids/boid_obstacle.gd" id="11_qcav0"]
 [ext_resource type="PackedScene" uid="uid://c0kp5ysyaagut" path="res://Xtal/XtalTarget.tscn" id="11_yhlmd"]
 
@@ -12,24 +10,11 @@ collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_gmivs")
 xtal_scene = ExtResource("2_aocda")
-spawn_count = Array[int]([10, 1, 0, 1])
+spawn_count = Array[int]([10, 1])
 spawn_output = NodePath("SpawnOutput")
 pain_sound = NodePath("PainSound")
 death_sound = NodePath("DeathSound")
 metadata/_custom_type_script = "uid://bm5ew4s8dcg4e"
-
-[node name="RollbackSynchronizer" type="Node" parent="." unique_id=349656129 node_paths=PackedStringArray("root")]
-script = ExtResource("3_xo4qj")
-root = NodePath("..")
-enable_prediction = true
-state_properties = Array[String]([":position", ":destination"])
-metadata/_custom_type_script = "uid://d350u8evihs1u"
-
-[node name="TickInterpolator" type="Node" parent="." unique_id=581391939 node_paths=PackedStringArray("root")]
-script = ExtResource("4_gbdfl")
-root = NodePath("..")
-properties = Array[String]([":position", ":destination"])
-metadata/_custom_type_script = "uid://dour8fehaaugp"
 
 [node name="SpawnOutput" type="Marker3D" parent="." unique_id=2056346256]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 2.935523, 0)
