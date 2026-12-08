@@ -24,6 +24,7 @@
 [ext_resource type="AudioStream" uid="uid://bindqck3motuw" path="res://Sounds/unicorn2.wav" id="17_4lh6h"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_ycagd"]
+radius = 0.9
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_87n76"]
 frequency = 0.4738
