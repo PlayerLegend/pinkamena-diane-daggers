@@ -14,7 +14,6 @@ func _process(delta: float):
 
 func _can_fire() -> bool:
     if cooldown < 0:
-        print("Exhausted after ", count)
         count = 0
         return false
     count += 1
