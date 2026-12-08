@@ -3,7 +3,7 @@ extends Node3D
 
 
 @export var boid_sim: BoidSim
-@onready var mesh_instance_3d: MeshInstance3D = $MeshInstance3D
+#@onready var mesh_instance_3d: MeshInstance3D = $MeshInstance3D
 @export var afterimage_material: StandardMaterial3D
 
 func _on_boid_removed(
