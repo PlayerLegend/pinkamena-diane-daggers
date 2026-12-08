@@ -7,10 +7,6 @@ class_name PlayerController
 @export var camera_offset: float = 0.5
 @export var weapons_controller: PlayerControllerWeapons
 @onready var xtal_pickup_sound: AudioStreamPlayer3D = $XtalPickupSound
-#@onready var hoof_translation: Node3D = $HoofTranslation
-#@onready var hoof_rotation: Node3D = $HoofTranslation/HoofRotation
-#@onready var hoof_skel: Skeleton3D = $HoofTranslation/HoofRotation/HoofVisual/HoofArmature/Skeleton3D
-@onready var projectile_source: Marker3D = $HoofTranslation/HoofRotation/HoofVisual/ProjectileSource
 @export var hoof_translation: Node3D
 @export var hoof_rotation: Node3D
 
