@@ -58,6 +58,7 @@ func _ready_multiplayer():
     tick_interpolator.properties = [
         ":transform",
     ]
+    add_child(tick_interpolator)
 
 func _ready():
     super()
@@ -130,6 +131,15 @@ func _physics_move(delta: float):
     
     slide_to_position(_path_start + distance * _path_direction)
     
+func _physics_spin(delta: float):
+    if xtal_count <= 0:
+        _dead_time += delta
+        rotation.y += delta * _dead_time * 5 + delta / 0.314
+        if _dead_time >= 8.0:
+            queue_free()
+    else:
+        rotation.y += delta / PI
+
 func _rollback_tick(delta: float, _tick, _is_fresh):
     if not visible:
         return
@@ -147,16 +157,8 @@ func _rollback_tick(delta: float, _tick, _is_fresh):
     if attack_cooldown < 0:
         attack()
     
+    _physics_spin(delta)
     _physics_move(delta)
-
-func _process(delta: float):
-    if xtal_count <= 0:
-        _dead_time += delta
-        rotation.y += delta * _dead_time * 5 + delta / 0.314
-        if _dead_time >= 8.0:
-            queue_free()
-    else:
-        rotation.y += delta / PI
 
 func drop_xtal(where: Transform3D):
     var new_xtal = xtal_scene.instantiate()
