@@ -17,7 +17,7 @@ func _physics_process(delta: float) -> void:
     if not visible:
         return
     if boid_cooldown <= 0:
-        boid_cooldown = 0.5
+        boid_cooldown = 0.4
         var boid_position = _random_boid_position()
         
         #var type_index = boid_sim.get_type_index(boid_type)

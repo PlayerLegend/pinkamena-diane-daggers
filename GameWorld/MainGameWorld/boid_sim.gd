@@ -11,7 +11,7 @@ func _on_projectile_hit(hit: ProjectileHit):
             print("Tried removing boid ", hit.boid)
             remove(hit.boid)
         else:
-            set_flash(hit.boid, 1.0 / 20.0)
+            set_flash(hit.boid, 1.0 / 30.0)
             set_velocity(hit.boid, get_velocity(hit.boid) * 0.8)
 
 func add_projectile(projectile: Projectile):
