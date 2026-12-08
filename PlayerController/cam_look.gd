@@ -26,11 +26,14 @@ func _get_viewmodel_look(delta: float) -> Quaternion:
     var add_vec = guide_action_look.value_axis_3d + Vector3(0,0,1) * guide_action_look.value_axis_3d.x
     _viewmodel_oscillator.position += add_vec / 5.0
     _viewmodel_oscillator.delta = delta
-    var look_axis = _viewmodel_oscillator.position
-    if _viewmodel_oscillator.position.is_zero_approx():
-        return Quaternion.IDENTITY
+    #var look_axis = _viewmodel_oscillator.position
+    #if _viewmodel_oscillator.position.is_zero_approx():
+        #return Quaternion.IDENTITY
+    var look_axis = _mouse_scale * _viewmodel_oscillator.position
     var look_length = look_axis.length()
-    return Quaternion(look_axis / look_length, _mouse_scale * look_length)
+    if is_zero_approx(look_length):
+        return Quaternion.IDENTITY
+    return Quaternion(look_axis / look_length, look_length)
     
 func _get_mouselook() -> Quaternion:
     var look_axis = -guide_action_look.value_axis_3d * _mouse_scale
