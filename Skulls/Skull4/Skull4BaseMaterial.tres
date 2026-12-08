@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cw3pdabi4vnav"]
+
+[ext_resource type="Shader" uid="uid://cvu6m5rru4v7p" path="res://Skulls/skull.gdshader" id="1_tke37"]
+[ext_resource type="Texture2D" uid="uid://dv7s40624gfml" path="res://Skulls/Skull4/skull4.png" id="2_plkap"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tke37")
+shader_parameter/min_rotation = -14.8799921568
+shader_parameter/max_rotation = -49.904993820487505
+shader_parameter/period = 0.18000000529012
+shader_parameter/pivot_yz = Vector2(0.165, 0.595)
+shader_parameter/albedo_texture = ExtResource("2_plkap")
+shader_parameter/flash_color = Color(0, 0.573, 0.859, 1)

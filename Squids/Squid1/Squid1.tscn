@@ -7,11 +7,15 @@
 [ext_resource type="Script" uid="uid://b5nu4gahy0ie4" path="res://Squids/boid_obstacle.gd" id="11_qcav0"]
 [ext_resource type="PackedScene" uid="uid://c0kp5ysyaagut" path="res://Xtal/XtalTarget.tscn" id="11_yhlmd"]
 
-[node name="Squid1" type="AnimatableBody3D" unique_id=375518338]
+[node name="Squid1" type="AnimatableBody3D" unique_id=375518338 node_paths=PackedStringArray("spawn_output", "pain_sound", "death_sound")]
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_gmivs")
 xtal_scene = ExtResource("2_aocda")
+spawn_count = Array[int]([10, 1, 0, 1])
+spawn_output = NodePath("SpawnOutput")
+pain_sound = NodePath("PainSound")
+death_sound = NodePath("DeathSound")
 metadata/_custom_type_script = "uid://bm5ew4s8dcg4e"
 
 [node name="RollbackSynchronizer" type="Node" parent="." unique_id=349656129 node_paths=PackedStringArray("root")]

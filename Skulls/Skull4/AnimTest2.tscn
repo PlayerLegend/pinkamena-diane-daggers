@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dr46i2lpypu5j"]
 
-[ext_resource type="ArrayMesh" uid="uid://dhes86r8x8h2f" path="res://Skulls/Skull4/skull4.obj" id="1_vielp"]
-[ext_resource type="Material" uid="uid://cw3pdabi4vnav" path="res://Skulls/Skull4/mat_skull_4.tres" id="2_vielp"]
+[ext_resource type="ArrayMesh" path="res://Skulls/Skull4/skull4.obj" id="1_vielp"]
+[ext_resource type="Material" uid="uid://cw3pdabi4vnav" path="res://Skulls/Skull4/Skull4BaseMaterial.tres" id="2_vielp"]
 
 [node name="AnimTest" type="Node3D" unique_id=764005775]
 

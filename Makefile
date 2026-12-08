@@ -14,9 +14,6 @@ OBJ_BLEND_FILES ?= \
 	Blood3D/Blood1.blend \
 	Blood3D/Blood2.blend \
 	Blood3D/Blood3.blend \
-	Skulls/Skull2/skull2.blend \
-	Skulls/Skull3/skull3.blend \
-	Skulls/Skull4/skull4.blend \
 	Centipede/Centipede1/Head/Centipede1Head.blend \
 
 GLB_BLEND_FILES ?= \
@@ -26,6 +23,9 @@ GLB_BLEND_FILES ?= \
 	Squids/Squid1/squid1.blend \
 	Squids/Squid2/squid2.blend \
 	Skulls/Skull1/skull1.blend \
+	Skulls/Skull2/skull2.blend \
+	Skulls/Skull3/skull3.blend \
+	Skulls/Skull4/skull4.blend \
 
 VAT_BLEND_FILES := \
 	Centipede/Centipede1/Segment/Centipede1Segment.blend

@@ -37,7 +37,7 @@ void BoidSound::BoidSoundType::assign_voice(BoidID boid) {
 
   AudioStreamPlayer3D *new_voice = free_voices.top();
 
-  float pitch_variation = 0.05;
+  float pitch_variation = 0.1;
   float pitch_scale =
       1.0 + UtilityFunctions::randf_range(-pitch_variation, pitch_variation);
   new_voice->set_pitch_scale(pitch_scale);

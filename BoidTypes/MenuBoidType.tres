@@ -1,16 +1,13 @@
 [gd_resource type="BoidType" format=3 uid="uid://1ykt04i3pk58"]
 
-[ext_resource type="AudioStream" uid="uid://bs80bp5tlrp2m" path="res://Sounds/laugh1.wav" id="1_02xxa"]
-[ext_resource type="ArrayMesh" uid="uid://b2lqg0jyj312l" path="res://Skulls/Skull1/Skull1Mesh.res" id="2_02xxa"]
+[ext_resource type="ArrayMesh" uid="uid://doeenovlj1qgi" path="res://Skulls/Skull1/Skull1Mesh.res" id="2_02xxa"]
 
 [resource]
 mesh = ExtResource("2_02xxa")
-idle_sound = ExtResource("1_02xxa")
-max_speed = 1.0
-min_speed = 0.1
-acceleration = 0.2
-weight_alignment = 0.05
-weight_cohesion = 0.41
+min_speed = 0.05
+acceleration = 0.005
+weight_alignment = -0.125
+weight_cohesion = 1.12
 floor_height = -100.0
 ceiling_height = 100.0
-turn_rate = 1.0
+turn_rate = 0.5

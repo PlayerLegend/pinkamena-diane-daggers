@@ -23,6 +23,7 @@
 [ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="20_e3ypn"]
 [ext_resource type="BoidType" uid="uid://cvagjti2y45cp" path="res://BoidTypes/Skull3Type.tres" id="21_15qal"]
 [ext_resource type="Script" uid="uid://ctie8h6204yyg" path="res://GameWorld/MainGameWorld/boid_sim.gd" id="22_4phr6"]
+[ext_resource type="BoidType" uid="uid://ct878q2nkgsqn" path="res://Skulls/Skull4/Skull4Type.tres" id="23_j3mr2"]
 [ext_resource type="ArrayMesh" uid="uid://33qd4jinbide" path="res://Squids/Squid1/Squid1VisualMesh.res" id="24_15qal"]
 [ext_resource type="ArrayMesh" uid="uid://c4quj1y4xe0av" path="res://Xtal/XtalMesh.res" id="25_4b1ax"]
 [ext_resource type="ArrayMesh" uid="uid://bjr7pyrm7ogjf" path="res://Squids/Squid2/Squid2VisualMesh.res" id="26_x212k"]
@@ -124,7 +125,7 @@ afterimage_spawner = NodePath("../AfterimageSpawner")
 size = Vector2i(2048, 2048)
 
 [node name="BoidSim" type="BoidSim" parent="." unique_id=1000670076]
-types = Array[BoidType]([ExtResource("19_4phr6"), ExtResource("20_e3ypn"), ExtResource("21_15qal")])
+types = Array[BoidType]([ExtResource("19_4phr6"), ExtResource("20_e3ypn"), ExtResource("21_15qal"), ExtResource("23_j3mr2")])
 script = ExtResource("22_4phr6")
 
 [node name="SpiderEggSpatialHash" type="SpatialHashPlane" parent="." unique_id=24599929]

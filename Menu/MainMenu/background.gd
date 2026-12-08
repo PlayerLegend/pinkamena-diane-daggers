@@ -6,7 +6,7 @@ var boid_cooldown: float
 @export var boid_target_point: Marker3D
 
 func _random_boid_position():
-    var result = Vector3(randf_range(-1,1),0,randf_range(-0.1,0.1)) * 2
+    var result = Vector3(randf_range(-1,1),0,randf_range(-0.1,0.1)) * 1.5
     return boid_spawn_point.position + result
 
 func _ready():
@@ -17,8 +17,9 @@ func _physics_process(delta: float) -> void:
     if not visible:
         return
     if boid_cooldown <= 0:
-        boid_cooldown = 0.1
+        boid_cooldown = 0.5
         var boid_position = _random_boid_position()
+        
         #var type_index = boid_sim.get_type_index(boid_type)
         var boid_rotation = Quaternion.from_euler(
             Vector3(
@@ -30,16 +31,18 @@ func _physics_process(delta: float) -> void:
         boid_sim.add_boid(
             0,
             Transform3D(
-                boid_rotation, 
+                #Basis.looking_at(Vector3.ZERO), 
+                boid_rotation,
                 boid_position
             ),
-            Vector3.ZERO, 
+            #Vector3.ZERO,
+            Vector3(0,1,0) * randf_range(0, 0.2), 
             0
         )
     else:
         boid_cooldown -= delta
         
-    for boid in boid_sim.get_boids_in_near_radius(boid_target_point.position, 2.0):
+    for boid in boid_sim.get_boids_in_near_radius(boid_target_point.position, 10.0):
         print("Removed boid ", boid)
         boid_sim.remove(boid)
     

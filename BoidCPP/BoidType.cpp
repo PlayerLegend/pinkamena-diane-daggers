@@ -18,6 +18,8 @@ void BoidType::_bind_methods() {
   BIND_BOID_PROP(max_speed, Variant::FLOAT, "max_speed")
   BIND_BOID_PROP(min_speed, Variant::FLOAT, "min_speed")
   BIND_BOID_PROP(acceleration, Variant::FLOAT, "acceleration")
+  BIND_BOID_PROP(friction, Variant::FLOAT, "friction")
+  BIND_BOID_PROP(chase_dot, Variant::FLOAT, "chase_dot")
   BIND_BOID_PROP(weight_separation, Variant::FLOAT, "weight_separation")
   BIND_BOID_PROP(weight_alignment, Variant::FLOAT, "weight_alignment")
   BIND_BOID_PROP(weight_cohesion, Variant::FLOAT, "weight_cohesion")

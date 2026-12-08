@@ -1,0 +1,17 @@
+[gd_resource type="BoidType" format=3 uid="uid://ct878q2nkgsqn"]
+
+[ext_resource type="ArrayMesh" uid="uid://cmxsoiw0uvwx8" path="res://Skulls/Skull4/Skull4Mesh.res" id="1_0r1np"]
+
+[resource]
+mesh = ExtResource("1_0r1np")
+health = 100
+max_speed = 25.0
+min_speed = 0.0
+friction = 4.0
+weight_separation = 2.03
+weight_cohesion = -1.205
+weight_chase = 2.0
+weight_ceiling = 1.0
+radius_collision = 1.5
+ceiling_height = 0.1
+turn_rate = 2.0

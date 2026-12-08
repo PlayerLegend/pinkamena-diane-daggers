@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bccgpl4fs4wwk"]
+
+[ext_resource type="ArrayMesh" uid="uid://cmxsoiw0uvwx8" path="res://Skulls/Skull4/Skull4Mesh.res" id="1_1v87g"]
+
+[node name="Node3D" type="MeshInstance3D" unique_id=473745961]
+mesh = ExtResource("1_1v87g")

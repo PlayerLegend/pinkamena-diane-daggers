@@ -68,11 +68,11 @@ boid_spawn_point = NodePath("BoidSpawnPoint")
 boid_target_point = NodePath("BoidTarget")
 
 [node name="Camera3D" type="Camera3D" parent="Background" unique_id=1727480508]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.814, 2.813)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.814, 3.2430785)
 current = true
 
 [node name="BoidSpawnPoint" type="Marker3D" parent="Background" unique_id=347095566]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.095616, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4410477, 0)
 
 [node name="BoidTarget" type="Marker3D" parent="Background" unique_id=1976908691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.2703, 0)

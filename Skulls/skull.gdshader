@@ -14,7 +14,7 @@ uniform vec3 flash_color : source_color = vec3(0.0, 0.573, 0.859);
 
 // Precomputed per-frame (uniform expressions — Godot hoists these once)
 float get_angle() {
-    float t = sin(TIME * (6.28318530718 / period));
+    float t = sin(TIME * (2.0 * PI / period));
     return radians(mix(min_rotation, max_rotation, t * 0.5 + 0.5));
 }
 void vertex() {

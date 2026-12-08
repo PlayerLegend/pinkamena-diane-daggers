@@ -242,8 +242,7 @@ Vector3 _get_dir_height(const BoidArrays &arrays, BoidID boid,
 
   float height = boid_pos.y;
 
-  float floor_force =
-      (type->floor_height + type->radius_collision * 2.0 - height);
+  float floor_force = (type->floor_height - height);
   floor_force = floor_force * floor_force * floor_force;
 
   if (floor_force > 0)
@@ -281,10 +280,9 @@ static Vector3 _get_dir(const BoidArrays &arrays,
                 _get_dir_height(arrays, boid, type) +
                 avoid_push[boid].normalized() * type->weight_avoidance;
 
-  if (arrays.pos[boid].y < type->floor_height + type->radius_collision)
+  if (arrays.pos[boid].y < type->floor_height)
     dir.y = 10.0;
-  else if (arrays.pos[boid].y <
-           type->floor_height + 2.0 * type->radius_collision)
+  else if (arrays.pos[boid].y < type->floor_height + 0.5)
     dir.y = 1.0;
 
   return dir;
@@ -306,10 +304,32 @@ void BoidSim::_compute_steering() {
   }
 }
 
+float fnormalize(float x, float min, float max) {
+  x = Math::clamp<float>(x, min, max);
+  return (x - min) / (max - min);
+}
+
+Vector3 _velocity_friction(double delta, Vector3 current_velocity,
+                           Vector3 wishdir, Ref<BoidType> type) {
+
+  float have_speed = current_velocity.dot(wishdir);
+
+  Vector3 friction_velocity = current_velocity;
+  if (have_speed > 0)
+    friction_velocity -= wishdir * have_speed;
+
+  Vector3 acceleration = -friction_velocity * type->friction;
+
+  return current_velocity + acceleration * delta;
+}
+
 Vector3 _velocity_accelerate(double delta, Vector3 current_velocity,
                              Vector3 wishdir, Vector3 forward,
                              Ref<BoidType> type) {
-  auto fac = Math::max(0.0f, wishdir.dot(forward));
+  float fac = Math::max(0.0f, wishdir.dot(forward));
+
+  fac = fnormalize(fac, type->chase_dot, 1.0);
+
   const double wishspeed = Math::lerp(type->min_speed, type->max_speed, fac);
 
   const Vector3 wishvel = forward * wishspeed;
@@ -395,10 +415,11 @@ void BoidSim::_compute_transforms(double delta) {
     Vector3 forward = arrays.rot[boid].xform(Vector3(0, 0, -1));
 
     boid_vel = _velocity_accelerate(delta, boid_vel, wishdir, forward, type);
+    boid_vel = _velocity_friction(delta, boid_vel, wishdir, type);
 
     float height = arrays.pos[boid].y;
 
-    if (height < type->floor_height + type->radius_collision && boid_vel.y < 0)
+    if (height < type->floor_height && boid_vel.y < 0)
       boid_vel.y = 0.1;
 
     arrays.set_pos(boid, arrays.pos[boid] + boid_vel * delta);
