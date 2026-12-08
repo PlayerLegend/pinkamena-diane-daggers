@@ -3,7 +3,7 @@
 [ext_resource type="Shader" uid="uid://dxc4bygxwyqs6" path="res://Squids/Squid2/Glass.gdshader" id="1_2fafl"]
 
 [resource]
-render_priority = 1
+render_priority = 0
 shader = ExtResource("1_2fafl")
 shader_parameter/refraction_strength = 0.03
 shader_parameter/blur = 0.0
