@@ -108,7 +108,9 @@ func attack():
     did_spawn_index = 0
 
 func set_path(start: Vector3, end: Vector3):
+    sync_to_physics = false
     _set_path = true
+    global_position = start
     _set_start = start
     _set_end = end
 
