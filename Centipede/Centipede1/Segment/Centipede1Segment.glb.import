@@ -40,6 +40,13 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={
+"materials": {
+"mane squiggles": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Centipede/Centipede1/Segment/Centipede1SegmentMaterial.tres",
+"use_external/path": "uid://qg4kbyu1uoly"
+}
+},
 "meshes": {
 "Centipede1Segment_Circle_002": {
 "generate/lightmap_uv": 0,

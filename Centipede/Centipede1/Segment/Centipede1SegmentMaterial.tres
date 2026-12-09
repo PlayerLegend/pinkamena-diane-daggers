@@ -1,5 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3 uid="uid://bg1hj6fkt055t"]
+[gd_resource type="ShaderMaterial" script_class="VATMaterial" format=3 uid="uid://qg4kbyu1uoly"]
 
+[ext_resource type="Script" uid="uid://de0chgvjcoq68" path="res://VertexAnimationTexture/VATMaterial.gd" id="1_biaic"]
 [ext_resource type="Shader" uid="uid://umv04ygwnuud" path="res://Centipede/centipede_segment.gdshader" id="1_xn2tu"]
 [ext_resource type="Texture2D" uid="uid://bx3evbxivhwcy" path="res://Centipede/Centipede1/Segment/Centipede1Segment.png" id="2_4laiv"]
 [ext_resource type="Texture2D" uid="uid://fahcfpxs7x1q" path="res://Centipede/Centipede1/Segment/Centipede1Segment_n.exr" id="2_n16qd"]
@@ -8,6 +9,9 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_xn2tu")
-shader_parameter/vat_positions = ExtResource("3_4laiv")
-shader_parameter/vat_normals = ExtResource("2_n16qd")
+shader_parameter/vat_fly_position = ExtResource("3_4laiv")
+shader_parameter/vat_fly_normal = ExtResource("2_n16qd")
+shader_parameter/vat_fly_vfcount = Vector2i(285, 61)
 shader_parameter/albedo_texture = ExtResource("2_4laiv")
+script = ExtResource("1_biaic")
+metadata/_custom_type_script = "uid://de0chgvjcoq68"

@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://bp6b5mb741712"]
 
-[ext_resource type="Material" uid="uid://bg1hj6fkt055t" path="res://Centipede/Centipede1/Segment/Centipede1SegmentMaterial.tres" id="1_43s38"]
 [ext_resource type="Script" uid="uid://2gtxpcanwnb3" path="res://Centipede/Centipede1/centipede_1.gd" id="1_eqail"]
 [ext_resource type="ArrayMesh" uid="uid://cfmg2puqu4e3k" path="res://Centipede/Centipede1/Segment/Centipede1Segment.res" id="2_kp0o6"]
 [ext_resource type="PackedScene" uid="uid://tgmwp568r7p6" path="res://Xtal/XtalPickup.tscn" id="2_l7lnl"]
@@ -10,7 +9,6 @@
 [sub_resource type="CentipedeConfig" id="CentipedeConfig_md216"]
 count = 25
 mesh = ExtResource("2_kp0o6")
-material = ExtResource("1_43s38")
 scene = ExtResource("3_dnsfs")
 
 [node name="Centipede1" type="Centipede" unique_id=1453582697]
