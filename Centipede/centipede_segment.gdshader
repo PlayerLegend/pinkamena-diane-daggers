@@ -4,30 +4,49 @@ uniform sampler2D vat_positions : filter_nearest, repeat_disable;
 uniform sampler2D vat_normals : filter_nearest, repeat_disable;
 uniform sampler2D albedo_texture : source_color;
 
-//instance uniform float time = 0.0;
- 
-void vertex() {
-    //vec3 model_position = MODEL_MATRIX[3].xyz;
-    
-    float time = INSTANCE_CUSTOM.x;
-    
-    ivec2 size = textureSize(vat_positions, 0);
-    float frame_f = fract(time) * float(size.y);
-    int frame_a = min(int(frame_f), size.y - 1);
-    int frame_b = (frame_a + 1) % size.y;
+struct VatSample {
+    vec3 position;
+    vec3 normal;
+};
+
+VatSample get_vat_sample(
+        sampler2D positions,
+        sampler2D normals,
+        int frame_count,
+        int vertex_count,
+        float vertex,
+        float time) {
+    float frame_f = fract(time) * float(frame_count);
+    int frame_a = min(int(frame_f), frame_count - 1);
+    int frame_b = (frame_a + 1) % frame_count;
     float blend = fract(frame_f);
-    
-    int x = int(UV2.x * float(size.x));
+
+    int x = min(int(vertex * float(vertex_count)), vertex_count - 1);
     ivec2 px_a = ivec2(x, frame_a);
     ivec2 px_b = ivec2(x, frame_b);
-    
-    VERTEX = mix(texelFetch(vat_positions, px_a, 0).xyz, texelFetch(vat_positions, px_b, 0).xyz, blend);
-    NORMAL = mix(texelFetch(vat_normals, px_a, 0).xyz, texelFetch(vat_normals, px_b, 0).xyz, blend);
+
+    VatSample s;
+    s.position = mix(texelFetch(positions, px_a, 0).xyz, texelFetch(positions, px_b, 0).xyz, blend);
+    s.normal = mix(texelFetch(normals, px_a, 0).xyz, texelFetch(normals, px_b, 0).xyz, blend);
+    return s;
 }
+
+void vertex() {
+    ivec2 size = textureSize(vat_positions, 0);
+
+    VatSample s = get_vat_sample(
+        vat_positions,
+        vat_normals,
+        size.y,   // frame_count
+        size.x,   // vertex_count
+        UV2.x,
+        INSTANCE_CUSTOM.x
+    );
+
+    VERTEX = s.position;
+    NORMAL = s.normal;
+}
+
 void fragment() {
     ALBEDO = texture(albedo_texture, UV).rgb;
 }
-//void light() {
-//    // Called for every pixel for every light affecting the material.
-//    // Uncomment to replace the default light processing function with this one.
-//}
