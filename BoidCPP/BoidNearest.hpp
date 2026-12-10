@@ -57,6 +57,8 @@ public:
 
   void clear();
   void refresh(const BoidArrays &arrays, Vector3 position, uint8_t type_index);
+  void refresh(const BoidArrays &arrays,
+               const std::vector<BoidTarget> &targets);
 
   BoidNearest() { clear(); }
 };

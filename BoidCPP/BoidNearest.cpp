@@ -90,6 +90,42 @@ void BoidNearest<N>::refresh(const BoidArrays &arrays, Vector3 position,
     insert(arrays, position, i);
 }
 
+static double nearest_distance2(const BoidArrays &arrays,
+                                const std::vector<BoidTarget> &targets,
+                                BoidID new_id) {
+
+  float best = INFINITY;
+
+  const Vector3 &boid_pos = arrays.pos[new_id];
+
+  for (const auto &target : targets) {
+    float dist2 = target.position.distance_squared_to(boid_pos);
+    if (dist2 < best)
+      best = dist2;
+  }
+
+  return best;
+}
+
+template <std::size_t N>
+void BoidNearest<N>::refresh(const BoidArrays &arrays,
+                             const std::vector<BoidTarget> &targets) {
+  static std::vector<BoidID> ids;
+
+  ids.resize(0);
+
+  for (int i = count - 1; i >= 0; i--) {
+    BoidID boid = get_boid(i);
+    if (arrays.boid_is_valid(boid))
+      ids.push_back(boid);
+  }
+
+  clear();
+
+  for (auto i : ids)
+    insert(i, nearest_distance2(arrays, targets, i));
+}
+
 template <std::size_t N>
 std::size_t BoidNearest<N>::count_within(float radius) {
   for (size_t i = 0; i < count; i++) {
