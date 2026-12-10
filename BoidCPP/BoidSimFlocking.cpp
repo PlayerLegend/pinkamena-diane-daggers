@@ -65,11 +65,6 @@ Vector3 _get_dir_cohesion(const BoidArrays &arrays, BoidID boid,
   return (centroid - arrays.pos[boid]).normalized() * type->weight_cohesion;
 }
 
-struct BoidTarget {
-  Vector3 position;
-  Vector3 direction;
-};
-
 static Camera3D *find_camera(Node *node) {
   if (!node)
     return nullptr;

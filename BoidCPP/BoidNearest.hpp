@@ -9,6 +9,12 @@
 #include <vector>
 
 namespace godot {
+
+struct BoidTarget {
+  Vector3 position;
+  Vector3 direction;
+};
+
 class BoidArrays;
 
 template <std::size_t N> class BoidNearest {
