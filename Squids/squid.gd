@@ -3,8 +3,6 @@ extends PhysicsCharacter
 
 @export var arena_radius: float = 11 * 3 * 1.05
 
-#@export var rollback_synchronizer: RollbackSynchronizer
-
 @export var xtal_scene: PackedScene
 @export var spawn_count: Array[int]
 @export var spawn_rate: float = 0.05
