@@ -42,6 +42,7 @@ public:
   BoidArrays arrays;
   BoidSound sound;
   BoidMMI mmi;
+  BoidNearest<16> process_nearest;
 
   TypedArray<BoidType> types;
   void set_types(TypedArray<BoidType> t);

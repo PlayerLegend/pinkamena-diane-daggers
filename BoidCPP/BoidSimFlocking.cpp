@@ -151,10 +151,13 @@ _get_nearest_chase_target(Vector3 self,
 }
 
 Vector3 _get_dir_chase(const BoidArrays &arrays, BoidID boid,
-                       Ref<BoidType> type,
-                       const std::vector<BoidTarget> &targets) {
+                       Ref<BoidType> type, const BoidTarget *target) {
+
+  if (!target)
+    return Vector3{};
+
   Vector3 pos = arrays.pos[boid];
-  const BoidTarget *target = _get_nearest_chase_target(pos, targets);
+
   if (target) {
     if (type->cowardly) {
 
@@ -228,8 +231,7 @@ Vector3 _get_dir_height(const BoidArrays &arrays, BoidID boid,
 
 static Vector3 _get_dir(const BoidArrays &arrays,
                         const std::array<Vector3, MAX_BOIDS> &avoid_push,
-                        BoidID boid,
-                        const std::vector<BoidTarget> &chase_targets) {
+                        BoidID boid, const BoidTarget *target) {
 
   static std::vector<BoidID> nearby;
 
@@ -246,7 +248,7 @@ static Vector3 _get_dir(const BoidArrays &arrays,
                 _get_dir_alignment(arrays, boid, type, nearby) +
                 _get_dir_cohesion(arrays, boid, type, nearby)
 
-                + _get_dir_chase(arrays, boid, type, chase_targets) +
+                + _get_dir_chase(arrays, boid, type, target) +
                 _get_dir_bounds(arrays, boid, type) +
                 _get_dir_height(arrays, boid, type) +
                 avoid_push[boid].normalized() * type->weight_avoidance;
@@ -266,11 +268,29 @@ void BoidSim::_compute_steering() {
   _sum_avoidance_push();
 
   size_t boid_count = arrays.get_boid_count();
-  size_t iter_count = std::min((size_t)200, boid_count);
+  size_t iter_count = std::min((size_t)50, boid_count);
 
   for (size_t i = 0; i < iter_count; i++) {
     BoidID boid = boid_iteration_counter++ % boid_count;
-    arrays.steer[boid] = _get_dir(arrays, avoid_push, boid, chase_targets);
+
+    if (boid == 0)
+      process_nearest.refresh(arrays, chase_targets);
+
+    const BoidTarget *target =
+        _get_nearest_chase_target(arrays.pos[boid], chase_targets);
+
+    if (target)
+      process_nearest.insert(arrays, target->position, boid);
+
+    arrays.steer[boid] = _get_dir(arrays, avoid_push, boid, target);
+    avoid_push[boid] = Vector3{};
+  }
+
+  for (size_t i = 0, count = process_nearest.size(); i < count; i++) {
+    BoidID boid = process_nearest.get_boid(i);
+    const BoidTarget *target =
+        _get_nearest_chase_target(arrays.pos[boid], chase_targets);
+    arrays.steer[boid] = _get_dir(arrays, avoid_push, boid, target);
     avoid_push[boid] = Vector3{};
   }
 }
