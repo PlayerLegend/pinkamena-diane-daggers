@@ -10,28 +10,18 @@
 
 using namespace godot;
 
-// Vector3 _steer_towards(Vector3 have_vel, Vector3 wishdir, float wishspeed) {
-
-//   return wishdir.normalized() * wishspeed;
-
-// reynolds steering
-// if (wishdir.is_zero_approx())
-//   return Vector3{};
-// return wishdir.normalized() * wishspeed - have_vel;
-// }
-
 Vector3 _get_dir_separation(const BoidArrays &arrays, BoidID boid,
                             Ref<BoidType> type,
                             const std::vector<BoidID> &nearby) {
   Vector3 push_separation = Vector3{};
 
-  Vector3 boid_pos = arrays.pos[boid]; // p.pos[boid];
+  Vector3 boid_pos = arrays.pos[boid];
 
   for (auto other : nearby) {
     if (other == boid)
       continue;
 
-    Vector3 offset = boid_pos - arrays.pos[other]; // p.pos[other];
+    Vector3 offset = boid_pos - arrays.pos[other];
     float dist2 = offset.length_squared();
 
     if (dist2 < BOID_SEPARATION_SQUARED && dist2 > 0.01)
@@ -133,18 +123,6 @@ std::vector<Vector3> BoidSim::_get_group_positions(const String &name) {
   return result;
 }
 
-// Vector3 _get_boid_pass_steering(const std::vector<BoidID> &nearby,
-//                                 BoidArrays &arrays, BoidID boid,
-//                                 Ref<BoidType> type) {
-//   Vector3 separation = _get_separation(arrays, boid, type, nearby);
-//   Vector3 alignment = _get_alignment(arrays, boid, type, nearby);
-//   Vector3 cohesion = _get_cohesion(arrays, boid, type, nearby);
-
-//   return separation * type->weight_separation +
-//          alignment * type->weight_alignment + cohesion *
-//          type->weight_cohesion;
-// }
-
 void BoidSim::_sum_avoidance_push() {
   std::vector<BoidID> results_array;
 
@@ -201,8 +179,6 @@ Vector3 _get_dir_chase(const BoidArrays &arrays, BoidID boid,
       cross_fac.x = 0;
       cross_fac.z = 0;
       Vector3 flee_dir = cross_fac.cross(direction).normalized();
-      // float flee_dist = 1.0 + Math::max(0.0f,
-      // direction.dot(target->direction));
 
       float flee_fac = 1.0 / (1.0 + distance / type->max_speed);
 
@@ -282,7 +258,7 @@ static Vector3 _get_dir(const BoidArrays &arrays,
 
   if (arrays.pos[boid].y < type->floor_height)
     dir.y = 10.0;
-  else if (arrays.pos[boid].y < type->floor_height + 0.5)
+  else if (arrays.pos[boid].y < type->floor_height + 0.01)
     dir.y = 1.0;
 
   return dir;
