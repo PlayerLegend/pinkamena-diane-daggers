@@ -44,7 +44,6 @@ var _light_fade_target: float
         enable_light = value
         print("Set enable light to ", _light_fade_target)
         
-@onready var rollback_synchronizer = $RollbackSynchronizer
 @onready var camera_controller = $CamLook
 
 @onready var audio_jump: AudioStreamPlayer3D = $AudioJump
@@ -94,6 +93,5 @@ func _ready():
     body_light.energy_scale = 0
     set_chase_group()
     visibility_changed.connect(_on_visibility_changed)
-    rollback_synchronizer.process_settings()
     just_landed.connect(_on_just_landed)
     respawn()

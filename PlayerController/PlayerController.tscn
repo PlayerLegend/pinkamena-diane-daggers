@@ -5,10 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://nxuwwtkao1ng" path="res://PlayerController/Hoof.glb" id="2_mj3g2"]
 [ext_resource type="AudioStream" uid="uid://bgk6vdl3is0w2" path="res://Sounds/jump3.wav" id="2_pmdbm"]
 [ext_resource type="AudioStream" uid="uid://cridffuup1iy0" path="res://Sounds/jump2.wav" id="2_q3rbo"]
-[ext_resource type="Script" uid="uid://d350u8evihs1u" path="res://addons/netfox/rollback/rollback-synchronizer.gd" id="3_ps8a3"]
 [ext_resource type="Resource" uid="uid://c5pd1ax2j12x2" path="res://PlayerController/actions/look.tres" id="3_s3jlx"]
 [ext_resource type="Script" uid="uid://j3rmchu80mau" path="res://PlayerController/attack_controller.gd" id="4_0458q"]
-[ext_resource type="Script" uid="uid://dour8fehaaugp" path="res://addons/netfox/tick-interpolator.gd" id="4_t3w4r"]
 [ext_resource type="Script" uid="uid://diyujlfe1yjb4" path="res://PlayerController/input.gd" id="5_t3w4r"]
 [ext_resource type="Resource" uid="uid://c07vvdykoowbv" path="res://PlayerController/actions/walk.tres" id="6_3o4bl"]
 [ext_resource type="Resource" uid="uid://hgfhhv1mxdba" path="res://PlayerController/actions/jump.tres" id="7_s3jlx"]
@@ -124,19 +122,6 @@ surface_material_override/1 = ExtResource("13_pmdbm")
 
 [node name="ProjectileSource" type="Marker3D" parent="CamLook/HoofRotation/HoofTranslation/HoofVisual" unique_id=1969984047]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.407559e-08, 0.01597938, 0.504166)
-
-[node name="RollbackSynchronizer" type="Node" parent="." unique_id=43548597 node_paths=PackedStringArray("root")]
-script = ExtResource("3_ps8a3")
-root = NodePath("..")
-enable_prediction = true
-state_properties = Array[String]([":global_transform", ":velocity", ":attack_power"])
-metadata/_custom_type_script = "uid://d350u8evihs1u"
-
-[node name="TickInterpolator" type="Node" parent="." unique_id=1369918847 node_paths=PackedStringArray("root")]
-script = ExtResource("4_t3w4r")
-root = NodePath("..")
-properties = Array[String]([":global_transform"])
-metadata/_custom_type_script = "uid://dour8fehaaugp"
 
 [node name="Input" type="Node" parent="." unique_id=1297064052 node_paths=PackedStringArray("camera")]
 script = ExtResource("5_t3w4r")
