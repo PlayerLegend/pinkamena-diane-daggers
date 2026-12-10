@@ -49,11 +49,11 @@ func qw_fall(delta: float):
     velocity += -walk_gravity * delta * ground_normal
 
 func qw_physics(delta: float, wishdir: Vector3, is_on_ground: bool, is_jumping: bool) -> PhysicsCollision:
-    qw_accelerate(delta, wishdir, is_on_ground)
     if not is_on_ground:
         qw_fall(delta) 
     elif is_jumping:
         qw_jump()
     else:
         qw_friction(delta)
+    qw_accelerate(delta, wishdir, is_on_ground)
     return move_and_slide(delta)
