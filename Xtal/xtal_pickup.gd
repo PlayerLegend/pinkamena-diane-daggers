@@ -1,5 +1,5 @@
 class_name XtalPickup
-extends AnimatableBody3D
+extends PhysicsCharacter
 
 @export var target_height: float = 1
 @onready var hum_sound: AudioStreamPlayer3D = $HumSound
@@ -11,23 +11,29 @@ var time: float
 
 var rest_height: float = 0.3
 
+func _ready_network():
+    var rollback_synchronizer := RollbackSynchronizer.new()
+    rollback_synchronizer.root = self
+    rollback_synchronizer.enable_prediction = true
+    rollback_synchronizer.state_properties = [
+        ":transform",
+        ":velocity",
+    ]
+    add_child(rollback_synchronizer)
+    rollback_synchronizer.process_settings()
+    
+    var tick_interpolator := TickInterpolator.new()
+    tick_interpolator.root = self
+    tick_interpolator.properties = [
+        ":transform",
+    ]
+    add_child(tick_interpolator)
+
 func _ready():
     sync_to_physics = false
     hum_sound.play()
+    _ready_network()
 
-#func get_height() -> float:
-    #var query := PhysicsRayQueryParameters3D.create(
-        #global_position,
-        #global_position + Vector3.DOWN * 1000.0
-    #)
-    ##query.exclude = [get_rid()]
-#
-    #var hit := get_world_3d().direct_space_state.intersect_ray(query)
-    #if hit.is_empty():
-        #return NAN
-#
-    #return global_position.y - hit.position.y
-    
 func _helper_find_spider() -> Spider:
     var dist = INF
     var result = null
@@ -39,6 +45,7 @@ func _helper_find_spider() -> Spider:
             if spider_dist < dist:
                 result = spider
                 dist = spider_dist
+    print("Got spider ", result)
     return result
 
 func _helper_find_player() -> PlayerController:
@@ -97,6 +104,7 @@ func _helper_fly_to_player(delta: float, player: PlayerController):
     
 func _rollback_tick(delta: float, _tick, _is_fresh):
     
+    print("Here")
     if not is_multiplayer_authority() and _is_fresh:
         return
 
@@ -115,6 +123,4 @@ func _rollback_tick(delta: float, _tick, _is_fresh):
     else:
         var player := _helper_find_player()
         _helper_fly_to_player(delta, player)
-    #print("Velocity ", velocity)
-    #move_and_slide(delta)
         

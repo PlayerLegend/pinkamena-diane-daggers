@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://tgmwp568r7p6"]
 
 [ext_resource type="Script" uid="uid://0gycetugw2x6" path="res://Xtal/xtal_pickup.gd" id="1_iy387"]
-[ext_resource type="Script" uid="uid://d350u8evihs1u" path="res://addons/netfox/rollback/rollback-synchronizer.gd" id="4_pm31x"]
-[ext_resource type="Script" uid="uid://dour8fehaaugp" path="res://addons/netfox/tick-interpolator.gd" id="5_vqjms"]
 [ext_resource type="AudioStream" uid="uid://4wewfm78vbsi" path="res://Xtal/magic-hum.wav" id="6_lqxim"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_qdswm"]
@@ -15,21 +13,9 @@ radius = 0.7768077
 top_level = true
 collision_layer = 32
 collision_mask = 0
+sync_to_physics = false
 script = ExtResource("1_iy387")
 keepout = NodePath("Keepout")
-
-[node name="RollbackSynchronizer" type="Node" parent="." unique_id=396117955 node_paths=PackedStringArray("root")]
-script = ExtResource("4_pm31x")
-root = NodePath("..")
-enable_prediction = true
-state_properties = Array[String]([":position", ":velocity"])
-metadata/_custom_type_script = "uid://d350u8evihs1u"
-
-[node name="TickInterpolator" type="Node" parent="." unique_id=461517339 node_paths=PackedStringArray("root")]
-script = ExtResource("5_vqjms")
-root = NodePath("..")
-properties = Array[String]([":position", ":velocity"])
-metadata/_custom_type_script = "uid://dour8fehaaugp"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1124975638]
 shape = SubResource("SphereShape3D_qdswm")

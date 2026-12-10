@@ -3,7 +3,7 @@ extends PhysicsCharacter
 
 @export var health: int = 25
 @export var arena_radius: float = 11 * 3
-@export var weak_point: StaticBody3D
+#@export var weak_point: StaticBody3D
 @export var visual_mesh: SpiderMesh
 @export var animation_tree: AnimationTree
 @export var egg_scene: PackedScene
@@ -15,6 +15,30 @@ var dead_time: float
 var gem_count: int = 0
 var attack_cooldown: float = 0.1
 
+func _ready_network():
+    var rollback_synchronizer := RollbackSynchronizer.new()
+    rollback_synchronizer.root = self
+    rollback_synchronizer.enable_prediction = true
+    rollback_synchronizer.state_properties = [
+        ":transform",
+        ":velocity",
+    ]
+    add_child(rollback_synchronizer)
+    rollback_synchronizer.process_settings()
+    
+    var tick_interpolator := TickInterpolator.new()
+    tick_interpolator.root = self
+    tick_interpolator.properties = [
+        ":transform",
+    ]
+    add_child(tick_interpolator)
+    
+func _ready():
+    super()
+    assert(egg_scene)
+    add_to_group("spiders")
+    _ready_network()
+    
 func take_damage(amount: int):
     visual_mesh.flash()
     hit_sound.play()
@@ -23,10 +47,6 @@ func take_damage(amount: int):
         var playback: AnimationNodeStateMachinePlayback = animation_tree.get("parameters/playback")
         playback.travel("die")
 
-func _ready():
-    super()
-    assert(egg_scene)
-    
 func _helper_find_player() -> PlayerController:
     var dist = INF
     var result = null
