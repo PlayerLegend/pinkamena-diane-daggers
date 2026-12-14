@@ -40,7 +40,7 @@ auto_place = false
 node_size = 2.0
 
 [node name="XtalSpawn" type="Marker3D" parent="." unique_id=511511268]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6338904, 1.5340962, 2.979862)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.970599, 1.5340962, 0.9879091)
 
 [node name="MMITracker" type="MMITracker" parent="." unique_id=1491005027]
 meshes = Array[MultiMesh]([SubResource("MultiMesh_34b8k")])

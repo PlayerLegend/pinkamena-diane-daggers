@@ -1,30 +1,27 @@
 [gd_scene format=3 uid="uid://dfji8b32nl6s4"]
 
 [ext_resource type="Script" uid="uid://bo6fi3soqoiug" path="res://Spiders/spider_egg.gd" id="1_bhxph"]
-[ext_resource type="ArrayMesh" uid="uid://dayvctvq68uxx" path="res://Arena/Tile.obj" id="2_8mles"]
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_qdswm"]
-radius = 1.8082367
+[ext_resource type="ArrayMesh" uid="uid://2wiwnd2ihkhb" path="res://Spiders/Egg1/Spider1Egg.res" id="2_8mles"]
+[ext_resource type="Material" uid="uid://weuygp08f2vm" path="res://Spiders/Egg1/Spider1EggA.tres" id="2_vd2co"]
+[ext_resource type="PackedScene" uid="uid://ccl0pnbjy18vn" path="res://Spiders/Spiderling/Spiderling.tscn" id="2_xq7v0"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_q8hc1"]
-radius = 0.69696844
+radius = 0.79835707
 
-[node name="Spider1Egg" type="StaticBody3D" unique_id=727802120 node_paths=PackedStringArray("keepout")]
+[node name="Spider1Egg" type="StaticBody3D" unique_id=727802120]
+transform = Transform3D(0.9994355, 0, -0.033596132, 0, 1, 0, 0.033596132, 0, 0.9994355, 0, 0, 0)
 collision_layer = 4
 collision_mask = 4
 script = ExtResource("1_bhxph")
-keepout = NodePath("Area3D")
+spiderling_scene = ExtResource("2_xq7v0")
+colors = Array[Color]([Color(0.99607843, 0.9843137, 0.69411767, 1), Color(0.5254902, 0.84705883, 0.96862745, 1), Color(0.9411765, 0.2627451, 0.54901963, 1), Color(0.9764706, 0.72156864, 0.8235294, 1)])
+lifetime = 1.0
 metadata/_custom_type_script = "uid://bo6fi3soqoiug"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=936873240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095550776, 0)
 mesh = ExtResource("2_8mles")
-
-[node name="Area3D" type="Area3D" parent="." unique_id=984717620]
-collision_layer = 0
-collision_mask = 4
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=180386520]
-shape = SubResource("SphereShape3D_qdswm")
+surface_material_override/0 = ExtResource("2_vd2co")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2129069943]
 shape = SubResource("SphereShape3D_q8hc1")

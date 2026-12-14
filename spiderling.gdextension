@@ -1,0 +1,11 @@
+[configuration]
+entry_symbol = "spiderling_init"
+compatibility_minimum = "4.2"
+
+[libraries]
+windows.debug.x86_64 = "res://bin/libSpiderlingCPP.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://bin/libSpiderlingCPP.windows.template_release.x86_64.dll"
+linux.debug.x86_64 = "res://bin/libSpiderlingCPP.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://bin/libSpiderlingCPP.linux.template_release.x86_64.so"
+web.debug.wasm32 = "res://bin/libSpiderlingCPP.web.template_debug.wasm32.nothreads.wasm"
+web.release.wasm32 = "res://bin/libSpiderlingCPP.web.template_release.wasm32.nothreads.wasm"

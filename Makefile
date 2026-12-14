@@ -26,9 +26,11 @@ GLB_BLEND_FILES ?= \
 	Skulls/Skull2/skull2.blend \
 	Skulls/Skull3/skull3.blend \
 	Skulls/Skull4/skull4.blend \
+	Spiders/Egg1/Spider1Egg.blend \
 
 VAT_BLEND_FILES := \
-	Centipede/Centipede1/Segment/Centipede1Segment.blend
+	Centipede/Centipede1/Segment/Centipede1Segment.blend \
+	Spiders/Spiderling/Spiderling.blend
 
 OBJ_FILES := $(OBJ_BLEND_FILES:.blend=.obj)
 GLB_FILES := $(GLB_BLEND_FILES:.blend=.glb)
@@ -51,6 +53,10 @@ web: build
 	@mkdir -p $(dir $(EXPORT_WEB_TARGET))
 	godot --headless --export-release "Web" $(EXPORT_WEB_TARGET)
 
+web-profile: build
+	@mkdir -p $(dir $(EXPORT_WEB_TARGET))
+	godot --headless --export-debug "Web" $(EXPORT_WEB_TARGET)
+
 test-web:
 	rm -rf export
 	make web
@@ -60,6 +66,11 @@ test-desktop:
 	scons
 	godot
 
+profile-web:
+	rm -rf export
+	make web-profile
+	python3 test-web.py $(dir $(EXPORT_WEB_TARGET))
+
 clean:
 	scons -c
 	rm -rf build
@@ -68,3 +79,4 @@ clean:
 build:
 	scons platform=linux
 	scons platform=web target=template_release dlink_enabled=yes threads=no
+	scons platform=web target=template_debug debug_symbols=yes

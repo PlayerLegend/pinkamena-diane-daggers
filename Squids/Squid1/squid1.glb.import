@@ -53,7 +53,7 @@ _subresources={
 },
 "cone": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Squids/Squid1/Squid1ConeMaterial.tres",
+"use_external/fallback_path": "res://Squids/Squid1/Squid1ConeMaterialOld.tres",
 "use_external/path": "uid://ds0ebf6vjbv44"
 }
 },

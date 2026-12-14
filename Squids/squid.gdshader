@@ -1,5 +1,4 @@
 shader_type spatial;
-//render_mode unshaded;
 
 uniform float amplitude : hint_range(0.0, 180.0) = 15;        // peak rotation in degrees
 uniform float scale_amplitude : hint_range(0.0, 1.0) = 0.07;  // peak radial scale change (0.2 = ±20%)
@@ -9,6 +8,18 @@ uniform float phase_offset : hint_range(-3.14159, 3.14159) = 0.0;
 uniform vec4 tint_color : source_color = vec4(1.0);
 
 uniform sampler2D albedo_texture : source_color;
+
+float quantize(float value, float steps) {
+    return floor(value * steps) / steps;
+}
+
+vec3 quantize3(vec3 value, float steps) {
+    return vec3(
+        quantize(value.x, steps),
+        quantize(value.y, steps),
+        quantize(value.z, steps)
+    );
+}
 
 void vertex() {
     // Vertex color red channel acts as the wobble weight (0 = none, 1 = full)
@@ -34,6 +45,10 @@ void vertex() {
         -v.x * s + v.z * c
     );
 
+    vec3 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    world_pos = quantize3(world_pos, 30);
+    VERTEX = (inverse(MODEL_MATRIX) * vec4(world_pos, 1.0)).xyz;
+    
     // Normals use the inverse-transpose of the scale (1/k on X/Z), then rotate
     vec3 n = vec3(NORMAL.x / k, NORMAL.y, NORMAL.z / k);
     NORMAL = normalize(vec3(

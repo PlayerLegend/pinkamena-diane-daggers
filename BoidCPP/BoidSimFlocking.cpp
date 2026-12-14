@@ -268,7 +268,7 @@ void BoidSim::_compute_steering() {
   _sum_avoidance_push();
 
   size_t boid_count = arrays.get_boid_count();
-  size_t iter_count = std::min((size_t)50, boid_count);
+  size_t iter_count = std::min((size_t)100, boid_count);
 
   for (size_t i = 0; i < iter_count; i++) {
     BoidID boid = boid_iteration_counter++ % boid_count;
@@ -339,18 +339,18 @@ Vector3 _velocity_accelerate(double delta, Vector3 current_velocity,
 
 Quaternion _look_rotation(const Vector3 &direction,
                           const Vector3 &up = Vector3(0, 1, 0)) {
-  Vector3 dir = direction.normalized();
+  // Vector3 dir = direction.normalized();
 
-  if (dir.is_zero_approx()) {
+  if (direction.is_zero_approx()) {
     return Quaternion();
   }
 
   Vector3 safe_up = up;
-  if (Math::abs(dir.dot(up.normalized())) > 0.9999f) {
+  if (Math::abs(direction.dot(up.normalized())) > 0.9999f) {
     safe_up = Vector3(1, 0, 0);
   }
 
-  Basis b = Basis::looking_at(dir, safe_up);
+  Basis b = Basis::looking_at(direction, safe_up);
   return b.get_rotation_quaternion();
 }
 

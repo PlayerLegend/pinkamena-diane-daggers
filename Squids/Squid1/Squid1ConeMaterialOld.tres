@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ds0ebf6vjbv44"]
+
+[ext_resource type="Texture2D" uid="uid://dt5t64vq76jow" path="res://Squids/Squid1/cone.png" id="1_fji8p"]
+[ext_resource type="Texture2D" uid="uid://cqisbnm63ihdb" path="res://Squids/Squid1/cone-normal.png" id="2_vt8il"]
+
+[resource]
+albedo_texture = ExtResource("1_fji8p")
+normal_enabled = true
+normal_texture = ExtResource("2_vt8il")
+texture_filter = 0

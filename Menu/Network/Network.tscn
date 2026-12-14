@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bf3erajoar15h"]
 
-[ext_resource type="Script" uid="uid://wowik7wqbyb4" path="res://menu/Network/network.gd" id="1_rbeht"]
+[ext_resource type="Script" uid="uid://wowik7wqbyb4" path="res://Menu/Network/network.gd" id="1_rbeht"]
 
 [node name="Network" type="VBoxContainer" unique_id=1483556210]
 anchors_preset = -1

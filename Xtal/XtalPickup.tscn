@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://tgmwp568r7p6"]
 
 [ext_resource type="Script" uid="uid://0gycetugw2x6" path="res://Xtal/xtal_pickup.gd" id="1_iy387"]
+[ext_resource type="ArrayMesh" uid="uid://c4quj1y4xe0av" path="res://Xtal/XtalMesh.res" id="3_g0bkd"]
 [ext_resource type="AudioStream" uid="uid://4wewfm78vbsi" path="res://Xtal/magic-hum.wav" id="6_lqxim"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_qdswm"]
@@ -31,3 +32,7 @@ collision_mask = 32
 shape = SubResource("SphereShape3D_q8hc1")
 
 [node name="MMITarget" type="MMITarget" parent="." unique_id=1656475937]
+visible = false
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2052482519]
+mesh = ExtResource("3_g0bkd")

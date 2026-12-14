@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://ccl0pnbjy18vn"]
+
+[ext_resource type="Script" uid="uid://bnub7cq7556w" path="res://Spiders/Spiderling/spiderling.gd" id="1_1nn77"]
+[ext_resource type="ArrayMesh" uid="uid://coyru03uyws4c" path="res://Spiders/Spiderling/Spiderling.res" id="1_lhmts"]
+
+[node name="Spiderling" type="AnimatableBody3D" unique_id=294933757]
+sync_to_physics = false
+script = ExtResource("1_1nn77")
+metadata/_custom_type_script = "uid://nsjnsaqayvh7"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=624274174]
+mesh = ExtResource("1_lhmts")

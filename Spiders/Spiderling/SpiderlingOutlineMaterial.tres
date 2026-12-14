@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" script_class="VATMaterial" format=3 uid="uid://dmhqlhim8r4my"]
+
+[ext_resource type="Script" uid="uid://de0chgvjcoq68" path="res://VertexAnimationTexture/VATMaterial.gd" id="1_d0l42"]
+[ext_resource type="Shader" uid="uid://bq0440utxk3j5" path="res://Spiders/Spiderling/spiderling.gdshader" id="2_la83x"]
+[ext_resource type="Texture2D" uid="uid://cmf5pt8sqo6hi" path="res://Skulls/Skull3/skull3.png" id="3_q34xo"]
+[ext_resource type="Texture2D" uid="uid://b7lhoasi2xytg" path="res://Spiders/Spiderling/Spiderling_n.exr" id="4_framu"]
+[ext_resource type="Texture2D" uid="uid://bih0oepy7w2ag" path="res://Spiders/Spiderling/Spiderling.exr" id="5_4van4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("2_la83x")
+shader_parameter/vat_walk_position = ExtResource("5_4van4")
+shader_parameter/vat_walk_normal = ExtResource("4_framu")
+shader_parameter/vat_walk_vfcount = Vector2i(2478, 6)
+shader_parameter/albedo_texture = ExtResource("3_q34xo")
+shader_parameter/is_outline = true
+script = ExtResource("1_d0l42")
+metadata/_custom_type_script = "uid://de0chgvjcoq68"

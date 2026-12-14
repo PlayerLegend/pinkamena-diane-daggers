@@ -11,39 +11,39 @@ class_name PlayerController
 @export var hoof_rotation: Node3D
 
 var attack_charge: float:
-    get():
-        return weapons_controller.attack_charge
+	get():
+		return weapons_controller.attack_charge
 
 @export var projectile_parent: Node:
-    set(value):
-        weapons_controller.projectile_parent = value
-    get:
-        return weapons_controller.projectile_parent
-        
+	set(value):
+		weapons_controller.projectile_parent = value
+	get:
+		return weapons_controller.projectile_parent
+		
 signal attack_power_changed(player: PlayerController)
 
 var attack_power: int:
-    set(value):
-        if value != weapons_controller.attack_power:
-            attack_power_changed.emit(self)
-            body_light.energy_scale = 10.0
-            if value > weapons_controller.attack_power:
-                xtal_pickup_sound.play()
-        weapons_controller.attack_power = value
-    get:
-        return weapons_controller.attack_power
+	set(value):
+		if value != weapons_controller.attack_power:
+			attack_power_changed.emit(self)
+			body_light.energy_scale = 10.0
+			if value > weapons_controller.attack_power:
+				xtal_pickup_sound.play()
+		weapons_controller.attack_power = value
+	get:
+		return weapons_controller.attack_power
 
 var _light_fade_target: float
 
 @export var enable_light: bool:
-    set(value):
-        if value:
-            _light_fade_target = 1.0
-        else:
-            _light_fade_target = 0
-        enable_light = value
-        print("Set enable light to ", _light_fade_target)
-        
+	set(value):
+		if value:
+			_light_fade_target = 1.0
+		else:
+			_light_fade_target = 0
+		enable_light = value
+		print("Set enable light to ", _light_fade_target)
+		
 @onready var camera_controller = $CamLook
 
 @onready var audio_jump: AudioStreamPlayer3D = $AudioJump
@@ -53,45 +53,45 @@ var _light_fade_target: float
 var look_direction: Vector3
 
 func _process(delta: float):
-    var shot_fac = -weapons_controller.attack_charge * 0.6
-    #hoof_rotation.transform = camera_controller.transform
-    #hoof_rotation.quaternion = camera_controller.quaternion.inverse().slerp(Quaternion.IDENTITY, 0.5)
-    hoof_translation.position.z = shot_fac
-    
-    var light_decay = delta
-    if body_light.energy_scale > 1.0:
-        light_decay *= 10
-    body_light.energy_scale = lerp(body_light.energy_scale, _light_fade_target, light_decay)
+	var shot_fac = -weapons_controller.attack_charge * 0.6
+	#hoof_rotation.transform = camera_controller.transform
+	#hoof_rotation.quaternion = camera_controller.quaternion.inverse().slerp(Quaternion.IDENTITY, 0.5)
+	hoof_translation.position.z = shot_fac
+	
+	var light_decay = delta
+	if body_light.energy_scale > 1.0:
+		light_decay *= 10
+	body_light.energy_scale = lerp(body_light.energy_scale, _light_fade_target, light_decay)
 
 
 func _helper_find_spawn() -> Node3D:
-    return get_tree().get_nodes_in_group("player_spawns").pick_random()
+	return get_tree().get_nodes_in_group("player_spawns").pick_random()
 
 func respawn() -> void:
-    var target_spawn = _helper_find_spawn()
-    transform = target_spawn.transform
+	var target_spawn = _helper_find_spawn()
+	transform = target_spawn.transform
 
 func set_chase_group():
-    if visible:
-        add_to_group("chase_targets")
-    else:
-        remove_from_group("chase_targets")
-        
+	if visible:
+		add_to_group("chase_targets")
+	else:
+		remove_from_group("chase_targets")
+		
 func _on_visibility_changed():
-    set_chase_group()
+	set_chase_group()
 
 func _on_just_landed(_node):
-    if input.jump:
-        audio_jump.stream = audio_jump_bhop
-    else:
-        audio_jump.stream = audio_jump_land
-    audio_jump.play()
+	if input.jump:
+		audio_jump.stream = audio_jump_bhop
+	else:
+		audio_jump.stream = audio_jump_land
+	audio_jump.play()
 
 func _ready():
-    super()
-    await get_tree().process_frame
-    body_light.energy_scale = 0
-    set_chase_group()
-    visibility_changed.connect(_on_visibility_changed)
-    just_landed.connect(_on_just_landed)
-    respawn()
+	super()
+	await get_tree().process_frame
+	body_light.energy_scale = 0
+	set_chase_group()
+	visibility_changed.connect(_on_visibility_changed)
+	just_landed.connect(_on_just_landed)
+	respawn()

@@ -121,7 +121,7 @@ BoidSound::BoidSoundType::BoidSoundType(const BoidArrays &a, Node *parent,
   Ref<AudioStream> idle_sound = type->idle_sound;
 
   if (!idle_sound.is_valid()) {
-    UtilityFunctions::push_error("Null boid idle sound");
+    // UtilityFunctions::push_error("Null boid idle sound");
     return;
   }
 
