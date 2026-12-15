@@ -11,23 +11,23 @@ signal xtal_damaged(xtal: XtalTarget)
 @onready var mmi_target: MMITarget = $MMITarget
 
 func _now() -> float:
-    return Time.get_ticks_msec() * 0.001
+	return Time.get_ticks_msec() * 0.001
 
 func flash():
-    mmi_target.mm_custom.r = 1.0 / 20.0;
-    
+	mmi_target.mm_custom.r = 1.0 / 20.0;
+	
 func _process(delta: float):
-    mmi_target.mm_custom.r = max(0, mmi_target.mm_custom.r - delta)
+	mmi_target.mm_custom.r = max(0, mmi_target.mm_custom.r - delta)
 
 func take_damage(amount: int):
-    if health <= 0:
-        return
-    health -= amount
-    flash()
-    hit_sound.play()
-    xtal_damaged.emit()
-    if health <= 0:
-        collision_layer = 0
-        visible = false
-        xtal_died.emit(self)
-        
+	if health <= 0:
+		return
+	health -= amount
+	flash()
+	hit_sound.play()
+	xtal_damaged.emit()
+	if health <= 0:
+		collision_layer = 0
+		visible = false
+		xtal_died.emit(self)
+		
