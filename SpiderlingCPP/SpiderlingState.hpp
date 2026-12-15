@@ -11,6 +11,7 @@ public:
   int health = 0;
   Vector3 velocity;
   Transform3D transform;
+  Ref<Mesh> mesh;
   static void _bind_methods();
   size_t mm_alloc = 0;
   size_t mm_visible = 0;
@@ -22,6 +23,7 @@ public:
   PROP(int, health)
   PROP(Vector3, velocity)
   PROP(Transform3D, transform)
+  PROP(Ref<Mesh>, mesh)
 #undef PROP
 };
 } // namespace godot

@@ -9,10 +9,9 @@ extends GameWorld
 @onready var projectile_parent: Node3D = $ProjectileParent
 
 @export var menu_world: PackedScene
-#@export var game_over_screen: Control
 signal player_died(player: PlayerController, stats: GameOverStats)
-@onready var decal_canvas: DecalCanvas = $DecalCanvas
 @onready var spiderling_sim: SpiderlingSim = $SpiderlingSim
+@onready var decal_canvas: DecalCanvas = $DecalCanvas
 
 func _ready():
 	_light_energy_target = omni_light_3d.light_energy
@@ -21,6 +20,7 @@ func _ready():
 	assert(menu_world)
 	assert(arena)
 	omni_light_3d.omni_range = arena.light_radius
+	spiderling_sim.spiderling_removed.connect(_on_spiderling_removed)
 	
 func _check_for_deaths():
 	if time < 0.5:
@@ -65,7 +65,10 @@ func add_player(player: PlayerController):
 	player.attack_power = 0
 	arena.add_player(player)
 
-
 func _on_projectile_parent_child_entered_tree(node: Node) -> void:
 	if node is Projectile:
 		boid_sim.add_projectile(node)
+
+func _on_spiderling_removed(state: SpiderlingState):
+	if state.health <= 0:
+		decal_canvas.add_splatter(state.transform.origin, randf_range(0.5,1))

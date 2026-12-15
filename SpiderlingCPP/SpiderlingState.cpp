@@ -12,4 +12,5 @@ void SpiderlingState::_bind_methods() {
   PROP(health, Variant::INT, "health")
   PROP(velocity, Variant::VECTOR3, "velocity")
   PROP(transform, Variant::TRANSFORM3D, "transform")
+  PROP(mesh, Variant::OBJECT, "mesh", PROPERTY_HINT_RESOURCE_TYPE, "Mesh")
 }

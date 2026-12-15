@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://blxd2e2temnsn" path="res://PlayerSpawner/player_spawner.gd" id="13_4b1ax"]
 [ext_resource type="AudioStream" uid="uid://c27ntfdwhgedr" path="res://Sounds/waaw.wav" id="14_tg2wk"]
 [ext_resource type="Script" uid="uid://cxxgbb6lniq0i" path="res://GameWorld/MainGameWorld/projectile_parent.gd" id="15_qbr1c"]
+[ext_resource type="AudioStream" uid="uid://d1nrtpur1up5r" path="res://Sounds/balloon-pop.wav" id="18_ui7xa"]
 [ext_resource type="BoidType" uid="uid://vfs5uauflrmo" path="res://BoidTypes/Skull1Type.tres" id="19_4phr6"]
 [ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="20_e3ypn"]
 [ext_resource type="BoidType" uid="uid://cvagjti2y45cp" path="res://BoidTypes/Skull3Type.tres" id="21_15qal"]
@@ -28,7 +29,6 @@
 [ext_resource type="ArrayMesh" uid="uid://c4quj1y4xe0av" path="res://Xtal/XtalMesh.res" id="25_4b1ax"]
 [ext_resource type="ArrayMesh" uid="uid://bjr7pyrm7ogjf" path="res://Squids/Squid2/Squid2VisualMesh.res" id="26_x212k"]
 [ext_resource type="ArrayMesh" uid="uid://bcquvf7b3vpxg" path="res://Spiders/Spiderling/Spiderling.res" id="28_5c03m"]
-[ext_resource type="Script" uid="uid://dd2oqioo3uqx0" path="res://GameWorld/MainGameWorld/spiderling_sim.gd" id="29_ui7xa"]
 
 [sub_resource type="Environment" id="Environment_0lili"]
 background_mode = 1
@@ -86,8 +86,9 @@ sub_viewport = NodePath("../DecalSubViewport")
 repeat = ExtResource("5_u6lad")
 spawn_parent = NodePath("../ActorsManager")
 
-[node name="AfterimageSpawner" type="Node3D" parent="." unique_id=901342506 node_paths=PackedStringArray("boid_sim")]
+[node name="AfterimageSpawner" type="Node3D" parent="." unique_id=901342506 node_paths=PackedStringArray("spiderling_sim", "boid_sim")]
 script = ExtResource("6_tg2wk")
+spiderling_sim = NodePath("../SpiderlingSim")
 boid_sim = NodePath("../BoidSim")
 afterimage_material = ExtResource("9_15qal")
 
@@ -108,7 +109,7 @@ volume_db = -4.444
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=595729715]
 environment = SubResource("Environment_0lili")
 
-[node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim", "spider_egg_spatial_hash", "mmi_tracker", "arena", "spiderling_sim")]
+[node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim", "spider_egg_spatial_hash", "mmi_tracker", "arena", "spiderling_sim", "decal_canvas")]
 spawn_path = NodePath(".")
 script = ExtResource("12_se08m")
 boid_sim = NodePath("../BoidSim")
@@ -116,15 +117,19 @@ spider_egg_spatial_hash = NodePath("../SpiderEggSpatialHash")
 mmi_tracker = NodePath("../MMITracker")
 arena = NodePath("../Arena")
 spiderling_sim = NodePath("../SpiderlingSim")
+decal_canvas = NodePath("../DecalCanvas")
+afterimage_material = ExtResource("9_15qal")
+egg_finished_sound = ExtResource("18_ui7xa")
 
 [node name="PlayerSpawner" type="Node3D" parent="." unique_id=517530346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.134716, 0)
 script = ExtResource("13_4b1ax")
 metadata/_custom_type_script = "uid://blxd2e2temnsn"
 
-[node name="ProjectileParent" type="Node3D" parent="." unique_id=291182081 node_paths=PackedStringArray("boid_sim", "afterimage_spawner")]
+[node name="ProjectileParent" type="Node3D" parent="." unique_id=291182081 node_paths=PackedStringArray("boid_sim", "spiderling_sim", "afterimage_spawner")]
 script = ExtResource("15_qbr1c")
 boid_sim = NodePath("../BoidSim")
+spiderling_sim = NodePath("../SpiderlingSim")
 afterimage_spawner = NodePath("../AfterimageSpawner")
 
 [node name="DecalSubViewport" type="SubViewport" parent="." unique_id=892893044]
@@ -143,6 +148,7 @@ process_priority = 1
 
 [node name="SpiderlingSim" type="SpiderlingSim" parent="." unique_id=1117294616]
 multimesh = SubResource("MultiMesh_05kfe")
-script = ExtResource("29_ui7xa")
+
+[node name="DeathSound" type="AudioStreamPlayer3D" parent="." unique_id=809839019]
 
 [connection signal="child_entered_tree" from="ProjectileParent" to="." method="_on_projectile_parent_child_entered_tree"]

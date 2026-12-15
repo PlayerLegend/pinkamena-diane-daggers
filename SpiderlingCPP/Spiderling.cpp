@@ -91,7 +91,6 @@ void SpiderlingSim::_process(double delta) {
 
     flash[i] = Math::max<float>(0, flash[i] - delta);
     walk_time[i] -= delta;
-    UtilityFunctions::print("HERE ", i, " ", walk_time[i]);
 
     if (walk_time[i] < 0) {
       walk_time[i] = UtilityFunctions::randf_range(0.4, 0.7);
@@ -134,6 +133,11 @@ void SpiderlingSim::erase(NodeID spiderling) {
   state->health = health[spiderling];
   state->velocity = velocity[spiderling];
   state->transform = get_spiderling_transform(spiderling);
+
+  Ref<MultiMesh> mm = get_multimesh();
+
+  if (mm.is_valid())
+    state->mesh = mm->get_mesh();
 
   if (spiderling < spiderling_count) {
     NodeID from = spiderling_count - 1;

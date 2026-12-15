@@ -13,6 +13,7 @@ collision_layer = 4
 collision_mask = 4
 script = ExtResource("1_bhxph")
 colors = Array[Color]([Color(0.99607843, 0.9843137, 0.69411767, 1), Color(0.5254902, 0.84705883, 0.96862745, 1), Color(0.9411765, 0.2627451, 0.54901963, 1), Color(0.9764706, 0.72156864, 0.8235294, 1)])
+lifetime = 2.0
 metadata/_custom_type_script = "uid://bo6fi3soqoiug"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=936873240]
