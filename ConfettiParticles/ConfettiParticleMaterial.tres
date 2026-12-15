@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c84l3y5vvmv6"]
+
+[ext_resource type="Shader" uid="uid://c3hyq6cxn6sm6" path="res://ConfettiParticles/confetti_particles_shader.gd.gdshader" id="1_6gtes"]
+
+[resource]
+shader = ExtResource("1_6gtes")

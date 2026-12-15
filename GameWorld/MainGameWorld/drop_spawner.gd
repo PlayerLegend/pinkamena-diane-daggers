@@ -5,6 +5,7 @@ extends Node3D
 @export var gib_scenes: Array[PackedScene]
 @export var boid_sim: BoidSim
 @export var xtal_pickup_scene: PackedScene
+@export var confetti_scene: PackedScene
 
 @onready var death_sound: AudioStreamPlayer3D = $DeathSound
 
@@ -50,3 +51,8 @@ func _on_boid_removed(
 	death_sound.position = state.transform.origin
 	death_sound.play()
 	death_sound.pitch_scale = 1.0 + randf_range(-0.05, 0.05)
+	
+	var confetti: GPUParticles3D = confetti_scene.instantiate()
+	add_child(confetti)
+	confetti.position = state.transform.origin
+	confetti.amount = 5 * state.type.health

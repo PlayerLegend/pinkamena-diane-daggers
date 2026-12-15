@@ -152,4 +152,5 @@ template <std::size_t N> void BoidNearest<N>::clear() {
 
 namespace godot {
 template class BoidNearest<16>;
+template class BoidNearest<4>;
 } // namespace godot

@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dyvpg6jsrh4pm"]
+
+[ext_resource type="Material" uid="uid://c84l3y5vvmv6" path="res://ConfettiParticles/ConfettiParticleMaterial.tres" id="1_d4agf"]
+[ext_resource type="QuadMesh" uid="uid://ca403v4xmdgtd" path="res://ConfettiParticles/ConfettiMesh.tres" id="2_g6qf3"]
+
+[node name="Gpuparticles" type="Node3D" unique_id=1730790533]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1927424996]
+transform = Transform3D(1, 0, 0, 0, 0.880999, 0.47311813, 0, -0.47311813, 0.880999, 0, 3.5996368, 4.4122496)
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=2099214626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.055335, 0)
+amount = 100
+lifetime = 10.0
+explosiveness = 0.97
+process_material = ExtResource("1_d4agf")
+draw_pass_1 = ExtResource("2_g6qf3")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=218137722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9297395, 0)

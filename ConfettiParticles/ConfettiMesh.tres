@@ -1,0 +1,11 @@
+[gd_resource type="QuadMesh" format=3 uid="uid://ca403v4xmdgtd"]
+
+[ext_resource type="Shader" uid="uid://b4mnd88ucynv1" path="res://ConfettiParticles/ConfettiVisualMaterial.gdshader" id="1_i28v2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fbrhf"]
+render_priority = 0
+shader = ExtResource("1_i28v2")
+
+[resource]
+material = SubResource("ShaderMaterial_fbrhf")
+size = Vector2(0.05, 0.1)
