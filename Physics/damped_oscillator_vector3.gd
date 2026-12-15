@@ -9,12 +9,12 @@ var velocity: Vector3
 var acceleration: Vector3
 
 func _init(stiff: float, damp: float = 1.0):
-    stiffness = stiff
-    damping = damp * 2 * sqrt(stiffness)
+	stiffness = stiff
+	damping = damp * 2 * sqrt(stiffness)
 
 var delta: float:
-    set(value):
-        delta = value
-        acceleration = stiffness * (target - position) - damping * velocity
-        velocity += acceleration * delta
-        position += velocity * delta
+	set(value):
+		delta = value
+		acceleration = stiffness * (target - position) - damping * velocity
+		velocity += acceleration * delta
+		position += velocity * delta
