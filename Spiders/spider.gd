@@ -13,7 +13,7 @@ var dead_time: float
 @export var auto_place: bool = true
 @onready var egg_source: Marker3D = $EggSource
 
-var gem_count: int = 5
+var gem_count: int = 50
 var attack_cooldown: float = 0.1
 
 func _ready_network():

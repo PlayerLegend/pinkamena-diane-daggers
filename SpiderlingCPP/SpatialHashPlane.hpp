@@ -18,22 +18,20 @@ template <size_t MAX_NODES, size_t ARRAY_WIDTH> class SpatialHashPlaneID {
 
   int32_t f2i(float f) const { return (int32_t)std::floor(f / cell_size); }
 
+public:
   using NodeID = uint16_t;
+  static constexpr NodeID NODE_NULL = -1;
+
+private:
   using CellIndex = uint16_t;
   using NodeInstance = uint64_t;
-  static constexpr NodeID NODE_NULL = -1;
 
   Basis basis;
 
-  NodeID free_list = 0;
-  NodeID live_list = NODE_NULL;
-
   struct NodeLink {
     static constexpr uint32_t CELL_NULL = -1;
-    struct {
-      NodeID prev = NODE_NULL;
-      NodeID next = NODE_NULL;
-    } cell, live;
+    NodeID prev = NODE_NULL;
+    NodeID next = NODE_NULL;
     uint32_t cell_index = CELL_NULL;
   };
 
@@ -51,6 +49,21 @@ template <size_t MAX_NODES, size_t ARRAY_WIDTH> class SpatialHashPlaneID {
     static constexpr size_t mask = ARRAY_WIDTH - 1;
     return n & mask;
   }
+  struct CellSpan {
+    int32_t first;
+    int32_t last;
+  };
+
+  Vector2 project_to_plane(const Vector3 &pos) const {
+    return Vector2{pos.dot(basis.get_column(0)), pos.dot(basis.get_column(2))};
+  }
+
+  CellSpan cell_span(float a, float b) const {
+    const int32_t first = f2i(std::min(a, b) - node_size);
+    const int32_t last = std::min(f2i(std::max(a, b) + node_size),
+                                  first + (int32_t)ARRAY_WIDTH - 1);
+    return {first, last};
+  }
 
   static CellIndex get_cell_index(int32_t x, int32_t y) {
     constexpr int32_t mask = ARRAY_WIDTH - 1;
@@ -58,53 +71,14 @@ template <size_t MAX_NODES, size_t ARRAY_WIDTH> class SpatialHashPlaneID {
   }
 
   Vector2i get_cell_coords(Vector3 pos) const {
-    return Vector2i{
-        f2i(pos.dot(basis.get_column(0))),
-        f2i(pos.dot(basis.get_column(2))),
-    };
+    const Vector2 p = project_to_plane(pos);
+    return Vector2i{f2i(p.x), f2i(p.y)};
   }
 
-  NodeID cell_next(NodeID node) const {
+  NodeID next(NodeID node) const {
     if (node < MAX_NODES)
-      return a_links[node].cell.next;
+      return a_links[node].next;
     return NODE_NULL;
-  }
-
-  void unlink(NodeID id) {
-    assert(id < MAX_NODES);
-    NodeLink &link = a_links[id];
-
-    if (link.cell.prev < MAX_NODES)
-      a_links[link.cell.prev].cell.next = link.cell.next;
-
-    if (link.cell.next < MAX_NODES)
-      a_links[link.cell.next].cell.prev = link.cell.prev;
-
-    if (link.cell_index != NodeLink::CELL_NULL) {
-      NodeID &cell = a_cells[link.cell_index];
-      if (cell == id)
-        cell = link.cell.next;
-    }
-
-    link.cell.next = NODE_NULL;
-    link.cell.prev = NODE_NULL;
-    link.cell_index = NodeLink::CELL_NULL;
-  }
-
-  NodeID alloc_id() {
-    if (free_list < MAX_NODES) {
-      NodeID result = free_list;
-      NodeLink &link = a_links[result];
-      free_list = link.live.next;
-      link.live.next = live_list;
-      link.live.prev = NODE_NULL;
-      if (live_list != NODE_NULL)
-        a_links[live_list].live.prev = result;
-      live_list = result;
-      return result;
-    } else {
-      return NODE_NULL;
-    }
   }
 
   std::array<NodeID, 4> lookup_area(const Vector3 &pos) const {
@@ -151,30 +125,11 @@ public:
     NodeID &cell = a_cells[cell_index];
 
     if (cell < MAX_NODES)
-      a_links[cell].cell.prev = node;
+      a_links[cell].prev = node;
 
-    link.cell.next = cell;
+    link.next = cell;
     link.cell_index = cell_index;
     cell = node;
-  }
-
-  void erase(NodeID id) {
-    unlink(id);
-    NodeLink &link = a_links[id];
-
-    if (id == live_list)
-      live_list = link.live.next;
-
-    if (link.live.prev < MAX_NODES)
-      a_links[link.live.prev].live.next = link.live.next;
-
-    if (link.live.next < MAX_NODES)
-      a_links[link.live.next].live.prev = link.live.prev;
-
-    link.live.next = free_list;
-    link.live.prev = NODE_NULL;
-
-    free_list = id;
   }
 
   void lookup_area(std::vector<NodeID> &dest, const Vector3 &pos) const {
@@ -188,24 +143,100 @@ public:
         if (pos.distance_squared_to(a_positions[node]) < node_size_squared)
           dest.push_back(node);
 
-        node = cell_next(node);
+        node = next(node);
       }
     }
   }
 
-  NodeID get_live_first() { return live_list; }
+  void unlink(NodeID id) {
+    assert(id < MAX_NODES);
+    NodeLink &link = a_links[id];
 
-  NodeID get_live_next(NodeID node) const {
-    if (node < MAX_NODES)
-      return a_links[node].cell.next;
-    return NODE_NULL;
-  }
+    if (link.prev < MAX_NODES)
+      a_links[link.prev].next = link.next;
 
-  SpatialHashPlaneID() {
-    a_cells.fill(NODE_NULL);
-    for (size_t i = MAX_NODES - 2; i < MAX_NODES; i--) {
-      a_links[i].live.next = i + 1;
+    if (link.next < MAX_NODES)
+      a_links[link.next].prev = link.prev;
+
+    if (link.cell_index != NodeLink::CELL_NULL) {
+      NodeID &cell = a_cells[link.cell_index];
+      if (cell == id)
+        cell = link.next;
     }
+
+    link.next = NODE_NULL;
+    link.prev = NODE_NULL;
+    link.cell_index = NodeLink::CELL_NULL;
   }
+
+  // Ray vs sphere. `dir` must be normalized.
+  // Returns true if the ray hits within [0, max_dist]; t_out is the distance
+  // along the ray to the hit. If the origin starts inside the sphere, t_out =
+  // 0.
+  static inline bool ray_sphere_intersect(Vector3 origin, Vector3 dir,
+                                          Vector3 center, float radius,
+                                          float max_dist, float &t_out) {
+    const Vector3 oc = center - origin;
+    const float tca = oc.dot(dir); // distance to closest approach
+    const float d2 = oc.length_squared() - tca * tca;
+    const float r2 = radius * radius;
+
+    if (d2 > r2)
+      return false; // ray misses
+
+    const float thc = Math::sqrt(r2 - d2);
+    const float t_near = tca - thc;
+    const float t_far = tca + thc;
+
+    if (t_far < 0.0f)
+      return false; // sphere is entirely behind the origin
+
+    const float t = t_near < 0.0f ? 0.0f : t_near; // origin inside sphere
+    if (t > max_dist)
+      return false;
+
+    t_out = t;
+    return true;
+  }
+
+  NodeID raycast(Vector3 origin, Vector3 direction) const {
+    const float ray_length = direction.length();
+    if (ray_length <= CMP_EPSILON) {
+      UtilityFunctions::push_warning("Bad direction in raycast ", direction);
+      return NODE_NULL;
+    }
+    direction /= ray_length;
+
+    const Vector2 start = project_to_plane(origin);
+    const Vector2 end = project_to_plane(origin + direction * ray_length);
+
+    const CellSpan span_u = cell_span(start.x, end.x);
+    const CellSpan span_v = cell_span(start.y, end.y);
+
+    NodeID nearest_node = NODE_NULL;
+    float nearest_hit_dist = ray_length;
+
+    for (int32_t cell_u = span_u.first; cell_u <= span_u.last; cell_u++) {
+      for (int32_t cell_v = span_v.first; cell_v <= span_v.last; cell_v++) {
+        for (NodeID node = a_cells[get_cell_index(cell_u, cell_v)];
+             node < MAX_NODES; node = a_links[node].next) {
+
+          float hit_dist;
+          if (!ray_sphere_intersect(origin, direction, a_positions[node],
+                                    node_size, nearest_hit_dist, hit_dist))
+            continue;
+
+          if (nearest_node == NODE_NULL || hit_dist < nearest_hit_dist) {
+            nearest_hit_dist = hit_dist;
+            nearest_node = node;
+          }
+        }
+      }
+    }
+
+    return nearest_node;
+  }
+
+  SpatialHashPlaneID() { a_cells.fill(NODE_NULL); }
 };
 } // namespace godot

@@ -17,4 +17,8 @@ def build_lib(base_env, name):
         source=Glob(f"{name}/*.cpp"),
     )
 
-Default([build_lib(env, "BoidCPP"), build_lib(env, "CentipedeCPP")])
+Default([
+    build_lib(env, "BoidCPP"),
+    build_lib(env, "CentipedeCPP"),
+    build_lib(env, "SpiderlingCPP")
+])

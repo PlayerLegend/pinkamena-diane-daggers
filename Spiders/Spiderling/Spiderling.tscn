@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://bnub7cq7556w" path="res://Spiders/Spiderling/spiderling.gd" id="1_1nn77"]
 [ext_resource type="ArrayMesh" uid="uid://coyru03uyws4c" path="res://Spiders/Spiderling/Spiderling.res" id="1_lhmts"]
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_qdswm"]
+radius = 0.37394267
+
 [node name="Spiderling" type="AnimatableBody3D" unique_id=294933757]
 sync_to_physics = false
 script = ExtResource("1_1nn77")
@@ -10,3 +13,6 @@ metadata/_custom_type_script = "uid://nsjnsaqayvh7"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=624274174]
 mesh = ExtResource("1_lhmts")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2133427458]
+shape = SubResource("SphereShape3D_qdswm")

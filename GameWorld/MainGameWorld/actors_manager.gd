@@ -3,16 +3,17 @@ extends MultiplayerSpawner
 @export var spider_egg_spatial_hash: SpatialHashPlane
 @export var mmi_tracker: MMITracker
 @export var arena: GameArena
+@export var spiderling_sim: SpiderlingSim
 
 func _ready():
 	assert(boid_sim)
 	assert(spider_egg_spatial_hash)
 	assert(arena)
+	assert(spiderling_sim)
 	child_entered_tree.connect(_on_child_entered_tree)
 
 func _place_actor_outside(node: Node3D):
 	var dir = Vector3(0,0,-1) * Quaternion(Vector3(0,1,0), randf_range(0, 2 * PI))
-	
 	
 	#print("Set position ", node.teleport.origin)
 	
@@ -37,3 +38,4 @@ func _on_child_entered_tree(node: Node) -> void:
 		_place_actor_outside(node)
 	elif node is SpiderEgg:
 		node.spatial_hash = spider_egg_spatial_hash
+		spiderling_sim.add_egg(node)

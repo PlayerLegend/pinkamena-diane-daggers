@@ -1,5 +1,3 @@
-#include "register_types.hpp"
-
 #include "Spiderling.hpp"
 
 #include <gdextension_interface.h>
@@ -14,7 +12,7 @@ void initialize_boidsim(ModuleInitializationLevel p_level) {
     return;
   }
 
-  GDREGISTER_CLASS(Spiderling);
+  GDREGISTER_CLASS(SpiderlingSim);
 }
 
 void uninitialize_boidsim(ModuleInitializationLevel p_level) {

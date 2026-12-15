@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://ckn0ij78im4c0"]
+
+[ext_resource type="ArrayMesh" uid="uid://bcquvf7b3vpxg" path="res://Spiders/Spiderling/Spiderling.res" id="1_jdxl1"]
+[ext_resource type="Script" uid="uid://du5320tyhara1" path="res://Spiders/Spiderling/Test/test_spiderling.gd" id="1_qva2a"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_qdswm"]
+mesh = ExtResource("1_jdxl1")
+
+[sub_resource type="BoxMesh" id="BoxMesh_qva2a"]
+
+[node name="TestSpiderling" type="Node3D" unique_id=580839675]
+script = ExtResource("1_qva2a")
+
+[node name="SpiderlingSim" type="SpiderlingSim" parent="." unique_id=646700433]
+multimesh = SubResource("MultiMesh_qdswm")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=618795687]
+transform = Transform3D(1, 0, 0, 0, 0.4809779, 0.87673277, 0, -0.87673277, 0.4809779, 0, 26.671467, 16.749363)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=434304724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.761341, 16.822563)
+mesh = SubResource("BoxMesh_qva2a")

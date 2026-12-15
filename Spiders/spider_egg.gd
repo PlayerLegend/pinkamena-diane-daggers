@@ -1,7 +1,7 @@
 class_name SpiderEgg
 extends StaticBody3D
 
-@export var spiderling_scene: PackedScene
+#@export var spiderling_scene: PackedScene
 @export var colors: Array[Color]
 @export var height: float = 2.5
 @export var velocity: Vector3
@@ -33,11 +33,11 @@ func _physics_avoid(delta: float):
 	
 func _process(delta: float):
 	rotation.y += delta
-	
-func _spawn_spiderling():
-	var spiderling: Spiderling = spiderling_scene.instantiate()
-	get_parent().add_child(spiderling)
-	spiderling.position = position
+	#
+#func _spawn_spiderling():
+	#var spiderling: Spiderling = spiderling_scene.instantiate()
+	#get_parent().add_child(spiderling)
+	#spiderling.position = position
 	
 func _physics_process(delta: float) -> void:
 	
@@ -59,8 +59,8 @@ func _physics_process(delta: float) -> void:
 	
 	if lifetime <= 0:
 		spider_egg_finished.emit(self)
-		for i in range(5):
-			_spawn_spiderling()
+		#for i in range(5):
+			#_spawn_spiderling()
 		queue_free()
 		
 	_physics_avoid(delta)
