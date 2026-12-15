@@ -15,7 +15,17 @@
 shader = ExtResource("10_x86id")
 shader_parameter/alpha_cutoff = 0.5
 
-[node name="DecalCanvas" type="Node3D" unique_id=1855920060]
+[node name="DecalCanvas" type="Node3D" unique_id=1855920060 node_paths=PackedStringArray("sub_viewport")]
 script = ExtResource("1_kda76")
 splatter_choices = Array[CompressedTexture2D]([ExtResource("2_lh2qh"), ExtResource("3_a6g3g"), ExtResource("4_x86id"), ExtResource("5_01bub"), ExtResource("6_a3yiw"), ExtResource("7_wx8ny"), ExtResource("8_y4qrc"), ExtResource("9_a6g3g")])
 splat_material = SubResource("ShaderMaterial_a6g3g")
+sub_viewport = NodePath("DecalSubViewport")
+
+[node name="DecalSubViewport" type="SubViewport" parent="." unique_id=1546091443]
+size = Vector2i(2048, 2048)
+
+[node name="Camera3D" type="Camera3D" parent="DecalSubViewport" unique_id=1749939114]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 18.508335, 0)
+cull_mask = 0
+projection = 1
+size = 40.0

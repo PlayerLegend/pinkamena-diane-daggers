@@ -12,7 +12,7 @@ extends Node3D
 @export var splat_material: ShaderMaterial
 
 @export var sub_viewport: SubViewport
-#@onready var decal: Decal = $Decal
+@onready var camera_3d: Camera3D = $DecalSubViewport/Camera3D
 
 func _ready() -> void:
 	sub_viewport.transparent_bg = true
@@ -46,6 +46,13 @@ func _clear_canvas_to_transparent() -> void:
 func _refresh_decal_textures() -> void:
 	decal_material.set_shader_parameter("decal_texture", sub_viewport.get_texture())
 
+func _on_subviewport_child_entered_tree(child: Node):
+	sub_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	# Re-assign to force the decal to pick up the updated viewport contents.
+	_refresh_decal_textures()
+	child.queue_free()
+
 
 func add_splatter(world_position: Vector3, splatter_scale: float = 1.0) -> void:
 	assert(!splatter_choices.is_empty())
@@ -75,14 +82,5 @@ func add_splatter(world_position: Vector3, splatter_scale: float = 1.0) -> void:
 	sprite.position = uv * sub_viewport.size.x
 	sprite.rotation = randf() * TAU
 	sprite.scale = Vector2.ONE * (world_size * pixels_per_unit / tex.get_width())
+	
 	sub_viewport.add_child(sprite)
-
-	sub_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	await RenderingServer.frame_post_draw
-
-	# Re-assign to force the decal to pick up the updated viewport contents.
-	#decal.texture_albedo = null
-	#decal.texture_emission = null
-	_refresh_decal_textures()
-
-	sprite.queue_free()
