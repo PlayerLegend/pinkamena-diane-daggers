@@ -64,6 +64,13 @@ const Vector3 *_get_nearest_target(const std::vector<Vector3> &targets,
   return result;
 }
 
+void SpiderlingSim::_physics_process(double delta) {
+  if (physics_frame % 10 == 0)
+    _get_group_positions(chase_targets, get_tree(), "chase_targets");
+
+  physics_frame++;
+}
+
 void SpiderlingSim::_process(double delta) {
 
   if (Engine::get_singleton()->is_editor_hint())
@@ -81,10 +88,6 @@ void SpiderlingSim::_process(double delta) {
 
   size_t mm_count = 0;
 
-  std::vector<Vector3> targets;
-
-  _get_group_positions(targets, get_tree(), "chase_targets");
-
   for (size_t i = 0; i < spiderling_count; i++) {
 
     const Vector3 &position = spatial_hash.position[i];
@@ -94,7 +97,7 @@ void SpiderlingSim::_process(double delta) {
 
     if (walk_time[i] < 0) {
       walk_time[i] = UtilityFunctions::randf_range(0.4, 0.7);
-      const Vector3 *target = _get_nearest_target(targets, position);
+      const Vector3 *target = _get_nearest_target(chase_targets, position);
       Vector3 direction = *target - position;
       direction.y = 0;
       if (velocity[i].dot(direction) > 0)

@@ -40,12 +40,17 @@ class SpiderlingSim : public MultiMeshInstance3D {
 
   int init_frames = 5;
 
+  uint64_t physics_frame = 0;
+
   bool did_init = false;
 
   void erase(NodeID);
 
+  std::vector<Vector3> chase_targets;
+
 public:
   void _process(double delta) override;
+  void _physics_process(double delta) override;
 
   void create_spiderling(Vector3 position);
 
