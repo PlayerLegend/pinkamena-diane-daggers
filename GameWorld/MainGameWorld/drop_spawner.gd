@@ -6,6 +6,7 @@ extends Node3D
 @export var boid_sim: BoidSim
 @export var xtal_pickup_scene: PackedScene
 @export var confetti_scene: PackedScene
+@export var xtal_pickup_sim: XtalPickupSim
 
 @onready var death_sound: AudioStreamPlayer3D = $DeathSound
 
@@ -23,23 +24,6 @@ func throw_gib(pos: Vector3, vel: Vector3):
 	var sim = gib_sims.pick_random()
 	
 	sim.create_gib(pos, vel + Vector3(randf_range(-1,1), randf_range(0,1), randf_range(-1,1)))
-	#var gib_scene = gib_scenes.pick_random()
-	#var gib: Gib = gib_scene.instantiate()
-	#add_child(gib)
-	#gib.static_mesh_manager = static_mesh_manager
-	#gib.decal_canvas = decal_canvas
-	#gib.velocity = vel + Vector3(randf_range(-1,1), randf_range(0,1), randf_range(-1,1))
-	#gib.position = pos
-	#var avel := Quaternion(Vector3(randfn(-1.0, 1.0), randfn(-1.0, 1.0), randfn(-1.0, 1.0)).normalized(), PI)
-	#gib.rotation.x = randf_range(0,1) * PI
-	#gib.rotation.y = randf_range(0,1) * PI
-	#gib.rotation.z = randf_range(0,1) * PI
-	#gib.avelocity = avel
-
-func spawn_xtal(pos: Vector3):
-	var xtal = xtal_pickup_scene.instantiate()
-	add_child(xtal)
-	xtal.position = pos
 
 func _on_boid_removed(
 	state: BoidState
@@ -55,7 +39,7 @@ func _on_boid_removed(
 		throw_gib(state.transform.origin, state.velocity + Vector3.UP * 2.0 + randvel)
 		
 	if state.type.drops_xtal:
-		spawn_xtal(state.transform.origin)
+		xtal_pickup_sim.insert(state.transform)
 		
 	death_sound.position = state.transform.origin
 	death_sound.play()
