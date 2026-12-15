@@ -74,6 +74,9 @@ buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
 [sub_resource type="MultiMesh" id="MultiMesh_05kfe"]
 mesh = ExtResource("28_5c03m")
 
+[sub_resource type="MultiMesh" id="MultiMesh_1uxq8"]
+mesh = ExtResource("25_4b1ax")
+
 [node name="MainGameWorld" type="Node3D" unique_id=1209546168 node_paths=PackedStringArray("arena", "boid_sim")]
 script = ExtResource("1_lc3mr")
 arena = NodePath("Arena")
@@ -105,7 +108,7 @@ afterimage_material = ExtResource("9_15qal")
 
 [node name="StaticMeshManager" parent="." unique_id=1745606803 instance=ExtResource("7_4hsto")]
 
-[node name="DropSpawner" type="Node3D" parent="." unique_id=1049974983 node_paths=PackedStringArray("static_mesh_manager", "decal_canvas", "boid_sim")]
+[node name="DropSpawner" type="Node3D" parent="." unique_id=1049974983 node_paths=PackedStringArray("static_mesh_manager", "decal_canvas", "boid_sim", "xtal_pickup_sim")]
 script = ExtResource("8_l5122")
 static_mesh_manager = NodePath("../StaticMeshManager")
 decal_canvas = NodePath("../DecalCanvas")
@@ -113,6 +116,7 @@ gib_scenes = Array[PackedScene]([ExtResource("9_0xjj3"), ExtResource("10_4phr6")
 boid_sim = NodePath("../BoidSim")
 xtal_pickup_scene = ExtResource("12_ebbfy")
 confetti_scene = ExtResource("16_bdtl4")
+xtal_pickup_sim = NodePath("../XtalPickupSim")
 
 [node name="DeathSound" type="AudioStreamPlayer3D" parent="DropSpawner" unique_id=751153661]
 stream = ExtResource("14_tg2wk")
@@ -168,5 +172,8 @@ process_priority = 1
 multimesh = SubResource("MultiMesh_05kfe")
 
 [node name="DeathSound" type="AudioStreamPlayer3D" parent="." unique_id=809839019]
+
+[node name="XtalPickupSim" type="XtalPickupSim" parent="." unique_id=1441191725]
+multimesh = SubResource("MultiMesh_1uxq8")
 
 [connection signal="child_entered_tree" from="ProjectileParent" to="." method="_on_projectile_parent_child_entered_tree"]
