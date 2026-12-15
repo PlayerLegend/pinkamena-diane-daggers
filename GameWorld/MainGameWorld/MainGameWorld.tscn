@@ -20,8 +20,11 @@
 [ext_resource type="AudioStream" uid="uid://c27ntfdwhgedr" path="res://Sounds/waaw.wav" id="14_tg2wk"]
 [ext_resource type="Script" uid="uid://cxxgbb6lniq0i" path="res://GameWorld/MainGameWorld/projectile_parent.gd" id="15_qbr1c"]
 [ext_resource type="PackedScene" uid="uid://d2am7y36wst0q" path="res://ConfettiParticles/ConfettiParticles.tscn" id="16_bdtl4"]
+[ext_resource type="ArrayMesh" uid="uid://c8vhfg0lged1b" path="res://Gibs/Ball1/Ball1.obj" id="18_axdn2"]
 [ext_resource type="AudioStream" uid="uid://d1nrtpur1up5r" path="res://Sounds/balloon-pop.wav" id="18_ui7xa"]
 [ext_resource type="BoidType" uid="uid://vfs5uauflrmo" path="res://BoidTypes/Skull1Type.tres" id="19_4phr6"]
+[ext_resource type="ArrayMesh" uid="uid://dq0mb3r8dtb0e" path="res://Gibs/Hat1/Hat1Gib.obj" id="19_s5rsp"]
+[ext_resource type="ArrayMesh" uid="uid://vsrua5q0hmx5" path="res://Gibs/Cupcake/CupcakeGib.obj" id="20_6ivhb"]
 [ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="20_e3ypn"]
 [ext_resource type="BoidType" uid="uid://cvagjti2y45cp" path="res://BoidTypes/Skull3Type.tres" id="21_15qal"]
 [ext_resource type="Script" uid="uid://ctie8h6204yyg" path="res://GameWorld/MainGameWorld/boid_sim.gd" id="22_4phr6"]
@@ -30,6 +33,15 @@
 [ext_resource type="ArrayMesh" uid="uid://c4quj1y4xe0av" path="res://Xtal/XtalMesh.res" id="25_4b1ax"]
 [ext_resource type="ArrayMesh" uid="uid://bjr7pyrm7ogjf" path="res://Squids/Squid2/Squid2VisualMesh.res" id="26_x212k"]
 [ext_resource type="ArrayMesh" uid="uid://bcquvf7b3vpxg" path="res://Spiders/Spiderling/Spiderling.res" id="28_5c03m"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_10usa"]
+mesh = ExtResource("18_axdn2")
+
+[sub_resource type="MultiMesh" id="MultiMesh_dgota"]
+mesh = ExtResource("19_s5rsp")
+
+[sub_resource type="MultiMesh" id="MultiMesh_en8yp"]
+mesh = ExtResource("20_6ivhb")
 
 [sub_resource type="Environment" id="Environment_0lili"]
 background_mode = 1
@@ -105,6 +117,15 @@ confetti_scene = ExtResource("16_bdtl4")
 [node name="DeathSound" type="AudioStreamPlayer3D" parent="DropSpawner" unique_id=751153661]
 stream = ExtResource("14_tg2wk")
 volume_db = -4.444
+
+[node name="GibSim" type="GibSim" parent="DropSpawner" unique_id=1916830521]
+multimesh = SubResource("MultiMesh_10usa")
+
+[node name="GibSim2" type="GibSim" parent="DropSpawner" unique_id=519415955]
+multimesh = SubResource("MultiMesh_dgota")
+
+[node name="GibSim3" type="GibSim" parent="DropSpawner" unique_id=1512812326]
+multimesh = SubResource("MultiMesh_en8yp")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=595729715]
 environment = SubResource("Environment_0lili")

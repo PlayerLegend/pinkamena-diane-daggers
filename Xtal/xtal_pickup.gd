@@ -45,7 +45,6 @@ func _helper_find_spider() -> Spider:
 			if spider_dist < dist:
 				result = spider
 				dist = spider_dist
-	print("Got spider ", result)
 	return result
 
 func _helper_find_player() -> PlayerController:
@@ -104,7 +103,6 @@ func _helper_fly_to_player(delta: float, player: PlayerController):
 	
 func _rollback_tick(delta: float, _tick, _is_fresh):
 	
-	print("Here")
 	if not is_multiplayer_authority() and _is_fresh:
 		return
 

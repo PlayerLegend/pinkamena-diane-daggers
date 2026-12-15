@@ -53,6 +53,10 @@ func _on_subviewport_child_entered_tree(child: Node):
 	_refresh_decal_textures()
 	child.queue_free()
 
+func add_effect(node: Node):
+	var decal_size: float = decal_material.get_shader_parameter("decal_size")
+	camera_3d.size = decal_size
+	node.reparent(sub_viewport)
 
 func add_splatter(world_position: Vector3, splatter_scale: float = 1.0) -> void:
 	assert(!splatter_choices.is_empty())
