@@ -131,6 +131,9 @@ void SpiderlingSim::_erase_move(int to, int from) {
 }
 
 void SpiderlingSim::erase(NodeID spiderling) {
+
+  if (spiderling >= spiderling_count)
+    return;
   Ref<SpiderlingState> state = memnew(SpiderlingState);
 
   state->health = health[spiderling];
@@ -142,15 +145,13 @@ void SpiderlingSim::erase(NodeID spiderling) {
   if (mm.is_valid())
     state->mesh = mm->get_mesh();
 
-  if (spiderling < spiderling_count) {
-    NodeID from = spiderling_count - 1;
-    if (from != spiderling)
-      _erase_move(spiderling, from);
-    else
-      spatial_hash.unlink(spiderling);
+  NodeID from = spiderling_count - 1;
+  if (from != spiderling)
+    _erase_move(spiderling, from);
+  else
+    spatial_hash.unlink(spiderling);
 
-    spiderling_count--;
-  }
+  spiderling_count--;
 
   emit_signal("spiderling_removed", state);
 
