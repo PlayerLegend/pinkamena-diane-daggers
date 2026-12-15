@@ -3,6 +3,7 @@
 #include "GibSim.hpp"
 #include "SpatialHashPlane.hpp"
 #include "TrackMMI.hpp"
+#include "XtalPickupSim.hpp"
 #include "boid.hpp"
 
 #include <gdextension_interface.h>
@@ -24,6 +25,7 @@ void initialize_boidsim(ModuleInitializationLevel p_level) {
   GDREGISTER_CLASS(MMITarget);
   GDREGISTER_CLASS(MMITracker);
   GDREGISTER_CLASS(GibSim);
+  GDREGISTER_CLASS(XtalPickupSim);
 }
 
 void uninitialize_boidsim(ModuleInitializationLevel p_level) {

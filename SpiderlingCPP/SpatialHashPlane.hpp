@@ -237,6 +237,33 @@ public:
     return nearest_node;
   }
 
+  Vector3 dir_to_centroid(NodeID node) const {
+    if (node >= MAX_NODES)
+      return Vector3{};
+
+    const Vector3 &position = a_positions[node];
+
+    static std::vector<NodeID> ids;
+
+    lookup_area(ids, position);
+
+    size_t count = 0;
+    Vector3 sum = Vector3{};
+
+    for (NodeID id : ids) {
+      if (id == node)
+        continue;
+
+      sum += a_positions[id];
+      count++;
+    }
+
+    if (!count)
+      return Vector3{};
+
+    return (sum / (double)count) - position;
+  }
+
   SpatialHashPlaneID() { a_cells.fill(NODE_NULL); }
 };
 } // namespace godot
