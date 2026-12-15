@@ -4,7 +4,7 @@
 [ext_resource type="AudioStream" uid="uid://bhax236lo2wxi" path="res://Sounds/shing-hit.wav" id="2_07u0w"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_i3m7n"]
-radius = 0.49614066
+radius = 1.0314038
 
 [node name="XtalTarget" type="StaticBody3D" unique_id=1797207347]
 collision_layer = 4
