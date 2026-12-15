@@ -13,66 +13,70 @@ var attack_released: bool
 @export var attack_stream_threshold: float = 0.25
 @export var attack_shot_setback: float = -0.5
 
+var attack_fac: float:
+	get():
+		return attack_charge / attack_stream_threshold
+
 var attack_power: int
 #var _active: bool
 
 #func _helper_use_weapon():
 
 func _fire_shot():
-    attack_charge = attack_shot_setback
-    
-    if not projectile_parent:
-        return
-        
-    for child in get_children():
-        if child is WeaponLettersShot:
-            assert(child.can_fire())
-            child.projectile_parent = projectile_parent
-            for i in range(10):
-                child.fire()
-            break
+	attack_charge = attack_shot_setback
+	
+	if not projectile_parent:
+		return
+		
+	for child in get_children():
+		if child is WeaponLettersShot:
+			assert(child.can_fire())
+			child.projectile_parent = projectile_parent
+			for i in range(10):
+				child.fire()
+			break
 
 func _fire_stream():
-    if not projectile_parent:
-        return
-    for child in get_children():
-        if child is WeaponLettersStream:
-            child.projectile_parent = projectile_parent
-            while child.can_fire():
-                child.fire()
-            break
+	if not projectile_parent:
+		return
+	for child in get_children():
+		if child is WeaponLettersStream:
+			child.projectile_parent = projectile_parent
+			while child.can_fire():
+				child.fire()
+			break
 
 
 func _process(delta: float):
-    
-    if not input.is_multiplayer_authority():
-        return
-    
-    if attack_pressed:
-        attack_charge = min(attack_charge + delta, attack_stream_threshold)
-        if attack_charge == attack_stream_threshold:
-            _fire_stream()
-    
-    if attack_released:
-        if attack_charge > 0 and attack_charge < attack_stream_threshold:
-            _fire_shot()
-        
-    if attack_released:
-        attack_pressed = false
-        attack_released = false
-    
-    if not attack_pressed and attack_charge > 0:
-        attack_charge = max(attack_charge - delta, 0)
-    
-    if attack_charge < 0:
-        attack_charge = min(attack_charge + delta, 0)
-        
+	
+	if not input.is_multiplayer_authority():
+		return
+	
+	if attack_pressed:
+		attack_charge = min(attack_charge + delta, attack_stream_threshold)
+		if attack_charge == attack_stream_threshold:
+			_fire_stream()
+	
+	if attack_released:
+		if attack_charge > 0 and attack_charge < attack_stream_threshold:
+			_fire_shot()
+		
+	if attack_released:
+		attack_pressed = false
+		attack_released = false
+	
+	if not attack_pressed and attack_charge > 0:
+		attack_charge = max(attack_charge - delta, 0)
+	
+	if attack_charge < 0:
+		attack_charge = min(attack_charge + delta, 0)
+		
 func _start_attack():
-    attack_pressed = true
-    
+	attack_pressed = true
+	
 func _finish_attack():
-    attack_released = true
+	attack_released = true
 
 func _ready():
-    guide_action_shoot.just_triggered.connect(_start_attack)
-    guide_action_shoot.completed.connect(_finish_attack)
+	guide_action_shoot.just_triggered.connect(_start_attack)
+	guide_action_shoot.completed.connect(_finish_attack)

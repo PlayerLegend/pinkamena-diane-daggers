@@ -12,6 +12,7 @@ var dead_time: float
 @export var attack_frequency: float = 2.0
 @export var auto_place: bool = true
 @onready var egg_source: Marker3D = $EggSource
+@onready var xtal_pickup_spider: XtalPickupSpider = $XtalPickupSpider
 
 var gem_count: int = 50
 var attack_cooldown: float = 0.1
@@ -45,6 +46,7 @@ func take_damage(amount: int):
 	hit_sound.play()
 	health -= amount
 	if health <= 0:
+		xtal_pickup_spider.visible = false
 		var playback: AnimationNodeStateMachinePlayback = animation_tree.get("parameters/playback")
 		playback.travel("die")
 

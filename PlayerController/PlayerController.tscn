@@ -34,12 +34,12 @@ noise = SubResource("FastNoiseLite_87n76")
 collision_mask = 15
 sync_to_physics = false
 script = ExtResource("1_u0xto")
-audio_jump_land = ExtResource("2_q3rbo")
-audio_jump_bhop = ExtResource("2_pmdbm")
 body_light = NodePath("OmniLight3D")
 weapons_controller = NodePath("WeaponsController")
 hoof_translation = NodePath("CamLook/HoofRotation/HoofTranslation")
 hoof_rotation = NodePath("CamLook/HoofRotation")
+audio_jump_land = ExtResource("2_q3rbo")
+audio_jump_bhop = ExtResource("2_pmdbm")
 input = NodePath("Input")
 camera = NodePath("CamLook")
 metadata/_custom_type_script = "uid://bjcbs7mr6mqi2"
@@ -149,5 +149,7 @@ stream = ExtResource("17_4lh6h")
 light_color = Color(0.78039217, 0.6156863, 0.84313726, 1)
 light_energy = 0.5
 omni_range = 40.0
+
+[node name="XtalPickupPlayer" type="XtalPickupPlayer" parent="." unique_id=917958941]
 
 [editable path="CamLook/HoofRotation/HoofTranslation/HoofVisual"]

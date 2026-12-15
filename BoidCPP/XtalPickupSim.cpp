@@ -29,30 +29,61 @@ static Vector3 randvel(float length) {
   return result.normalized() * length;
 }
 
-void _get_group_positions(std::vector<Vector3> &result, SceneTree *tree,
-                          const String &name) {
+void XtalPickupSim::_get_players(std::vector<Player> &result, SceneTree *tree) {
 
   result.resize(0);
 
   if (!tree)
     return;
 
-  TypedArray<Node> avoid_targets = tree->get_nodes_in_group(name);
+  TypedArray<Node> avoid_targets = tree->get_nodes_in_group("xtal_players");
 
   for (auto node : avoid_targets) {
-    Node3D *node_3d = Object::cast_to<Node3D>(node);
+    XtalPickupPlayer *player = Object::cast_to<XtalPickupPlayer>(node);
 
-    if (node_3d)
-      result.push_back(node_3d->get_global_position());
+    if (player)
+      result.push_back({player->get_global_position(), player->attract_force});
+  }
+};
+
+void XtalPickupSim::_get_spiders(std::vector<Vector3> &result,
+                                 SceneTree *tree) {
+
+  result.resize(0);
+
+  if (!tree)
+    return;
+
+  TypedArray<Node> avoid_targets = tree->get_nodes_in_group("xtal_spiders");
+
+  for (auto node : avoid_targets) {
+    XtalPickupSpider *spider = Object::cast_to<XtalPickupSpider>(node);
+
+    if (spider && spider->is_visible())
+      result.push_back(spider->get_global_position());
   }
 }
 
-const Vector3 *_get_nearest_target(const std::vector<Vector3> &targets,
-                                   const Vector3 &position) {
+const XtalPickupSim::Player *
+XtalPickupSim::_get_nearest_player(const Vector3 &position) {
+  const Player *result = nullptr;
+  float best = INFINITY;
+
+  for (const Player &target : players) {
+    float dist2 = position.distance_squared_to(target.position);
+    if (dist2 < best) {
+      best = dist2;
+      result = &target;
+    }
+  }
+
+  return result;
+}
+const Vector3 *XtalPickupSim::_get_nearest_spider(const Vector3 &position) {
   const Vector3 *result = nullptr;
   float best = INFINITY;
 
-  for (const Vector3 &target : targets) {
+  for (const Vector3 &target : spiders) {
     float dist2 = position.distance_squared_to(target);
     if (dist2 < best) {
       best = dist2;
@@ -91,8 +122,8 @@ void XtalPickupSim::erase(int xtal) {
 
 void XtalPickupSim::_physics_process(double delta) {
   if (physics_frame % 10 == 0) {
-    _get_group_positions(players, get_tree(), "chase_targets");
-    _get_group_positions(spiders, get_tree(), "spiders");
+    _get_players(players, get_tree());
+    _get_spiders(spiders, get_tree());
   }
   physics_frame++;
 }
@@ -117,7 +148,9 @@ void XtalPickupSim::_process(double delta) {
   static const float damp_fac = 2.0 * Math::sqrt(2.0f);
 
   static const float stiffness = 10.0;
-  static const float damping = 0.5 * damp_fac;
+  static const float damping = 1.0 * damp_fac;
+
+  static const float idle_height = 0.25;
 
   std::vector<SpatialHash::NodeID> nearby;
 
@@ -131,18 +164,31 @@ void XtalPickupSim::_process(double delta) {
       if (!avoid.is_zero_approx())
         xtal.velocity -= delta * avoid / avoid.length_squared() * 10.0;
 
-      const Vector3 *target_p = _get_nearest_target(players, position);
+      const Player *target_p = _get_nearest_player(position);
 
       if (target_p) {
-        const Vector3 &target = *target_p;
+        const Player &target = *target_p;
+
+        Vector3 idle_pos = position;
+        idle_pos.y = idle_height;
+
+        Vector3 target_pos = idle_pos.lerp(target.position, target.force);
 
         const Vector3 acceleration =
-            stiffness * (target - position) - damping * xtal.velocity;
+            stiffness * (target_pos - position) - damping * xtal.velocity;
 
         xtal.velocity += acceleration * delta;
       }
 
-      spatial_hash.insert(i, position + delta * xtal.velocity);
+      Vector3 new_pos = position + delta * xtal.velocity;
+
+      if (new_pos.y < idle_height) {
+        new_pos.y = idle_height;
+        if (xtal.velocity.y < 0)
+          xtal.velocity.y = 0;
+      }
+
+      spatial_hash.insert(i, new_pos);
 
       mm->set_instance_transform(mm_count++,
                                  Transform3D{xtal.rotation, position});
@@ -152,7 +198,7 @@ void XtalPickupSim::_process(double delta) {
       const Vector3 &position = spatial_hash.position[i];
       XtalState &xtal = xtals[i];
 
-      const Vector3 *target_p = _get_nearest_target(spiders, position);
+      const Vector3 *target_p = _get_nearest_spider(position);
 
       if (target_p) {
         const Vector3 &target = *target_p;
@@ -186,6 +232,19 @@ void XtalPickupSim::insert(Transform3D transform) {
   xtal_count++;
 }
 
+void XtalPickupPlayer::_ready() { add_to_group("xtal_players"); }
+void XtalPickupSpider::_ready() { add_to_group("xtal_spiders"); }
+
 void XtalPickupSim::_bind_methods() {
   ClassDB::bind_method(D_METHOD("insert", "transform"), &XtalPickupSim::insert);
+}
+
+void XtalPickupPlayer::_bind_methods() {
+  ClassDB::bind_method(D_METHOD("set_attract_force", "force"),
+                       &XtalPickupPlayer::set_attract_force);
+  ClassDB::bind_method(D_METHOD("get_attract_force"),
+                       &XtalPickupPlayer::get_attract_force);
+
+  ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "attract_force"),
+               "set_attract_force", "get_attract_force");
 }

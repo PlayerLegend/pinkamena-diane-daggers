@@ -2,12 +2,33 @@
 
 #include <godot_cpp/classes/multi_mesh_instance3d.hpp>
 #include <godot_cpp/variant/vector2.hpp>
-#include <unordered_map>
 #include <vector>
 
 #include "../SpiderlingCPP/SpatialHashPlane.hpp"
 
 namespace godot {
+class XtalPickupPlayer : public Node3D {
+  GDCLASS(XtalPickupPlayer, Node3D);
+
+public:
+  float attract_force = 1.0;
+
+  void set_attract_force(float f) { attract_force = f; }
+  float get_attract_force() { return attract_force; }
+
+  static void _bind_methods();
+
+  void _ready() override;
+};
+
+class XtalPickupSpider : public Node3D {
+  GDCLASS(XtalPickupSpider, Node3D);
+
+public:
+  static void _bind_methods() {}
+  void _ready() override;
+};
+
 class XtalPickupSim : public MultiMeshInstance3D {
   GDCLASS(XtalPickupSim, MultiMeshInstance3D)
 
@@ -28,11 +49,22 @@ class XtalPickupSim : public MultiMeshInstance3D {
   bool did_init = false;
   int init_frames = 5;
   uint64_t physics_frame = 0;
-  std::vector<Vector3> players;
+
+  struct Player {
+    Vector3 position;
+    float force;
+  };
+
+  std::vector<Player> players;
   std::vector<Vector3> spiders;
 
   void _init_mm();
   void _erase_move(int to, int from);
+
+  void _get_players(std::vector<Player> &result, SceneTree *tree);
+  void _get_spiders(std::vector<Vector3> &result, SceneTree *tree);
+  const Player *_get_nearest_player(const Vector3 &position);
+  const Vector3 *_get_nearest_spider(const Vector3 &position);
 
 public:
   void insert(Transform3D);

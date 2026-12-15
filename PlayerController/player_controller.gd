@@ -9,6 +9,7 @@ class_name PlayerController
 @onready var xtal_pickup_sound: AudioStreamPlayer3D = $XtalPickupSound
 @export var hoof_translation: Node3D
 @export var hoof_rotation: Node3D
+@onready var xtal_pickup_player: XtalPickupPlayer = $XtalPickupPlayer
 
 var attack_charge: float:
 	get():
@@ -62,6 +63,16 @@ func _process(delta: float):
 	if body_light.energy_scale > 1.0:
 		light_decay *= 10
 	body_light.energy_scale = lerp(body_light.energy_scale, _light_fade_target, light_decay)
+	
+	var fac = weapons_controller.attack_fac
+	var attract_force: float
+	
+	if fac >= -0.001:
+		attract_force = 1.0 - fac
+	else:
+		attract_force = fac
+	
+	xtal_pickup_player.attract_force = attract_force
 
 
 func _helper_find_spawn() -> Node3D:

@@ -25,6 +25,8 @@ void initialize_boidsim(ModuleInitializationLevel p_level) {
   GDREGISTER_CLASS(MMITarget);
   GDREGISTER_CLASS(MMITracker);
   GDREGISTER_CLASS(GibSim);
+  GDREGISTER_CLASS(XtalPickupPlayer);
+  GDREGISTER_CLASS(XtalPickupSpider);
   GDREGISTER_CLASS(XtalPickupSim);
 }
 
