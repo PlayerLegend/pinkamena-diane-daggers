@@ -40,7 +40,7 @@ mat3 random_rotation(float u1, float u2, float u3) {
 
 void start() {
 	
-	float spread = 5.0;
+	float spread = 6.0;
 
     uint seed1 = hash(NUMBER + uint(1) + RANDOM_SEED);
     uint seed2 = hash(NUMBER + uint(27) + RANDOM_SEED);
@@ -94,9 +94,9 @@ void process() {
         ACTIVE = false;
     }
 	
-	float gravity = 2.0;
+	float gravity = 5.0;
 	float floor_y = 0.1;
-	float damping = 3.0 + 3.0 * CUSTOM.y / (1.0 + CUSTOM.y);
+	float damping = 8.0 * CUSTOM.y / (0.2 + CUSTOM.y);
 	
 	vec3 acceleration = vec3(0, -1,0) * gravity - damping * VELOCITY;
 
