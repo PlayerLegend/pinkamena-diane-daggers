@@ -24,10 +24,13 @@ func _ready() -> void:
 
 	# 2. Decal sampling of the viewport texture (global, see note below).
 	RenderingServer.decals_set_filter(RenderingServer.DECAL_FILTER_NEAREST)
-
-	#decal.size = Vector3.ONE * arena_radius * 2.0
-	#decal.emission_energy = emission_strength
 	
+	sub_viewport.child_entered_tree.connect(_on_subviewport_child_entered_tree)
+	
+	var env := Environment.new()
+	env.background_mode = Environment.BG_KEEP
+	camera_3d.environment = env
+
 	await _clear_canvas_to_transparent()
 
 
