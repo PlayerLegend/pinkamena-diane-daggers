@@ -70,18 +70,16 @@ menu_world = ExtResource("2_u6lad")
 player_light = true
 metadata/_custom_type_script = "uid://4pbiob3hlex8"
 
-[node name="Arena" parent="." unique_id=1057556895 node_paths=PackedStringArray("decal_subviewport") instance=ExtResource("2_se08m")]
-decal_subviewport = NodePath("../DecalSubViewport")
+[node name="Arena" parent="." unique_id=1057556895 instance=ExtResource("2_se08m")]
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1097827450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.139495, 0)
 light_color = Color(0.9764706, 0.72156864, 0.8235294, 1)
 omni_range = 40.0
 
-[node name="DecalCanvas" parent="." unique_id=1855920060 node_paths=PackedStringArray("sub_viewport") instance=ExtResource("3_qbr1c")]
+[node name="DecalCanvas" parent="." unique_id=1855920060 instance=ExtResource("3_qbr1c")]
 decal_material = ExtResource("5_l5122")
 emission_strength = 0.71
-sub_viewport = NodePath("../DecalSubViewport")
 
 [node name="SpawnManager" parent="." unique_id=1985212331 node_paths=PackedStringArray("spawn_parent") instance=ExtResource("4_ebbfy")]
 repeat = ExtResource("5_u6lad")
@@ -133,9 +131,6 @@ script = ExtResource("15_qbr1c")
 boid_sim = NodePath("../BoidSim")
 spiderling_sim = NodePath("../SpiderlingSim")
 afterimage_spawner = NodePath("../AfterimageSpawner")
-
-[node name="DecalSubViewport" type="SubViewport" parent="." unique_id=892893044]
-size = Vector2i(2048, 2048)
 
 [node name="BoidSim" type="BoidSim" parent="." unique_id=1000670076]
 types = Array[BoidType]([ExtResource("19_4phr6"), ExtResource("20_e3ypn"), ExtResource("21_15qal"), ExtResource("23_j3mr2")])
