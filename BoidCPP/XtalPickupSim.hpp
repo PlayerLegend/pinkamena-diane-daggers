@@ -13,8 +13,13 @@ class XtalPickupPlayer : public Node3D {
 public:
   float attract_force = 1.0;
 
+  int xtals = 0;
+
   void set_attract_force(float f) { attract_force = f; }
   float get_attract_force() { return attract_force; }
+
+  void set_xtals(int x) { xtals = x; }
+  int get_xtals() { return xtals; }
 
   static void _bind_methods();
 
@@ -25,7 +30,12 @@ class XtalPickupSpider : public Node3D {
   GDCLASS(XtalPickupSpider, Node3D);
 
 public:
-  static void _bind_methods() {}
+  int xtals = 0;
+
+  void set_xtals(int x) { xtals = x; }
+  int get_xtals() { return xtals; }
+
+  static void _bind_methods();
   void _ready() override;
 };
 
@@ -34,7 +44,7 @@ class XtalPickupSim : public MultiMeshInstance3D {
 
   static constexpr size_t MAX_XTALS = 128;
 
-  using SpatialHash = SpatialHashPlaneID<MAX_XTALS, 32>;
+  using SpatialHash = SpatialHashPlaneID<uint8_t, MAX_XTALS, 32>;
 
   SpatialHash spatial_hash;
 
@@ -69,6 +79,8 @@ class XtalPickupSim : public MultiMeshInstance3D {
 public:
   void insert(Transform3D);
   void erase(int);
+
+  int absorb(Vector3 pos, float radius);
 
   void _process(double) override;
 

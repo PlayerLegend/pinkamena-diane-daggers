@@ -1,5 +1,7 @@
 #include "XtalPickupSim.hpp"
 
+#include <algorithm>
+#include <functional>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/multi_mesh.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
@@ -41,8 +43,11 @@ void XtalPickupSim::_get_players(std::vector<Player> &result, SceneTree *tree) {
   for (auto node : avoid_targets) {
     XtalPickupPlayer *player = Object::cast_to<XtalPickupPlayer>(node);
 
-    if (player)
-      result.push_back({player->get_global_position(), player->attract_force});
+    if (player) {
+      Vector3 position = player->get_global_position();
+      player->set_xtals(player->xtals + absorb(position, 1.0));
+      result.push_back({position, player->attract_force});
+    }
   }
 };
 
@@ -59,8 +64,11 @@ void XtalPickupSim::_get_spiders(std::vector<Vector3> &result,
   for (auto node : avoid_targets) {
     XtalPickupSpider *spider = Object::cast_to<XtalPickupSpider>(node);
 
-    if (spider && spider->is_visible())
+    if (spider && spider->is_visible()) {
+      Vector3 position = spider->get_global_position();
+      spider->set_xtals(spider->xtals + absorb(position, 1.0));
       result.push_back(spider->get_global_position());
+    }
   }
 }
 
@@ -120,6 +128,26 @@ void XtalPickupSim::erase(int xtal) {
   UtilityFunctions::print("Removed xtal ", xtal);
 }
 
+int XtalPickupSim::absorb(Vector3 pos, float radius) {
+  int result = 0;
+
+  float radius2 = radius * radius;
+
+  std::vector<SpatialHash::NodeID> ids;
+
+  spatial_hash.lookup_area(ids, pos);
+
+  std::sort(ids.begin(), ids.end(), std::greater<SpatialHash::NodeID>());
+
+  for (auto id : ids)
+    if (pos.distance_squared_to(spatial_hash.position[id]) < radius2) {
+      result++;
+      erase(id);
+    }
+
+  return result;
+}
+
 void XtalPickupSim::_physics_process(double delta) {
   if (physics_frame % 10 == 0) {
     _get_players(players, get_tree());
@@ -147,7 +175,6 @@ void XtalPickupSim::_process(double delta) {
 
   static const float damp_fac = 2.0 * Math::sqrt(2.0f);
 
-  static const float stiffness = 10.0;
   static const float damping = 1.0 * damp_fac;
 
   static const float idle_height = 0.25;
@@ -159,10 +186,9 @@ void XtalPickupSim::_process(double delta) {
       const Vector3 &position = spatial_hash.position[i];
       XtalState &xtal = xtals[i];
 
-      Vector3 avoid = spatial_hash.dir_to_centroid(i);
-
-      if (!avoid.is_zero_approx())
-        xtal.velocity -= delta * avoid / avoid.length_squared() * 10.0;
+      Vector3 centroid = spatial_hash.dir_to_centroid(i);
+      if (!centroid.is_zero_approx())
+        xtal.velocity -= delta * centroid / centroid.length_squared() * 10.0;
 
       const Player *target_p = _get_nearest_player(position);
 
@@ -174,10 +200,11 @@ void XtalPickupSim::_process(double delta) {
 
         Vector3 target_pos = idle_pos.lerp(target.position, target.force);
 
-        const Vector3 acceleration =
-            stiffness * (target_pos - position) - damping * xtal.velocity;
+        Vector3 direction = (target_pos - position).normalized();
 
-        xtal.velocity += acceleration * delta;
+        Vector3 acceleration = 20.0 * direction - xtal.velocity;
+
+        xtal.velocity += acceleration * delta * 2.0;
       }
 
       Vector3 new_pos = position + delta * xtal.velocity;
@@ -237,14 +264,28 @@ void XtalPickupSpider::_ready() { add_to_group("xtal_spiders"); }
 
 void XtalPickupSim::_bind_methods() {
   ClassDB::bind_method(D_METHOD("insert", "transform"), &XtalPickupSim::insert);
+  ClassDB::bind_method(D_METHOD("erase", "id"), &XtalPickupSim::erase);
+  ClassDB::bind_method(D_METHOD("absorb", "position", "radius"),
+                       &XtalPickupSim::absorb);
 }
 
 void XtalPickupPlayer::_bind_methods() {
-  ClassDB::bind_method(D_METHOD("set_attract_force", "force"),
+  ClassDB::bind_method(D_METHOD("set_attract_force", "f"),
                        &XtalPickupPlayer::set_attract_force);
   ClassDB::bind_method(D_METHOD("get_attract_force"),
                        &XtalPickupPlayer::get_attract_force);
-
   ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "attract_force"),
                "set_attract_force", "get_attract_force");
+
+  ClassDB::bind_method(D_METHOD("set_xtals", "x"),
+                       &XtalPickupPlayer::set_xtals);
+  ClassDB::bind_method(D_METHOD("get_xtals"), &XtalPickupPlayer::get_xtals);
+  ADD_PROPERTY(PropertyInfo(Variant::INT, "xtals"), "set_xtals", "get_xtals");
+}
+
+void XtalPickupSpider::_bind_methods() {
+  ClassDB::bind_method(D_METHOD("set_xtals", "x"),
+                       &XtalPickupSpider::set_xtals);
+  ClassDB::bind_method(D_METHOD("get_xtals"), &XtalPickupSpider::get_xtals);
+  ADD_PROPERTY(PropertyInfo(Variant::INT, "xtals"), "set_xtals", "get_xtals");
 }
