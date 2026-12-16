@@ -98,9 +98,17 @@ void process() {
 	float floor_y = 0.1;
 	float damping = 8.0 * CUSTOM.y / (0.2 + CUSTOM.y);
 	
-	vec3 acceleration = vec3(0, -1,0) * gravity - damping * VELOCITY;
+	//vec3 acceleration = vec3(0, -1,0) * gravity - damping * VELOCITY;
+    //VELOCITY += acceleration * DELTA;
+	
+    float k = 8.0 * CUSTOM.y / (0.2 + CUSTOM.y);
+	float decay = exp(-k * DELTA);
+    vec3 g = vec3(0.0, -gravity, 0.0);
+    vec3 terminal = g / max(k, 0.0001);
+    VELOCITY = terminal + (VELOCITY - terminal) * decay;
 
-    VELOCITY += acceleration * DELTA;
+      // VELOCITY += acceleration * DELTA;
+	
     TRANSFORM[3].xyz += VELOCITY * DELTA;
 
     if (TRANSFORM[3].y <= floor_y) {
