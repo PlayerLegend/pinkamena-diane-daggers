@@ -95,7 +95,7 @@ public:
     cell_size = 2.0 * s;
   }
 
-  float get_node_size() { return node_size; }
+  float get_node_size() const { return node_size; }
 
   void insert(Node3D *);
   void _physics_process(double) override;

@@ -1,4 +1,5 @@
 #include "Spiderling.hpp"
+#include "Physics.hpp"
 #include "SpiderlingState.hpp"
 
 #include <godot_cpp/classes/engine.hpp>
@@ -159,7 +160,27 @@ void SpiderlingSim::erase(NodeID spiderling) {
 }
 
 bool SpiderlingSim::raycast_attack(Vector3 origin, Vector3 direction) {
-  NodeID target = spatial_hash.raycast(origin, direction);
+
+  std::vector<NodeID> ids;
+
+  spatial_hash.walk(ids, origin, origin + direction);
+
+  real_t best = INFINITY;
+
+  NodeID target = SpatialHash::NODE_NULL;
+
+  for (auto id : ids) {
+    real_t dist = segment_sphere_intersect(origin, origin + direction,
+                                           spatial_hash.position[id],
+                                           spatial_hash.get_node_size());
+
+    if (dist < best) {
+      best = dist;
+      target = id;
+    }
+  }
+
+  // NodeID target = spatial_hash.raycast(origin, direction);
 
   if (target == SpatialHash::NODE_NULL)
     return false;

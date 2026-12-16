@@ -199,42 +199,93 @@ public:
     return true;
   }
 
-  NodeID raycast(Vector3 origin, Vector3 direction) const {
-    const float ray_length = direction.length();
-    if (ray_length <= CMP_EPSILON) {
-      UtilityFunctions::push_warning("Bad direction in raycast ", direction);
-      return NODE_NULL;
+private:
+  // Per-axis state for the grid traversal (Amanatides & Woo).
+  struct AxisTraversal {
+    int32_t step = 1;
+    float t_max = INFINITY;
+    float t_delta = INFINITY;
+
+    // Initialization phase for a single axis.
+    // u: ray origin on this axis, v: ray direction on this axis,
+    // x: voxel coordinate of the origin on this axis.
+    AxisTraversal(float u, float v, int32_t x, float cell_size) {
+
+      if (v == 0.0f)
+        return; // ray never moves on this axis, so it never steps
+
+      step = v > 0.0f ? 1 : -1;
+
+      const int32_t next_boundary = step > 0 ? x + 1 : x;
+      t_max = (next_boundary * cell_size - u) / v;
+      t_delta = cell_size / std::abs(v);
     }
-    direction /= ray_length;
+  };
 
-    const Vector2 start = project_to_plane(origin);
-    const Vector2 end = project_to_plane(origin + direction * ray_length);
+  void append_cell_nodes(std::vector<NodeID> &out, int32_t x, int32_t y) const {
+    NodeID node = a_cells[get_cell_index(x, y)];
+    while (node < MAX_NODES) {
+      out.push_back(node);
+      node = next(node);
+    }
+  }
 
-    const CellSpan span_u = cell_span(start.x, end.x);
-    const CellSpan span_v = cell_span(start.y, end.y);
+  // The 2x2 block of cells anchored at (x, y). Because the ray is shifted by
+  // -node_size, this block covers every cell that could hold a node whose
+  // sphere touches the ray at this point.
+  void append_footprint_nodes(std::vector<NodeID> &out, int32_t x,
+                              int32_t y) const {
+    for (int32_t dy = 0; dy <= 1; dy++)
+      for (int32_t dx = 0; dx <= 1; dx++)
+        append_cell_nodes(out, x + dx, y + dy);
+  }
 
-    NodeID nearest_node = NODE_NULL;
-    float nearest_hit_dist = ray_length;
+public:
+  void walk(std::vector<NodeID> &out, const Vector3 &begin,
+            const Vector3 &end) const {
+    out.clear();
 
-    for (int32_t cell_u = span_u.first; cell_u <= span_u.last; cell_u++) {
-      for (int32_t cell_v = span_v.first; cell_v <= span_v.last; cell_v++) {
-        for (NodeID node = a_cells[get_cell_index(cell_u, cell_v)];
-             node < MAX_NODES; node = a_links[node].next) {
+    // Ray is u + t*v for t in [0, 1], shifted so the footprint covers the
+    // ray's inflated extent (same trick as lookup_area).
+    const Vector2 shift{node_size, node_size};
+    const Vector2 u = project_to_plane(begin) - shift;
+    const Vector2 v = (project_to_plane(end) - shift) - u;
 
-          float hit_dist;
-          if (!ray_sphere_intersect(origin, direction, a_positions[node],
-                                    node_size, nearest_hit_dist, hit_dist))
-            continue;
+    int32_t x = f2i(u.x);
+    int32_t y = f2i(u.y);
+    const int32_t end_x = f2i(u.x + v.x);
+    const int32_t end_y = f2i(u.y + v.y);
 
-          if (nearest_node == NODE_NULL || hit_dist < nearest_hit_dist) {
-            nearest_hit_dist = hit_dist;
-            nearest_node = node;
-          }
-        }
+    AxisTraversal axis_x(u.x, v.x, x, cell_size);
+    AxisTraversal axis_y(u.y, v.y, y, cell_size);
+
+    // Each iteration crosses exactly one voxel boundary, so the iteration
+    // count is the Manhattan distance between start and end voxels. Past
+    // ARRAY_WIDTH * 2 the wrapped grid has been fully covered.
+    const int32_t iterations = std::min(
+        std::abs(end_x - x) + std::abs(end_y - y), (int32_t)ARRAY_WIDTH * 2);
+
+    append_footprint_nodes(out, x, y);
+
+    for (int32_t i = 0; i < iterations; i++) {
+      if (axis_x.t_max < axis_y.t_max) {
+        axis_x.t_max += axis_x.t_delta;
+        x += axis_x.step;
+
+        // Moving along x reveals one new column of the footprint.
+        const int32_t new_column = axis_x.step > 0 ? x + 1 : x;
+        append_cell_nodes(out, new_column, y);
+        append_cell_nodes(out, new_column, y + 1);
+      } else {
+        axis_y.t_max += axis_y.t_delta;
+        y += axis_y.step;
+
+        // Moving along y reveals one new row of the footprint.
+        const int32_t new_row = axis_y.step > 0 ? y + 1 : y;
+        append_cell_nodes(out, x, new_row);
+        append_cell_nodes(out, x + 1, new_row);
       }
     }
-
-    return nearest_node;
   }
 
   Vector3 dir_to_centroid(NodeID node) const {
@@ -263,6 +314,8 @@ public:
 
     return (sum / (double)count) - position;
   }
+
+  float get_node_size() const { return node_size; }
 
   SpatialHashPlaneID() { a_cells.fill(NODE_NULL); }
 };
