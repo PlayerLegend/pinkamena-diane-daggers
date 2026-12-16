@@ -13,8 +13,6 @@ public:
   Transform3D transform;
   Ref<Mesh> mesh;
   static void _bind_methods();
-  size_t mm_alloc = 0;
-  size_t mm_visible = 0;
 
 #define PROP(T, N)                                                             \
   void set_##N(T v) { N = v; }                                                 \

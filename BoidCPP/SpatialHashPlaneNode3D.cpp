@@ -1,10 +1,11 @@
-#include "SpatialHashPlane.hpp"
+#include "SpatialHashPlaneNode3D.hpp"
 #include <cassert>
 #include <stack>
 
 using namespace godot;
 
-SpatialHashPlane::NodeID SpatialHashPlane::get_id(Node *node) const {
+SpatialHashPlaneNode3D::NodeID
+SpatialHashPlaneNode3D::get_id(Node *node) const {
   if (!node)
     return NODE_NULL;
   auto pair = instance_to_id.find(node->get_instance_id());
@@ -14,8 +15,8 @@ SpatialHashPlane::NodeID SpatialHashPlane::get_id(Node *node) const {
   return pair->second;
 }
 
-std::array<SpatialHashPlane::NodeID, 4>
-SpatialHashPlane::lookup_area(Vector3 pos) const {
+std::array<SpatialHashPlaneNode3D::NodeID, 4>
+SpatialHashPlaneNode3D::lookup_area(Vector3 pos) const {
 
   const Basis &basis = get_transform().basis;
   const Vector3 offset =
@@ -33,8 +34,8 @@ SpatialHashPlane::lookup_area(Vector3 pos) const {
   return heads;
 }
 
-void SpatialHashPlane::lookup_area(std::vector<NodeID> &dest,
-                                   Vector3 pos) const {
+void SpatialHashPlaneNode3D::lookup_area(std::vector<NodeID> &dest,
+                                         Vector3 pos) const {
   dest.resize(0);
 
   std::array<NodeID, 4> heads = lookup_area(pos);
@@ -50,7 +51,7 @@ void SpatialHashPlane::lookup_area(std::vector<NodeID> &dest,
   }
 }
 
-void SpatialHashPlane::unlink(NodeID id) {
+void SpatialHashPlaneNode3D::unlink(NodeID id) {
   assert(id < MAX_NODES);
   NodeLink &link = a_links[id];
 
@@ -71,7 +72,7 @@ void SpatialHashPlane::unlink(NodeID id) {
   link.cell_index = NodeLink::CELL_NULL;
 }
 
-void SpatialHashPlane::erase(NodeID id) {
+void SpatialHashPlaneNode3D::erase(NodeID id) {
   unlink(id);
   a_links[id].next = free_list;
   free_list = id;
@@ -79,7 +80,7 @@ void SpatialHashPlane::erase(NodeID id) {
   id_to_instance[id] = 0;
 }
 
-SpatialHashPlane::NodeID SpatialHashPlane::alloc_id() {
+SpatialHashPlaneNode3D::NodeID SpatialHashPlaneNode3D::alloc_id() {
   if (free_list < MAX_NODES) {
     NodeID result = free_list;
     free_list = a_links[free_list].next;
@@ -90,7 +91,7 @@ SpatialHashPlane::NodeID SpatialHashPlane::alloc_id() {
   }
 }
 
-void SpatialHashPlane::insert_id(NodeID node, const Vector3 &pos) {
+void SpatialHashPlaneNode3D::insert_id(NodeID node, const Vector3 &pos) {
   assert(node < MAX_NODES);
 
   a_positions[node] = pos;
@@ -115,7 +116,7 @@ void SpatialHashPlane::insert_id(NodeID node, const Vector3 &pos) {
   cell = node;
 }
 
-void SpatialHashPlane::insert(Node3D *node_ptr) {
+void SpatialHashPlaneNode3D::insert(Node3D *node_ptr) {
   if (!node_ptr)
     return;
 
@@ -140,7 +141,7 @@ void SpatialHashPlane::insert(Node3D *node_ptr) {
   }
 }
 
-Vector3 SpatialHashPlane::dir_to_centroid(Node3D *node_ptr) const {
+Vector3 SpatialHashPlaneNode3D::dir_to_centroid(Node3D *node_ptr) const {
   if (!node_ptr)
     return Vector3{};
 
@@ -169,7 +170,7 @@ Vector3 SpatialHashPlane::dir_to_centroid(Node3D *node_ptr) const {
   return (sum / (double)count) - position;
 }
 
-void SpatialHashPlane::_physics_process(double) {
+void SpatialHashPlaneNode3D::_physics_process(double) {
   std::stack<NodeID> bad_ids;
 
   for (const auto &pair : instance_to_id) {
@@ -186,8 +187,8 @@ void SpatialHashPlane::_physics_process(double) {
     Node3D *node_ptr = Object::cast_to<Node3D>(object);
 
     if (!node_ptr) {
-      UtilityFunctions::push_error(
-          "Node became something else in SpatialHashPlane, shouldn't happen.");
+      UtilityFunctions::push_error("Node became something else in "
+                                   "SpatialHashPlaneNode3D, shouldn't happen.");
       bad_ids.push(id);
       continue;
     }
@@ -201,7 +202,7 @@ void SpatialHashPlane::_physics_process(double) {
   }
 }
 
-SpatialHashPlane::SpatialHashPlane() {
+SpatialHashPlaneNode3D::SpatialHashPlaneNode3D() {
   a_cells.fill(NODE_NULL);
   id_to_instance.fill(0);
   free_list = 0;
@@ -210,14 +211,15 @@ SpatialHashPlane::SpatialHashPlane() {
   }
 }
 
-void SpatialHashPlane::_bind_methods() {
+void SpatialHashPlaneNode3D::_bind_methods() {
   ClassDB::bind_method(D_METHOD("set_node_size", "s"),
-                       &SpatialHashPlane::set_node_size);
+                       &SpatialHashPlaneNode3D::set_node_size);
   ClassDB::bind_method(D_METHOD("get_node_size"),
-                       &SpatialHashPlane::get_node_size);
-  ClassDB::bind_method(D_METHOD("insert", "node"), &SpatialHashPlane::insert);
+                       &SpatialHashPlaneNode3D::get_node_size);
+  ClassDB::bind_method(D_METHOD("insert", "node"),
+                       &SpatialHashPlaneNode3D::insert);
   ClassDB::bind_method(D_METHOD("dir_to_centroid", "node"),
-                       &SpatialHashPlane::dir_to_centroid);
+                       &SpatialHashPlaneNode3D::dir_to_centroid);
 
   ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "node_size"), "set_node_size",
                "get_node_size");

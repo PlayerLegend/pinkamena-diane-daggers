@@ -1,7 +1,9 @@
 #include "register_types.hpp"
 
 #include "GibSim.hpp"
-#include "SpatialHashPlane.hpp"
+#include "SpatialHashPlaneNode3D.hpp"
+#include "SpiderlingSim.hpp"
+#include "SpiderlingState.hpp"
 #include "TrackMMI.hpp"
 #include "XtalPickupSim.hpp"
 #include "boid.hpp"
@@ -21,7 +23,9 @@ void initialize_boidsim(ModuleInitializationLevel p_level) {
   GDREGISTER_CLASS(BoidType);
   GDREGISTER_CLASS(BoidState);
   GDREGISTER_CLASS(BoidSim);
-  GDREGISTER_CLASS(SpatialHashPlane);
+  GDREGISTER_CLASS(SpatialHashPlaneNode3D);
+  GDREGISTER_CLASS(SpiderlingState);
+  GDREGISTER_CLASS(SpiderlingSim);
   GDREGISTER_CLASS(MMITarget);
   GDREGISTER_CLASS(MMITracker);
   GDREGISTER_CLASS(GibSim);

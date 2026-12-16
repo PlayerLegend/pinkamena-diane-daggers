@@ -4,7 +4,7 @@
 #include <godot_cpp/variant/vector2.hpp>
 #include <vector>
 
-#include "../SpiderlingCPP/SpatialHashPlane.hpp"
+#include "SpatialHashPlane.hpp"
 
 namespace godot {
 class XtalPickupPlayer : public Node3D {

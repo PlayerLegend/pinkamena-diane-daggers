@@ -20,5 +20,4 @@ def build_lib(base_env, name):
 Default([
     build_lib(env, "BoidCPP"),
     build_lib(env, "CentipedeCPP"),
-    build_lib(env, "SpiderlingCPP")
 ])

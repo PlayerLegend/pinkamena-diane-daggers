@@ -161,7 +161,7 @@ afterimage_spawner = NodePath("../AfterimageSpawner")
 types = Array[BoidType]([ExtResource("19_4phr6"), ExtResource("20_e3ypn"), ExtResource("21_15qal"), ExtResource("23_j3mr2")])
 script = ExtResource("22_4phr6")
 
-[node name="SpiderEggSpatialHash" type="SpatialHashPlane" parent="." unique_id=24599929]
+[node name="SpiderEggSpatialHash" type="SpatialHashPlaneNode3D" parent="." unique_id=2121210205]
 node_size = 2.0
 
 [node name="MMITracker" type="MMITracker" parent="." unique_id=1378063359]

@@ -6,9 +6,12 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 
 #include "SpatialHashPlane.hpp"
-#include "SpiderlingDefs.hpp"
 
 namespace godot {
+static constexpr std::size_t MAX_SPIDERLINGS = 200;
+static constexpr float SPIDERLING_HIT_RADIUS = 0.374;
+static constexpr float SPIDERLING_SPEED = 8.0;
+
 class SpiderlingSim : public MultiMeshInstance3D {
   GDCLASS(SpiderlingSim, MultiMeshInstance3D)
 

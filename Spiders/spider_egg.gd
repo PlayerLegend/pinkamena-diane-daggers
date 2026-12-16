@@ -6,7 +6,7 @@ extends StaticBody3D
 @export var velocity: Vector3
 @export var lifetime: float = 10.0
 @export var keepout: Area3D
-@export var spatial_hash: SpatialHashPlane:
+@export var spatial_hash: SpatialHashPlaneNode3D:
 	set(value):
 		spatial_hash = value
 		if spatial_hash:

@@ -1,6 +1,6 @@
 extends MultiplayerSpawner
 @export var boid_sim: BoidSim
-@export var spider_egg_spatial_hash: SpatialHashPlane
+@export var spider_egg_spatial_hash: SpatialHashPlaneNode3D
 @export var mmi_tracker: MMITracker
 @export var arena: GameArena
 @export var spiderling_sim: SpiderlingSim
