@@ -7,7 +7,8 @@
 #include <vector>
 
 namespace godot {
-template <size_t MAX_NODES, size_t ARRAY_WIDTH> class SpatialHashPlaneID {
+template <typename NodeIDType, size_t _MAX_NODES, size_t ARRAY_WIDTH>
+class SpatialHashPlaneID {
   float node_size = 1.0;
   float node_size_squared = 1.0;
   float cell_size = node_size * 2.0;
@@ -19,8 +20,9 @@ template <size_t MAX_NODES, size_t ARRAY_WIDTH> class SpatialHashPlaneID {
   int32_t f2i(float f) const { return (int32_t)std::floor(f / cell_size); }
 
 public:
-  using NodeID = uint16_t;
+  using NodeID = NodeIDType;
   static constexpr NodeID NODE_NULL = -1;
+  static constexpr size_t MAX_NODES = _MAX_NODES;
 
 private:
   using CellIndex = uint16_t;
@@ -40,6 +42,7 @@ private:
                 "ARRAY_WIDTH must be a power of 2");
   static_assert((CellIndex)(-1) >= ARRAY_WIDTH * ARRAY_WIDTH - 1);
   static_assert(MAX_NODES <= (NodeID)(-1));
+  static_assert(NODE_NULL >= MAX_NODES);
 
   std::array<NodeLink, MAX_NODES> a_links;
   std::array<NodeID, ARRAY_WIDTH * ARRAY_WIDTH> a_cells;

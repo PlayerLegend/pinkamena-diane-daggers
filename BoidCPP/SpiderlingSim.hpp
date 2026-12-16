@@ -8,16 +8,16 @@
 #include "SpatialHashPlane.hpp"
 
 namespace godot {
-static constexpr std::size_t MAX_SPIDERLINGS = 200;
+static constexpr std::size_t MAX_SPIDERLINGS = 128;
 static constexpr float SPIDERLING_HIT_RADIUS = 0.374;
 static constexpr float SPIDERLING_SPEED = 8.0;
 
 class SpiderlingSim : public MultiMeshInstance3D {
   GDCLASS(SpiderlingSim, MultiMeshInstance3D)
 
-  using SpatialHash = SpatialHashPlaneID<MAX_SPIDERLINGS, 128>;
+  using NodeID = uint8_t;
 
-  using NodeID = SpatialHash::NodeID;
+  using SpatialHash = SpatialHashPlaneID<NodeID, MAX_SPIDERLINGS, 128>;
 
   SpatialHash spatial_hash;
 
