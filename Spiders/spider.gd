@@ -14,7 +14,7 @@ var dead_time: float
 @onready var egg_source: Marker3D = $EggSource
 @onready var xtal_pickup_spider: XtalPickupSpider = $XtalPickupSpider
 
-var gem_count: int = 50
+#var gem_count: int = 0
 var attack_cooldown: float = 0.1
 
 func _ready_network():
@@ -88,12 +88,12 @@ func _process_attack(delta: float):
 	if not is_multiplayer_authority():
 		return
 	
-	if gem_count <= 0:
+	if xtal_pickup_spider.xtals <= 0:
 		attack_cooldown = attack_frequency
 	elif attack_cooldown < 0:
 		attack_cooldown = attack_frequency
 		launch_egg()
-		gem_count -= 1
+		xtal_pickup_spider.xtals -= 1
 	else:
 		attack_cooldown -= delta
 

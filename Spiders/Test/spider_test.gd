@@ -2,17 +2,14 @@ extends Node3D
 
 var cooldown: float
 @export var spider: Spider
-@export var spider_egg_spatial_hash: SpatialHashPlane
-@export var xtal_scene: PackedScene
+@export var spider_egg_spatial_hash: SpatialHashPlaneNode3D
 @onready var xtal_spawn: Marker3D = $XtalSpawn
 @onready var mmi_tracker: MMITracker = $MMITracker
+@onready var xtal_pickup_sim: XtalPickupSim = $XtalPickupSim
 
 func _physics_process(delta: float) -> void:
 	if cooldown < 0:
-		var xtal = xtal_scene.instantiate()
-		add_child(xtal)
-		xtal.transform = xtal_spawn.transform
-		mmi_tracker.track_recursive(xtal)
+		xtal_pickup_sim.insert(xtal_spawn.global_transform)
 		cooldown = 0.1
 	else:
 		cooldown -= delta

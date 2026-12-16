@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://ds0yigk5cd6ju" path="res://Spiders/Test/spider_test.gd" id="1_ascsg"]
 [ext_resource type="PackedScene" uid="uid://b5gkindyf3e41" path="res://Spiders/Spider1/Spider1.tscn" id="1_e4rnf"]
-[ext_resource type="PackedScene" uid="uid://tgmwp568r7p6" path="res://Xtal/XtalPickup.tscn" id="2_3sh57"]
 [ext_resource type="ArrayMesh" uid="uid://c4quj1y4xe0av" path="res://Xtal/XtalMesh.res" id="4_3uimy"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ym8yo"]
@@ -16,11 +15,13 @@ visible_instance_count = 1
 mesh = ExtResource("4_3uimy")
 buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
 
+[sub_resource type="MultiMesh" id="MultiMesh_qdswm"]
+mesh = ExtResource("4_3uimy")
+
 [node name="SpiderTest" type="Node3D" unique_id=1062446861 node_paths=PackedStringArray("spider", "spider_egg_spatial_hash")]
 script = ExtResource("1_ascsg")
 spider = NodePath("Spider1")
 spider_egg_spatial_hash = NodePath("SpiderEggSpatialHash")
-xtal_scene = ExtResource("2_3sh57")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=241465646]
 transform = Transform3D(1, 0, 0, 0, 0.93308616, 0.35965294, 0, -0.35965294, 0.93308616, 0, 5.1735926, 8.240251)
@@ -36,7 +37,7 @@ transform = Transform3D(-0.4157429, 0, 0.9094822, 0, 1, 0, -0.9094822, 0, -0.415
 arena_radius = 5.0
 auto_place = false
 
-[node name="SpiderEggSpatialHash" type="SpatialHashPlane" parent="." unique_id=1073211114]
+[node name="SpiderEggSpatialHash" type="SpatialHashPlaneNode3D" parent="." unique_id=559873106]
 node_size = 2.0
 
 [node name="XtalSpawn" type="Marker3D" parent="." unique_id=511511268]
@@ -45,3 +46,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.970599, 1.5340962, 0.987909
 [node name="MMITracker" type="MMITracker" parent="." unique_id=1491005027]
 meshes = Array[MultiMesh]([SubResource("MultiMesh_34b8k")])
 process_priority = 1
+
+[node name="XtalPickupSim" type="XtalPickupSim" parent="." unique_id=2146357933]
+multimesh = SubResource("MultiMesh_qdswm")

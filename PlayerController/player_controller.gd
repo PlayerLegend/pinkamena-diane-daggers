@@ -73,6 +73,8 @@ func _process(delta: float):
 		attract_force = fac
 	
 	xtal_pickup_player.attract_force = attract_force
+	
+	attack_power = xtal_pickup_player.xtals
 
 
 func _helper_find_spawn() -> Node3D:
