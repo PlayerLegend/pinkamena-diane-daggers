@@ -1,0 +1,6 @@
+[gd_resource type="MultiMeshCount" format=3 uid="uid://dg5fw3locur0p"]
+
+[ext_resource type="ArrayMesh" uid="uid://c4quj1y4xe0av" path="res://Xtal/XtalMesh.res" id="1_e3gep"]
+
+[resource]
+mesh = ExtResource("1_e3gep")

@@ -1,0 +1,6 @@
+[gd_resource type="MultiMeshCount" format=3 uid="uid://bkd65qv112uk3"]
+
+[ext_resource type="ArrayMesh" uid="uid://33qd4jinbide" path="res://Squids/Squid1/Squid1VisualMesh.res" id="1_rahgd"]
+
+[resource]
+mesh = ExtResource("1_rahgd")
