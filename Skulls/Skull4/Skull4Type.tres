@@ -1,6 +1,6 @@
 [gd_resource type="BoidType" format=3 uid="uid://ct878q2nkgsqn"]
 
-[ext_resource type="ArrayMesh" uid="uid://cmxsoiw0uvwx8" path="res://Skulls/Skull4/Skull4Mesh.res" id="1_0r1np"]
+[ext_resource type="MultiMeshCount" uid="uid://dseedq7oogetk" path="res://MultiMeshes/Skull4.tres" id="1_0r1np"]
 
 [resource]
 mesh = ExtResource("1_0r1np")

@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dae38fmebhs3s"]
+
+[ext_resource type="Texture2D" uid="uid://bdrio0elaomf6" path="res://Gibs/Gibs.png" id="1_cducl"]
+
+[resource]
+shading_mode = 0
+albedo_texture = ExtResource("1_cducl")
+texture_filter = 0

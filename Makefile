@@ -27,6 +27,9 @@ GLB_BLEND_FILES ?= \
 	Skulls/Skull3/skull3.blend \
 	Skulls/Skull4/skull4.blend \
 	Spiders/Egg1/Spider1Egg.blend \
+	Gibs/Cupcake/CupcakeGib.blend \
+	Gibs/Ball1/Ball1.blend \
+	Gibs/Hat1/Hat1Gib.blend \
 
 VAT_BLEND_FILES := \
 	Centipede/Centipede1/Segment/Centipede1Segment.blend \

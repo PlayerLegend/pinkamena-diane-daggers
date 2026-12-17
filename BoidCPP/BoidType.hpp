@@ -5,13 +5,14 @@
 #include <godot_cpp/classes/mesh.hpp>
 #include <godot_cpp/classes/resource.hpp>
 
+#include "MultiMeshCount.hpp"
+
 namespace godot {
 class BoidType : public Resource {
   GDCLASS(BoidType, Resource)
 
 public:
-  Ref<Mesh> mesh;
-  Ref<Material> material_override;
+  Ref<MultiMeshCount> mesh;
   Ref<AudioStream> idle_sound;
   int health = 1;
   float max_speed = 10;
@@ -50,8 +51,7 @@ public:
   void set_##N(T v) { N = v; }                                                 \
   T get_##N() const { return N; }
 
-  BOID_PROP(Ref<Mesh>, mesh)
-  BOID_PROP(Ref<Material>, material_override)
+  BOID_PROP(Ref<MultiMeshCount>, mesh)
   BOID_PROP(Ref<AudioStream>, idle_sound)
   BOID_PROP(int, health)
   BOID_PROP(float, max_speed)

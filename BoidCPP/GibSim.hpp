@@ -1,13 +1,14 @@
 #pragma once
 
+#include "MultiMeshCount.hpp"
 #include <godot_cpp/classes/multi_mesh_instance3d.hpp>
 #include <godot_cpp/variant/vector2.hpp>
 #include <unordered_map>
 #include <vector>
 
 namespace godot {
-class GibSim : public MultiMeshInstance3D {
-  GDCLASS(GibSim, MultiMeshInstance3D)
+class GibSim : public Node {
+  GDCLASS(GibSim, Node)
 
   struct GibState {
     Vector3 position;
@@ -18,13 +19,10 @@ class GibSim : public MultiMeshInstance3D {
 
   static constexpr size_t MAX_GIBS = 128;
 
+  Ref<MultiMeshCount> multimesh;
+
   std::array<GibState, MAX_GIBS> gibs;
   size_t gib_count = 0;
-
-  bool did_init = false;
-  int init_frames = 5;
-
-  void _init_mm();
 
 public:
   void create_gib(Vector3 position, Vector3 velocity);
@@ -32,6 +30,12 @@ public:
   void _process(double) override;
 
   static void _bind_methods();
+
+  void set_multimesh(const Ref<MultiMeshCount> &p_multimesh) {
+    multimesh = p_multimesh;
+  }
+
+  Ref<MultiMeshCount> get_multimesh() const { return multimesh; }
 };
 
 } // namespace godot

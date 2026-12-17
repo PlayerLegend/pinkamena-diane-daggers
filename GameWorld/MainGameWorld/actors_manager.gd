@@ -50,7 +50,7 @@ func _place_actor_outside(node: Node3D):
 		)
 
 func _on_child_entered_tree(node: Node) -> void:
-	mmi_tracker.track_recursive.call_deferred(node)
+	#mmi_tracker.track_recursive.call_deferred(node)
 	if node is Squid:
 		node.boid_sim = boid_sim
 		_place_actor_outside(node)

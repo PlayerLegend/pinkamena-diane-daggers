@@ -415,8 +415,13 @@ void BoidSim::_compute_transforms(double delta) {
 
     arrays.set_pos(boid, arrays.pos[boid] + boid_vel * delta);
 
-    mmi.set_transform(arrays.type_index[boid], arrays.flash[boid],
-                      arrays.get_transform(boid));
+    Ref<MultiMeshCount> mm = type->mesh;
+
+    if (mm.is_valid()) {
+      mm->push(arrays.get_transform(boid), Color{arrays.flash[boid], 0, 0, 0});
+      // mmi.set_transform(arrays.type_index[boid], arrays.flash[boid],
+      // arrays.get_transform(boid));
+    }
 
     arrays.flash[boid] -= delta;
   }
@@ -443,5 +448,5 @@ void BoidSim::_process(double delta) {
   if (Engine::get_singleton()->is_editor_hint())
     return;
   _compute_transforms(delta);
-  mmi.finish_frame();
+  // mmi.finish_frame();
 }

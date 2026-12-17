@@ -56,7 +56,7 @@ void BoidSim::remove(int boid) {
 }
 void BoidSim::clear() {
   arrays.clear();
-  mmi.clear();
+  // mmi.clear();
 }
 
 void BoidSim::set_flash(int boid, double flash_time) {
@@ -88,7 +88,7 @@ void BoidSim::_apply_types() {
     return;
   arrays.set_types(types);
   sound.set_types(types);
-  mmi.set_types(this, types);
+  // mmi.set_types(this, types);
 }
 
 void BoidSim::_bind_methods() {

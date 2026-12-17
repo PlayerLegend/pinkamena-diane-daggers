@@ -10,66 +10,28 @@
 [ext_resource type="Script" uid="uid://cxxd4g8kyoy7q" path="res://GameWorld/MainGameWorld/afterimage_spawner.gd" id="6_tg2wk"]
 [ext_resource type="PackedScene" uid="uid://byuu4u3gn4vmi" path="res://StaticMeshManager/StaticMeshManager.tscn" id="7_4hsto"]
 [ext_resource type="Script" uid="uid://euu43r4wd805" path="res://GameWorld/MainGameWorld/drop_spawner.gd" id="8_l5122"]
-[ext_resource type="PackedScene" uid="uid://cp3pewe063a34" path="res://Gibs/Cupcake/CupcakeGib.tscn" id="9_0xjj3"]
 [ext_resource type="Material" uid="uid://d2vads4i86new" path="res://GameWorld/MainGameWorld/AfterimageMaterial.tres" id="9_15qal"]
-[ext_resource type="PackedScene" uid="uid://cpbdy64obvfj6" path="res://Gibs/Ball1/Ball1Gib.tscn" id="10_4phr6"]
-[ext_resource type="PackedScene" uid="uid://bh07fmuqqi32k" path="res://Gibs/Hat1/Hat1Gib.tscn" id="11_e3ypn"]
 [ext_resource type="PackedScene" uid="uid://tgmwp568r7p6" path="res://Xtal/XtalPickup.tscn" id="12_ebbfy"]
 [ext_resource type="Script" uid="uid://dfgbisixanupx" path="res://GameWorld/MainGameWorld/actors_manager.gd" id="12_se08m"]
 [ext_resource type="Script" uid="uid://blxd2e2temnsn" path="res://PlayerSpawner/player_spawner.gd" id="13_4b1ax"]
 [ext_resource type="AudioStream" uid="uid://c27ntfdwhgedr" path="res://Sounds/waaw.wav" id="14_tg2wk"]
+[ext_resource type="MultiMeshCount" uid="uid://bdo20x228reeb" path="res://MultiMeshes/GibHat1.tres" id="15_5c03m"]
 [ext_resource type="Script" uid="uid://cxxgbb6lniq0i" path="res://GameWorld/MainGameWorld/projectile_parent.gd" id="15_qbr1c"]
 [ext_resource type="PackedScene" uid="uid://d2am7y36wst0q" path="res://ConfettiParticles/ConfettiParticles.tscn" id="16_bdtl4"]
-[ext_resource type="ArrayMesh" uid="uid://c8vhfg0lged1b" path="res://Gibs/Ball1/Ball1.obj" id="18_axdn2"]
+[ext_resource type="MultiMeshCount" uid="uid://jffriqthca6a" path="res://MultiMeshes/GibCupcake1.tres" id="16_ui7xa"]
+[ext_resource type="MultiMeshCount" uid="uid://ck1mop8enjwij" path="res://MultiMeshes/GibBall1.tres" id="17_bdtl4"]
 [ext_resource type="AudioStream" uid="uid://d1nrtpur1up5r" path="res://Sounds/balloon-pop.wav" id="18_ui7xa"]
 [ext_resource type="BoidType" uid="uid://vfs5uauflrmo" path="res://BoidTypes/Skull1Type.tres" id="19_4phr6"]
-[ext_resource type="ArrayMesh" uid="uid://dq0mb3r8dtb0e" path="res://Gibs/Hat1/Hat1Gib.obj" id="19_s5rsp"]
-[ext_resource type="ArrayMesh" uid="uid://vsrua5q0hmx5" path="res://Gibs/Cupcake/CupcakeGib.obj" id="20_6ivhb"]
 [ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="20_e3ypn"]
 [ext_resource type="BoidType" uid="uid://cvagjti2y45cp" path="res://BoidTypes/Skull3Type.tres" id="21_15qal"]
 [ext_resource type="Script" uid="uid://ctie8h6204yyg" path="res://GameWorld/MainGameWorld/boid_sim.gd" id="22_4phr6"]
 [ext_resource type="BoidType" uid="uid://ct878q2nkgsqn" path="res://Skulls/Skull4/Skull4Type.tres" id="23_j3mr2"]
-[ext_resource type="ArrayMesh" uid="uid://33qd4jinbide" path="res://Squids/Squid1/Squid1VisualMesh.res" id="24_15qal"]
 [ext_resource type="ArrayMesh" uid="uid://c4quj1y4xe0av" path="res://Xtal/XtalMesh.res" id="25_4b1ax"]
-[ext_resource type="ArrayMesh" uid="uid://bjr7pyrm7ogjf" path="res://Squids/Squid2/Squid2VisualMesh.res" id="26_x212k"]
 [ext_resource type="ArrayMesh" uid="uid://bcquvf7b3vpxg" path="res://Spiders/Spiderling/Spiderling.res" id="28_5c03m"]
-
-[sub_resource type="MultiMesh" id="MultiMesh_10usa"]
-mesh = ExtResource("18_axdn2")
-
-[sub_resource type="MultiMesh" id="MultiMesh_dgota"]
-mesh = ExtResource("19_s5rsp")
-
-[sub_resource type="MultiMesh" id="MultiMesh_en8yp"]
-mesh = ExtResource("20_6ivhb")
 
 [sub_resource type="Environment" id="Environment_0lili"]
 background_mode = 1
 ambient_light_source = 1
-
-[sub_resource type="MultiMesh" id="MultiMesh_qdswm"]
-transform_format = 1
-use_custom_data = true
-instance_count = 1
-visible_instance_count = 1
-mesh = ExtResource("25_4b1ax")
-buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
-
-[sub_resource type="MultiMesh" id="MultiMesh_q8hc1"]
-transform_format = 1
-use_custom_data = true
-instance_count = 1
-visible_instance_count = 1
-mesh = ExtResource("24_15qal")
-buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
-
-[sub_resource type="MultiMesh" id="MultiMesh_fw1hb"]
-transform_format = 1
-use_custom_data = true
-instance_count = 1
-visible_instance_count = 1
-mesh = ExtResource("26_x212k")
-buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
 
 [sub_resource type="MultiMesh" id="MultiMesh_05kfe"]
 mesh = ExtResource("28_5c03m")
@@ -112,7 +74,6 @@ afterimage_material = ExtResource("9_15qal")
 script = ExtResource("8_l5122")
 static_mesh_manager = NodePath("../StaticMeshManager")
 decal_canvas = NodePath("../DecalCanvas")
-gib_scenes = Array[PackedScene]([ExtResource("9_0xjj3"), ExtResource("10_4phr6"), ExtResource("11_e3ypn")])
 boid_sim = NodePath("../BoidSim")
 xtal_pickup_scene = ExtResource("12_ebbfy")
 confetti_scene = ExtResource("16_bdtl4")
@@ -123,23 +84,22 @@ stream = ExtResource("14_tg2wk")
 volume_db = -4.444
 
 [node name="GibSim" type="GibSim" parent="DropSpawner" unique_id=1916830521]
-multimesh = SubResource("MultiMesh_10usa")
+multimesh = ExtResource("15_5c03m")
 
 [node name="GibSim2" type="GibSim" parent="DropSpawner" unique_id=519415955]
-multimesh = SubResource("MultiMesh_dgota")
+multimesh = ExtResource("16_ui7xa")
 
 [node name="GibSim3" type="GibSim" parent="DropSpawner" unique_id=1512812326]
-multimesh = SubResource("MultiMesh_en8yp")
+multimesh = ExtResource("17_bdtl4")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=595729715]
 environment = SubResource("Environment_0lili")
 
-[node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim", "spider_egg_spatial_hash", "mmi_tracker", "arena", "spiderling_sim", "decal_canvas")]
+[node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim", "spider_egg_spatial_hash", "arena", "spiderling_sim", "decal_canvas")]
 spawn_path = NodePath(".")
 script = ExtResource("12_se08m")
 boid_sim = NodePath("../BoidSim")
 spider_egg_spatial_hash = NodePath("../SpiderEggSpatialHash")
-mmi_tracker = NodePath("../MMITracker")
 arena = NodePath("../Arena")
 spiderling_sim = NodePath("../SpiderlingSim")
 decal_canvas = NodePath("../DecalCanvas")
@@ -163,10 +123,6 @@ script = ExtResource("22_4phr6")
 
 [node name="SpiderEggSpatialHash" type="SpatialHashPlaneNode3D" parent="." unique_id=2121210205]
 node_size = 2.0
-
-[node name="MMITracker" type="MMITracker" parent="." unique_id=1378063359]
-meshes = Array[MultiMesh]([SubResource("MultiMesh_qdswm"), SubResource("MultiMesh_q8hc1"), SubResource("MultiMesh_fw1hb")])
-process_priority = 1
 
 [node name="SpiderlingSim" type="SpiderlingSim" parent="." unique_id=1117294616]
 multimesh = SubResource("MultiMesh_05kfe")

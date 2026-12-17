@@ -1,6 +1,7 @@
 #include "register_types.hpp"
 
 #include "GibSim.hpp"
+#include "MultiMeshCount.hpp"
 #include "SpatialHashPlaneNode3D.hpp"
 #include "SpiderlingSim.hpp"
 #include "SpiderlingState.hpp"

@@ -18,15 +18,25 @@
 [ext_resource type="PackedScene" uid="uid://dwy14u3tmrvwk" path="res://NonSpatialAudio/NonSpatialAudio.tscn" id="17_sc1dx"]
 [ext_resource type="PackedScene" uid="uid://bp8u34bitp0w4" path="res://Screen/Screen.tscn" id="19_2gh4u"]
 [ext_resource type="PackedScene" uid="uid://1disatc1y3uy" path="res://Menu/GameOverScreen/GameOverScreen.tscn" id="19_5tuhn"]
+[ext_resource type="MultiMeshCount" uid="uid://dg5fw3locur0p" path="res://MultiMeshes/Xtal.tres" id="20_3b0ty"]
 [ext_resource type="Shader" uid="uid://bn42irgcwd7lh" path="res://Screen/Screen.gdshader" id="20_devvj"]
+[ext_resource type="MultiMeshCount" uid="uid://bkd65qv112uk3" path="res://MultiMeshes/Squid1.tres" id="21_bg4s2"]
+[ext_resource type="MultiMeshCount" uid="uid://cgjpilk86sxxd" path="res://MultiMeshes/Squid2.tres" id="22_hhcpw"]
+[ext_resource type="MultiMeshCount" uid="uid://de4am8j0sv56w" path="res://MultiMeshes/Skull1.tres" id="23_xrxkg"]
+[ext_resource type="MultiMeshCount" uid="uid://beu6diiwusqfm" path="res://MultiMeshes/Skull2.tres" id="24_sqvbp"]
+[ext_resource type="MultiMeshCount" uid="uid://kky3c41qcuig" path="res://MultiMeshes/Skull3.tres" id="25_hri7i"]
+[ext_resource type="MultiMeshCount" uid="uid://dseedq7oogetk" path="res://MultiMeshes/Skull4.tres" id="26_w3rk5"]
+[ext_resource type="MultiMeshCount" uid="uid://jffriqthca6a" path="res://MultiMeshes/GibCupcake1.tres" id="27_w3rk5"]
+[ext_resource type="MultiMeshCount" uid="uid://bdo20x228reeb" path="res://MultiMeshes/GibHat1.tres" id="28_5mvff"]
+[ext_resource type="MultiMeshCount" uid="uid://ck1mop8enjwij" path="res://MultiMeshes/GibBall1.tres" id="29_oye8v"]
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_5tuhn"]
+[sub_resource type="ViewportTexture" id="ViewportTexture_40n85"]
 viewport_path = NodePath("ScreenEffects")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2gh4u"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gb15f"]
 resource_local_to_scene = true
 shader = ExtResource("20_devvj")
-shader_parameter/screen_render = SubResource("ViewportTexture_5tuhn")
+shader_parameter/screen_render = SubResource("ViewportTexture_40n85")
 
 [node name="Main" type="Node" unique_id=1203969749 node_paths=PackedStringArray("multiplayer_handler", "game_over_screen")]
 script = ExtResource("1_glv2v")
@@ -50,7 +60,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Screen" parent="." unique_id=1531499629 node_paths=PackedStringArray("main_menu", "game_world_manager") instance=ExtResource("19_2gh4u")]
-material = SubResource("ShaderMaterial_2gh4u")
+material = SubResource("ShaderMaterial_gb15f")
 render_height = 216
 main_menu = NodePath("../MainMenu")
 game_world_manager = NodePath("../GameWorldManager")
@@ -76,6 +86,12 @@ sound_manager = NodePath("../NonSpatialAudio")
 
 [node name="GameOverScreen" parent="." unique_id=96042216 instance=ExtResource("19_5tuhn")]
 visible = false
+
+[node name="MultiMeshCountManager" type="MultiMeshCountManager" parent="." unique_id=1462970595]
+multimeshes = Array[MultiMeshCount]([ExtResource("20_3b0ty"), ExtResource("21_bg4s2"), ExtResource("22_hhcpw"), ExtResource("23_xrxkg"), ExtResource("24_sqvbp"), ExtResource("25_hri7i"), ExtResource("26_w3rk5")])
+
+[node name="GibsMM" type="MultiMeshCountManager" parent="." unique_id=1730351424]
+multimeshes = Array[MultiMeshCount]([ExtResource("27_w3rk5"), ExtResource("28_5mvff"), ExtResource("29_oye8v")])
 
 [connection signal="net_host" from="MainMenu" to="." method="_on_main_menu_net_host"]
 [connection signal="singleplayer_start" from="MainMenu" to="." method="_on_main_menu_singleplayer_start"]

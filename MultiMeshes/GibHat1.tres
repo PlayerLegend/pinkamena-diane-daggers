@@ -1,0 +1,6 @@
+[gd_resource type="MultiMeshCount" format=3 uid="uid://bdo20x228reeb"]
+
+[ext_resource type="ArrayMesh" uid="uid://cvbwjsnky31o6" path="res://Gibs/Hat1/Hat1.res" id="1_d7etm"]
+
+[resource]
+mesh = ExtResource("1_d7etm")

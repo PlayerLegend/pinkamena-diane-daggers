@@ -1,14 +1,23 @@
-#include "TrackMMI.hpp"
+#include "MultiMeshCount.hpp"
+#include <unordered_set>
 
 using namespace godot;
 
 void MultiMeshCountManager::create_instances() {
+  std::unordered_set<uint64_t> seen;
+
   for (int i = 0; i < multimeshes.size(); i++) {
     Ref<MultiMeshCount> mm = multimeshes[i];
 
     if (!mm.is_valid()) {
       UtilityFunctions::push_warning(
           "MultiMeshCountManager: null entry at index ", i);
+      continue;
+    }
+
+    if (!seen.insert(mm->get_instance_id()).second) {
+      UtilityFunctions::push_warning(
+          "MultiMeshCountManager: duplicate entry at index ", i);
       continue;
     }
 

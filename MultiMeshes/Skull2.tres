@@ -1,0 +1,6 @@
+[gd_resource type="MultiMeshCount" format=3 uid="uid://beu6diiwusqfm"]
+
+[ext_resource type="ArrayMesh" uid="uid://cajnvf7obxamg" path="res://Skulls/Skull2/skull2.obj" id="1_idy8e"]
+
+[resource]
+mesh = ExtResource("1_idy8e")

@@ -1,9 +1,9 @@
 [gd_resource type="BoidType" format=3 uid="uid://1ykt04i3pk58"]
 
-[ext_resource type="ArrayMesh" uid="uid://doeenovlj1qgi" path="res://Skulls/Skull1/Skull1Mesh.res" id="2_02xxa"]
+[ext_resource type="MultiMeshCount" uid="uid://de4am8j0sv56w" path="res://MultiMeshes/Skull1.tres" id="1_qolck"]
 
 [resource]
-mesh = ExtResource("2_02xxa")
+mesh = ExtResource("1_qolck")
 min_speed = 0.05
 acceleration = 0.005
 weight_alignment = -0.125

@@ -2,7 +2,7 @@
 
 #include "BoidArrays.hpp"
 #include "BoidDefs.hpp"
-#include "BoidMMI.hpp"
+// #include "BoidMMI.hpp"
 #include "BoidNearest.hpp"
 #include "BoidSound.hpp"
 #include "BoidType.hpp"
@@ -41,7 +41,7 @@ public:
   size_t boid_iteration_counter;
   BoidArrays arrays;
   BoidSound sound;
-  BoidMMI mmi;
+  // BoidMMI mmi;
   BoidNearest<16> process_nearest;
 
   TypedArray<BoidType> types;

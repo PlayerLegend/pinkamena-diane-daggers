@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c0kp5ysyaagut"]
 
 [ext_resource type="Script" uid="uid://kw33tt4rml4n" path="res://Xtal/xtal_target.gd" id="1_ft7po"]
-[ext_resource type="AudioStream" uid="uid://bhax236lo2wxi" path="res://Sounds/shing-hit.wav" id="2_07u0w"]
+[ext_resource type="MultiMeshCount" uid="uid://dg5fw3locur0p" path="res://MultiMeshes/Xtal.tres" id="2_11tnu"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_i3m7n"]
 radius = 1.0314038
@@ -10,12 +10,10 @@ radius = 1.0314038
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_ft7po")
+health = null
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1278029869]
 shape = SubResource("SphereShape3D_i3m7n")
 
-[node name="HitSound" type="AudioStreamPlayer3D" parent="." unique_id=1034116574]
-stream = ExtResource("2_07u0w")
-volume_db = -5.556
-
-[node name="MMITarget" type="MMITarget" parent="." unique_id=1939442942]
+[node name="MultiMeshUser3D" type="MultiMeshUser3D" parent="." unique_id=1436531122]
+multimesh = ExtResource("2_11tnu")

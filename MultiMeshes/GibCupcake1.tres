@@ -1,0 +1,6 @@
+[gd_resource type="MultiMeshCount" format=3 uid="uid://jffriqthca6a"]
+
+[ext_resource type="ArrayMesh" uid="uid://c2i821q51ajpy" path="res://Gibs/Cupcake/Cupcake.res" id="1_h5wdd"]
+
+[resource]
+mesh = ExtResource("1_h5wdd")

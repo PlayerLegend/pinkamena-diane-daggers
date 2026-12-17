@@ -21,7 +21,7 @@ func _on_boid_removed(
 	var afterimage := Afterimage.new()
 	add_child(afterimage)
 	afterimage.transform = state.transform
-	afterimage.mesh = state.type.mesh
+	afterimage.mesh = state.type.mesh.mesh
 	afterimage.material_override = afterimage_material
 
 func _on_projectile_hit(hit: ProjectileHit):

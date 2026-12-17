@@ -5,29 +5,27 @@ extends StaticBody3D
 signal xtal_died(xtal: XtalTarget)
 signal xtal_damaged(xtal: XtalTarget)
 
-@onready var hit_sound: AudioStreamPlayer3D = $HitSound
-
 @export var health: int = 10
-@onready var mmi_target: MMITarget = $MMITarget
+@onready var multi_mesh_user_3d: MultiMeshUser3D = $MultiMeshUser3D
 
 func _now() -> float:
 	return Time.get_ticks_msec() * 0.001
 
 func flash():
-	mmi_target.mm_custom.r = 1.0 / 20.0;
+	multi_mesh_user_3d.custom.r = 1.0 / 20.0;
 	
 func _process(delta: float):
-	mmi_target.mm_custom.r = max(0, mmi_target.mm_custom.r - delta)
+	multi_mesh_user_3d.custom.r = max(0, multi_mesh_user_3d.custom.r - delta)
 
 func take_damage(amount: int):
 	if health <= 0:
 		return
 	health -= amount
 	flash()
-	hit_sound.play()
-	xtal_damaged.emit()
 	if health <= 0:
 		collision_layer = 0
 		visible = false
 		xtal_died.emit(self)
+	else:
+		xtal_damaged.emit()
 		
