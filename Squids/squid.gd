@@ -59,7 +59,6 @@ func _ready_multiplayer():
 	add_child(tick_interpolator)
 
 func _ready():
-	super()
 	_ready_xtals()
 	_ready_multiplayer()
 	
