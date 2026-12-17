@@ -7,6 +7,7 @@
 #include "TrackMMI.hpp"
 #include "XtalPickupSim.hpp"
 #include "boid.hpp"
+#include "physics_character.hpp"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -28,10 +29,19 @@ void initialize_boidsim(ModuleInitializationLevel p_level) {
   GDREGISTER_CLASS(SpiderlingSim);
   GDREGISTER_CLASS(MMITarget);
   GDREGISTER_CLASS(MMITracker);
+
+  GDREGISTER_CLASS(MultiMeshCount);
+  GDREGISTER_CLASS(MultiMeshUser3D);
+  GDREGISTER_CLASS(MultiMeshCountInstance3D);
+  GDREGISTER_CLASS(MultiMeshCountManager);
+
   GDREGISTER_CLASS(GibSim);
   GDREGISTER_CLASS(XtalPickupPlayer);
   GDREGISTER_CLASS(XtalPickupSpider);
   GDREGISTER_CLASS(XtalPickupSim);
+
+  GDREGISTER_CLASS(PhysicsCollision);
+  GDREGISTER_CLASS(PhysicsCharacter);
 }
 
 void uninitialize_boidsim(ModuleInitializationLevel p_level) {
