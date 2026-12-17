@@ -36,7 +36,6 @@ func _ready_network():
 	add_child(tick_interpolator)
 	
 func _ready():
-	super()
 	assert(egg_scene)
 	add_to_group("spiders")
 	_ready_network()
@@ -54,11 +53,11 @@ func _helper_find_player() -> PlayerController:
 	var dist = INF
 	var result = null
 	for player in get_tree().get_nodes_in_group("chase_targets"):
-		assert(player is PlayerController)
-		var player_dist = (player.global_position - global_position).length_squared()
-		if player_dist < dist:
-			result = player
-			dist = player_dist
+		if player is PlayerController:
+			var player_dist = (player.global_position - global_position).length_squared()
+			if player_dist < dist:
+				result = player
+				dist = player_dist
 	return result
 
 func _helper_get_avoid_dir(player: PlayerController) -> Vector3:
