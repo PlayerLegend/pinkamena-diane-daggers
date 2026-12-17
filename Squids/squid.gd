@@ -3,15 +3,19 @@ extends PhysicsCharacter
 
 @export var arena_radius: float = 11 * 3 * 1.05
 
-@export var xtal_scene: PackedScene
+@export var xtal_sim: XtalPickupSim
 @export var spawn_count: Array[int]
 @export var spawn_rate: float = 1.0 / 20.0
 @export var attack_rate: float = 20
 @export var spawn_output: Node3D
 @export var boid_sim: BoidSim
 
-@export var pain_sound: AudioStreamPlayer3D
-@export var death_sound: AudioStreamPlayer3D
+#@export var pain_sound: AudioStreamPlayer3D
+#@export var death_sound: AudioStreamPlayer3D
+
+signal xtal_died(xtal: XtalTarget)
+signal xtal_damaged(xtal: XtalTarget)
+signal squid_died(squid: Squid)
 
 var spawn_cooldown: float
 var attack_cooldown: float = 2
@@ -159,20 +163,12 @@ func _rollback_tick(delta: float, _tick, _is_fresh):
 	_physics_spin(delta)
 	_physics_move(delta)
 
-func drop_xtal(where: Transform3D):
-	var new_xtal = xtal_scene.instantiate()
-	get_parent().add_child(new_xtal)
-	new_xtal.global_transform = where
-
 func _xtal_died(xtal: XtalTarget):
 	xtal_count -= 1
+	xtal_died.emit(xtal)
 	if xtal_count == 0:
-		if death_sound:
-			death_sound.play()
-	if is_multiplayer_authority():
-		drop_xtal(xtal.global_transform)
-
-func _xtal_damaged(_xtal: XtalTarget):
-	if pain_sound:
-		pain_sound.play()
+		squid_died.emit(self)
+	
+func _xtal_damaged(xtal: XtalTarget):
+	xtal_damaged.emit(xtal)
 	

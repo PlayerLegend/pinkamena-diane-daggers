@@ -1,19 +1,15 @@
 [gd_scene format=3 uid="uid://emivj6qf322m"]
 
 [ext_resource type="Script" uid="uid://bm5ew4s8dcg4e" path="res://Squids/squid.gd" id="1_gmivs"]
-[ext_resource type="PackedScene" uid="uid://tgmwp568r7p6" path="res://Xtal/XtalPickup.tscn" id="2_aocda"]
-[ext_resource type="Script" uid="uid://b5nu4gahy0ie4" path="res://Squids/boid_obstacle.gd" id="11_qcav0"]
+[ext_resource type="MultiMeshCount" uid="uid://bkd65qv112uk3" path="res://MultiMeshes/Squid1.tres" id="3_7cdmb"]
 [ext_resource type="PackedScene" uid="uid://c0kp5ysyaagut" path="res://Xtal/XtalTarget.tscn" id="11_yhlmd"]
 
-[node name="Squid1" type="AnimatableBody3D" unique_id=375518338 node_paths=PackedStringArray("spawn_output", "pain_sound", "death_sound")]
+[node name="Squid1" type="PhysicsCharacter" unique_id=1552817836 node_paths=PackedStringArray("spawn_output")]
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_gmivs")
-xtal_scene = ExtResource("2_aocda")
-spawn_count = Array[int]([10, 0, 1])
+spawn_count = Array[int]([10, 1])
 spawn_output = NodePath("SpawnOutput")
-pain_sound = NodePath("PainSound")
-death_sound = NodePath("DeathSound")
 metadata/_custom_type_script = "uid://bm5ew4s8dcg4e"
 
 [node name="SpawnOutput" type="Marker3D" parent="." unique_id=2056346256]
@@ -22,21 +18,5 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 2
 [node name="XtalTarget" parent="." unique_id=1797207347 instance=ExtResource("11_yhlmd")]
 transform = Transform3D(1, 0, 0, 0, 0.9420926, -0.3353529, 0, 0.3353529, 0.9420926, 0, 2.0108657, -0.7945068)
 
-[node name="PainSound" type="AudioStreamPlayer3D" parent="." unique_id=720694255]
-
-[node name="DeathSound" type="AudioStreamPlayer3D" parent="." unique_id=835463050]
-
-[node name="BoidObstacle" type="Marker3D" parent="." unique_id=739523777]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.81050634, 0)
-script = ExtResource("11_qcav0")
-
-[node name="BoidObstacle2" type="Marker3D" parent="." unique_id=327148110]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8879185, 0)
-script = ExtResource("11_qcav0")
-
-[node name="BoidObstacle3" type="Marker3D" parent="." unique_id=1184999005]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9199607, 0)
-script = ExtResource("11_qcav0")
-
-[node name="BodyMMITarget" type="MMITarget" parent="." unique_id=1090076165]
-mm_index = 1
+[node name="MultiMeshUser3D" type="MultiMeshUser3D" parent="." unique_id=619009928]
+multimesh = ExtResource("3_7cdmb")
