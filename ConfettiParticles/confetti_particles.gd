@@ -5,7 +5,12 @@ var time: float = 0.0
 @export var decal_canvas: DecalCanvas
 
 var fps_time: float = 0.0
-
+func _get_max_fall_time(
+		fall_speed: float = 0.3,
+		max_rise: float = 1.0
+	) -> float:
+	return (max_rise + global_position.y) / fall_speed
+	
 func _deferred_setup():
 	fps_time = time + 1.0
 	var cam = get_viewport().get_camera_3d()
@@ -14,9 +19,9 @@ func _deferred_setup():
 	
 	var fac = clamp((dist - 2.0) / 10.0, 0, 1.0)
 	
-	fixed_fps = lerp(30, 10,fac)
+	fixed_fps = lerp(20, 5,fac)
 	
-	lifetime = lerp(2, 6, clamp(global_position.y / 5, 0,1))
+	lifetime = _get_max_fall_time() + 0.5
 	
 	print("Fixed fps ", fixed_fps, " lifetime ", lifetime, " fac ", clamp(global_position.y / 5, 0,1))
 

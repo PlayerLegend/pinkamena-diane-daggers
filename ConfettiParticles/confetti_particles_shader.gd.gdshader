@@ -1,5 +1,9 @@
 shader_type particles;
 
+#define START_SPEED 10.0
+#define FALL_SPEED 0.3
+#define ACCEL_MAX 10.0
+
 float rand_from_seed(in uint seed) {
     int k;
     int s = int(seed);
@@ -40,7 +44,7 @@ mat3 random_rotation(float u1, float u2, float u3) {
 
 void start() {
 	
-	float spread = 6.0;
+	//float spread = 6.0;
 
     uint seed1 = hash(NUMBER + uint(1) + RANDOM_SEED);
     uint seed2 = hash(NUMBER + uint(27) + RANDOM_SEED);
@@ -51,18 +55,16 @@ void start() {
     uint seed6 = hash(NUMBER + uint(213) + RANDOM_SEED);
 
     VELOCITY = vec3(
-        (rand_from_seed(seed1) - 0.5) * spread,
-        rand_from_seed(seed2) * spread,
-        (rand_from_seed(seed3) - 0.5) * spread
+        (rand_from_seed(seed1) - 0.5),
+        rand_from_seed(seed2),
+        (rand_from_seed(seed3) - 0.5)
     );
 	
-	VELOCITY = normalize(VELOCITY) * spread;
+	VELOCITY = normalize(VELOCITY) * START_SPEED;
 
     TRANSFORM = EMISSION_TRANSFORM;
 	
-    CUSTOM = vec4(
-		0,0,0,
-	 	LIFETIME); // y = age, w = lifetime
+    CUSTOM = vec4(0,0,0,0);
 		
 	uint seed7 = hash(NUMBER + uint(77)  + RANDOM_SEED);
 	uint seed8 = hash(NUMBER + uint(177) + RANDOM_SEED);
@@ -89,25 +91,15 @@ void start() {
 }
 
 void process() {
-    CUSTOM.y += DELTA;
-    if (CUSTOM.y > CUSTOM.w) {
-        ACTIVE = false;
-    }
-	
 	float gravity = 5.0;
 	float floor_y = 0.1;
-	float damping = 8.0 * CUSTOM.y / (0.2 + CUSTOM.y);
+	float damping = 4.0;
 	
-	//vec3 acceleration = vec3(0, -1,0) * gravity - damping * VELOCITY;
-    //VELOCITY += acceleration * DELTA;
+	vec3 acceleration = vec3(0, -1,0) * FALL_SPEED - VELOCITY;
 	
-    float k = 8.0 * CUSTOM.y / (0.2 + CUSTOM.y);
-	float decay = exp(-k * DELTA);
-    vec3 g = vec3(0.0, -gravity, 0.0);
-    vec3 terminal = g / max(k, 0.0001);
-    VELOCITY = terminal + (VELOCITY - terminal) * decay;
-
-      // VELOCITY += acceleration * DELTA;
+    VELOCITY += acceleration * min(DELTA * CUSTOM.y, 1.0);
+	
+	CUSTOM.y = mix(CUSTOM.y,ACCEL_MAX,min(DELTA * ACCEL_MAX,1.0));
 	
     TRANSFORM[3].xyz += VELOCITY * DELTA;
 
