@@ -5,13 +5,12 @@
 #include <cmath>
 #include <cstddef>
 #include <godot_cpp/variant/vector3.hpp>
-#include <ratio>
 #include <vector>
 
 namespace godot {
 
-template <typename NodeIDType, typename NodeSizeRatio, size_t _MAX_NODES,
-          size_t ARRAY_X, size_t ARRAY_Y, size_t ARRAY_Z>
+template <typename NodeIDType, size_t _MAX_NODES, size_t ARRAY_X,
+          size_t ARRAY_Y, size_t ARRAY_Z>
 class SpatialHash {
 public:
   using NodeID = NodeIDType;
@@ -23,11 +22,8 @@ public:
   static constexpr size_t MAX_NODES = _MAX_NODES;
 
 private:
-  static constexpr float node_size_max =
-      static_cast<float>(NodeSizeRatio::num) /
-      static_cast<float>(NodeSizeRatio::den);
-  static constexpr float node_size_max_squared = node_size_max * node_size_max;
-  static constexpr float cell_size = 2.0 * node_size_max;
+  float node_size_max = 1.0;
+  float cell_size = 2.0 * node_size_max;
 
   static_assert(ARRAY_X != 0);
   static_assert(ARRAY_Y != 0);
@@ -63,13 +59,14 @@ private:
 
   struct CellCoords {
     CellIndex x, y, z;
+    float cell_size;
 
     CellIndex get_index() const {
       return x + ARRAY_X * y + ARRAY_X * ARRAY_Y * z;
     }
 
     CellCoords delta(int dx, int dy, int dz) const {
-      return CellCoords{x + dx, y + dy, z + dz};
+      return CellCoords{x + dx, y + dy, z + dz, cell_size};
     }
 
     template <size_t SIZE> static CellIndex wrap(CellIndex n) {
@@ -78,23 +75,24 @@ private:
       return n & mask;
     }
 
-    static int32_t f2i(float f) { return std::floor(f / cell_size); }
+    int32_t f2i(float f) { return std::floor(f / cell_size); }
 
     void set_x(int val) { x = wrap<ARRAY_X>(val); }
     void set_y(int val) { y = wrap<ARRAY_Y>(val); }
     void set_z(int val) { z = wrap<ARRAY_Z>(val); }
 
-    CellCoords(const TraversalAW3D &traversal)
+    CellCoords(const TraversalAW3D &traversal, float cs)
         : x(wrap<ARRAY_X>(traversal.x.voxel)),
           y(wrap<ARRAY_Y>(traversal.y.voxel)),
-          z(wrap<ARRAY_Z>(traversal.z.voxel)) {}
+          z(wrap<ARRAY_Z>(traversal.z.voxel)), cell_size(cs) {}
 
-    CellCoords(const Vector3 &pos)
+    CellCoords(const Vector3 &pos, float cs)
         : x(wrap<ARRAY_X>(f2i(pos.x))), y(wrap<ARRAY_Y>(f2i(pos.y))),
-          z(wrap<ARRAY_Z>(f2i(pos.z))) {}
+          z(wrap<ARRAY_Z>(f2i(pos.z))), cell_size(cs) {}
 
-    CellCoords(CellIndex _x, CellIndex _y, CellIndex _z)
-        : x(wrap<ARRAY_X>(_x)), y(wrap<ARRAY_Y>(_y)), z(wrap<ARRAY_Z>(_z)) {}
+    CellCoords(CellIndex _x, CellIndex _y, CellIndex _z, float cs)
+        : x(wrap<ARRAY_X>(_x)), y(wrap<ARRAY_Y>(_y)), z(wrap<ARRAY_Z>(_z)),
+          cell_size(cs) {}
   };
 
   void append_nodes(std::vector<NodeID> &out, const CellCoords &coords) {
@@ -116,8 +114,8 @@ private:
     for (int32_t dz = 0; dz <= 1; dz++)
       for (int32_t dy = 0; dy <= 1; dy++)
         for (int32_t dx = 0; dx <= 1; dx++)
-          append_nodes(out,
-                       CellCoords{coords.x + dx, coords.y + dy, coords.z + dz});
+          append_nodes(out, CellCoords(coords.x + dx, coords.y + dy,
+                                       coords.z + dz, cell_size));
   }
 
   void append_xy(std::vector<NodeID> &out, CellCoords coords) {
@@ -159,14 +157,14 @@ public:
 
     Vector3 begin_offset = begin + offset;
 
-    append_xyz(out, CellCoords(begin_offset));
+    append_xyz(out, CellCoords(begin_offset, cell_size));
 
     if (begin.is_equal_approx(end))
       return;
 
     TraversalAW3D traversal(begin_offset, end + offset, cell_size);
 
-    CellCoords cell_coords(traversal);
+    CellCoords cell_coords(traversal, cell_size);
 
     while (true) {
 
@@ -207,7 +205,7 @@ public:
     if (node >= MAX_NODES)
       return;
 
-    CellCoords coords(pos);
+    CellCoords coords(pos, cell_size);
 
     CellIndex cell_index = coords.get_index();
 
@@ -252,15 +250,11 @@ public:
     link.prev = NODE_NULL;
     link.cell_index = CELL_NULL;
   }
+
+  void set_node_size_max(float val) {
+    node_size_max = val;
+    cell_size = 2.0 * val;
+  }
 };
 
-inline static void test() {
-  using type = SpatialHash<uint16_t, std::ratio<1, 1>, 1024, 32, 32, 8>;
-  type test;
-  std::vector<type::NodeID> out;
-
-  test.walk(out, Vector3{}, Vector3{});
-  test.insert(0, Vector3{});
-  test.unlink(0);
-}
 } // namespace godot
