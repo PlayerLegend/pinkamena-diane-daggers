@@ -257,9 +257,9 @@ public:
     return a_links[id].cell_index != CELL_NULL;
   }
 
-  void resize(NodeID size) {
+  void resize(size_t size) {
 
-    if (size >= NODE_NULL) {
+    if (size > NODE_NULL) {
       UtilityFunctions::push_error("Bad resize request for SpatialHash ", size);
       return;
     }
