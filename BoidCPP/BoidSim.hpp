@@ -39,7 +39,6 @@ public:
   size_t boid_iteration_counter;
   BoidArrays arrays;
   BoidSound sound;
-  // BoidMMI mmi;
   BoidNearest<16> process_nearest;
 
   TypedArray<BoidType> types;

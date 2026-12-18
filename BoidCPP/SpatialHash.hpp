@@ -58,8 +58,8 @@ private:
   }
 
   struct CellCoords {
-    CellIndex x, y, z;
     float cell_size;
+    CellIndex x, y, z;
 
     CellIndex get_index() const {
       return x + ARRAY_X * y + ARRAY_X * ARRAY_Y * z;
@@ -82,17 +82,18 @@ private:
     void set_z(int val) { z = wrap<ARRAY_Z>(val); }
 
     CellCoords(const TraversalAW3D &traversal, float cs)
-        : x(wrap<ARRAY_X>(traversal.x.voxel)),
+
+        : cell_size(cs), x(wrap<ARRAY_X>(traversal.x.voxel)),
           y(wrap<ARRAY_Y>(traversal.y.voxel)),
-          z(wrap<ARRAY_Z>(traversal.z.voxel)), cell_size(cs) {}
+          z(wrap<ARRAY_Z>(traversal.z.voxel)) {}
 
     CellCoords(const Vector3 &pos, float cs)
-        : x(wrap<ARRAY_X>(f2i(pos.x))), y(wrap<ARRAY_Y>(f2i(pos.y))),
-          z(wrap<ARRAY_Z>(f2i(pos.z))), cell_size(cs) {}
+        : cell_size(cs), x(wrap<ARRAY_X>(f2i(pos.x))),
+          y(wrap<ARRAY_Y>(f2i(pos.y))), z(wrap<ARRAY_Z>(f2i(pos.z))) {}
 
     CellCoords(CellIndex _x, CellIndex _y, CellIndex _z, float cs)
-        : x(wrap<ARRAY_X>(_x)), y(wrap<ARRAY_Y>(_y)), z(wrap<ARRAY_Z>(_z)),
-          cell_size(cs) {}
+        : cell_size(cs), x(wrap<ARRAY_X>(_x)), y(wrap<ARRAY_Y>(_y)),
+          z(wrap<ARRAY_Z>(_z)) {}
   };
 
   void append_nodes(std::vector<NodeID> &out, const CellCoords &coords) {
@@ -143,7 +144,7 @@ public:
 
     const Vector3 offset = Vector3{-1, -1, -1} * node_size_max;
 
-    CellCoords coords(pos + offset);
+    CellCoords coords(pos + offset, cell_size);
 
     append_xyz(dest, coords);
   }
@@ -251,10 +252,19 @@ public:
     link.cell_index = CELL_NULL;
   }
 
+  bool is_linked(NodeID id) {
+    if (id >= MAX_NODES)
+      return false;
+
+    return a_links[id].cell != CELL_NULL;
+  }
+
   void set_node_size_max(float val) {
     node_size_max = val;
     cell_size = 2.0 * val;
   }
+
+  float get_node_size_max() { return node_size_max; }
 };
 
 } // namespace godot
