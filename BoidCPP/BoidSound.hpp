@@ -1,55 +1,58 @@
 #pragma once
 
-#include "BoidArrays.hpp"
 #include "BoidNearest.hpp"
 
 #include <godot_cpp/classes/audio_stream_player3d.hpp>
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
-#include <stack>
-#include <unordered_map>
 
 namespace godot {
-class BoidSound {
-  Node *parent;
 
-  const BoidArrays &arrays;
-
-  struct BoidSoundType {
-    const BoidArrays &arrays;
-
-    static constexpr size_t voice_count = 4;
-    uint8_t type_index;
-    BoidNearest<voice_count> nearest;
-
-    float idle_sound_length = 0;
-
-    std::stack<AudioStreamPlayer3D *> free_voices;
-    std::unordered_map<BoidID, AudioStreamPlayer3D *> used_voices;
-    std::size_t stale_voice_count = 0;
-
-    bool is_valid = false;
-
-    void assign_voice(BoidID);
-
-    void start_frame(const BoidArrays &arrays, Vector3 player);
-    void insert(const BoidArrays &arrays, Vector3 player, BoidID boid);
-    void finish_frame(const BoidArrays &arrays);
-
-    void prune_voices(const BoidArrays &arrays);
-
-    BoidSoundType(const BoidArrays &arrays, Node *parent, uint8_t type_index);
-  };
-
-  BoidSoundType *get_type(BoidID);
-
-  std::vector<BoidSoundType> types;
+template <typename NodeID, size_t voice_count> class NodeSound {
+  std::array<AudioStreamPlayer3D *, voice_count> voices;
+  NodeNearestSingle<NodeID, voice_count> nearest;
 
 public:
-  void set_types(const TypedArray<const BoidType> &boid_types);
-  void process(Vector3 player);
+  void refresh(const Vector3 *node_positions, NodeID node_count) {
+    nearest.refresh(node_positions, node_count);
+  }
 
-  BoidSound(const BoidArrays &arrays, Node *parent);
+  void set_position(const Vector3 &pos) { nearest.set_position(pos); }
+
+  void insert(NodeID node, const Vector3 &position) {
+    nearest.insert(node, position);
+  }
+
+  void finish_frame(const Vector3 *positions) {
+    for (size_t i = 0, max = nearest.size(); i < max; i++) {
+      AudioStreamPlayer3D *player = voices[i];
+
+      player->set_global_position(positions[nearest.get_node(i)]);
+
+      if (!player->is_playing())
+        player->play();
+    }
+
+    for (size_t i = nearest.size(), max = voice_count; i < max; i++) {
+      AudioStreamPlayer3D *player = voices[i];
+
+      if (player->is_playing())
+        player->stop();
+    }
+  }
+
+  void set_stream(Ref<AudioStream> stream) {
+    for (size_t i = 0, max = voice_count; i < max; i++)
+      voices[i]->set_stream(stream);
+  }
+
+  NodeSound(Node *parent) {
+    for (size_t i = 0; i < voice_count; i++) {
+      AudioStreamPlayer3D *player = memnew(AudioStreamPlayer3D);
+      parent->add_child(player);
+      voices[i] = player;
+    }
+  }
 };
 } // namespace godot

@@ -4,23 +4,28 @@
 #include "BoidType.hpp"
 #include "SpatialHash.hpp"
 #include <godot_cpp/classes/node.hpp>
+#include <stack>
 
 namespace godot {
 class BoidFlockSpatialHash : public Node {
   GDCLASS(BoidFlockSpatialHash, Node);
 
-  using SpatialHash = godot::SpatialHash<uint16_t, 10000, 32, 8, 32>;
+  using SpatialHash = godot::SpatialHash<uint16_t, 32, 8, 32>;
   SpatialHash spatial_hash;
 
+public:
   using NodeID = SpatialHash::NodeID;
   static constexpr size_t NODE_NULL = SpatialHash::NODE_NULL;
 
-  size_t reserved = 0;
-  size_t type_count = 0;
+private:
+  std::vector<Vector3> a_position;
+  std::vector<Vector3> a_velocity;
+  std::vector<Vector3> a_avoid_dir;
+  std::vector<uint8_t> a_type;
 
-  std::array<Vector3, SpatialHash::MAX_NODES> a_position;
-  std::array<Vector3, SpatialHash::MAX_NODES> a_steer;
-  std::array<uint8_t, SpatialHash::MAX_NODES> a_type;
+  void resize(size_t n);
+
+  size_t size() { return spatial_hash.size(); }
 
   void unlink(NodeID id) { spatial_hash.unlink(id); }
 
@@ -34,6 +39,12 @@ class BoidFlockSpatialHash : public Node {
   }
 
 public:
+  void node_queue_free(NodeID node);
+
+  void find_radius(std::vector<NodeID> &dest, const Vector3 &pos, float radius);
+
+  void free_radius(const Vector3 &pos, float radius);
+
   class Type;
 
   BoidFlockSpatialHash() {
@@ -41,130 +52,90 @@ public:
   }
 
 private:
-  std::vector<Type *> types;
+  std::vector<Type> types;
 
 public:
   class Type {
+    size_t allocated = 0;
     BoidFlockSpatialHash &spatial_hash;
 
-    size_t begin = 0;
-    size_t count = 0;
-    size_t allocated = 0;
+  public:
+    static constexpr size_t NODE_NULL = SpatialHash::NODE_NULL;
 
-    Ref<BoidType> type;
+    struct TakeDamage {
+      NodeID target;
+      NodeID amount;
+    };
 
-    bool is_valid(NodeID id) { return id < allocated; }
+    struct EraseMove {
+      NodeID to = NODE_NULL;
+      NodeID from = NODE_NULL;
+
+      bool is_valid() { return to != NODE_NULL && from != NODE_NULL; }
+    };
+
+  private:
+    std::stack<TakeDamage> to_damage;
+    std::set<NodeID, std::greater<NodeID>> to_free;
+
+    void free(EraseMove);
 
   public:
-    NodeID alloc() {
-      if (allocated < count)
-        return allocated++;
-      else
-        return NODE_NULL;
+    bool has_damage() { return !to_damage.empty(); }
+
+    TakeDamage get_damage() {
+      TakeDamage result = to_damage.top();
+      to_damage.pop();
+      return result;
     }
 
-    void insert(NodeID id, const Vector3 &pos) {
+    EraseMove free_node();
 
-      if (!is_valid(id))
-        return;
+    const size_t begin = 0;
+    const size_t count = 0;
 
-      spatial_hash.insert(id + begin, pos);
-    }
+    bool is_valid(NodeID id) { return id < allocated; }
+    bool is_full() { return allocated >= count; }
 
-    void free(NodeID id) {
-      if (!is_valid(id))
-        return;
+    Ref<BoidType> type;
+    NodeID alloc(const Vector3 &pos, const Vector3 &vel);
 
-      NodeID to = begin + id;
-      NodeID from = begin + allocated - 1;
+    void insert(NodeID id, const Vector3 &pos);
 
-      if (to != from) {
-        spatial_hash.insert(to, spatial_hash.a_position[from]);
-        spatial_hash.a_steer[to] = spatial_hash.a_steer[from];
-      }
-
-      spatial_hash.unlink(from);
-
-      allocated--;
-    }
+    size_t size() { return allocated; }
 
     struct State {
       const Vector3 &position;
-      Vector3 &steering;
+      Vector3 &velocity;
+      Vector3 &avoid;
     };
 
-    State get_state(NodeID id) {
-
-      static Vector3 dummy;
-
-      if (!is_valid(id))
-        return State{dummy, dummy};
-
-      id += begin;
-
-      return State{spatial_hash.a_position[id], spatial_hash.a_steer[id]};
-    }
+    State get_state(NodeID id);
 
     struct Sums {
       Vector3 dir_to_centroid = Vector3{};
-      Vector3 steering = Vector3{};
+      Vector3 velocity = Vector3{};
     };
 
-    Sums get_sums(NodeID id) {
-      if (!is_valid(id))
-        return Sums{};
+    Sums get_sums(NodeID id);
 
-      id += begin;
+    void queue_free(NodeID node);
+    void queue_damage(NodeID node, NodeID amount);
+    Vector3 *get_positions() { return spatial_hash.a_position.data() + begin; }
 
-      static std::vector<NodeID> ids;
-
-      spatial_hash.lookup_area(ids, spatial_hash.a_position[id]);
-
-      Vector3 sum_steering;
-      Vector3 sum_position;
-
-      size_t count = 0;
-
-      Vector3 position = spatial_hash.a_position[id];
-
-      for (auto other : ids) {
-        if (other == id)
-          continue;
-
-        if (spatial_hash.a_position[other].distance_squared_to(position) >
-            BOID_NEIGHBOR_RADIUS_SQUARED)
-          continue;
-
-        count++;
-
-        sum_steering += spatial_hash.a_steer[other];
-        sum_position += spatial_hash.a_position[other];
-      }
-
-      if (!count)
-        return Sums{};
-
-      return Sums{
-          sum_position / (double)count - position,
-          sum_steering / (double)count,
-      };
-    }
-
-    Type(BoidFlockSpatialHash &h, size_t _count, Ref<BoidType> boid_type)
-        : spatial_hash(h), type(boid_type) {
-
-      if (h.reserved + _count > SpatialHash::MAX_NODES) {
-        UtilityFunctions::push_error("Cannot allocate boid slots");
-      } else {
-
-        begin = h.reserved;
-        count = _count;
-        h.reserved += _count;
-
-        h.types.push_back(this);
-      }
-    }
+    Type(BoidFlockSpatialHash &h, size_t _begin, size_t _count,
+         Ref<BoidType> boid_type)
+        : spatial_hash(h), begin(_begin), count(_count), type(boid_type) {}
   };
+
+  bool attack(Vector3 begin, Vector3 end, int amount);
+
+  size_t add_type(Ref<BoidType> boid_type, size_t count);
+
+  bool type_is_valid(size_t i) { return i < types.size(); }
+
+  Type &get_type_by_id(size_t i) { return types[i]; }
+  Type &get_node_type(NodeID id) { return types[a_type[id]]; }
 };
 
 } // namespace godot

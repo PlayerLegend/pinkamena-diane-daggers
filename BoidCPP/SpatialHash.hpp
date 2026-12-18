@@ -274,6 +274,8 @@ public:
     a_links.resize(size);
   }
 
+  size_t size() { return a_links.size(); }
+
   void set_node_size_max(float val) {
     node_size_max = val;
     cell_size = 2.0 * val;

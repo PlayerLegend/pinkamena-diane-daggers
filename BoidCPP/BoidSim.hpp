@@ -1,10 +1,11 @@
 #pragma once
 
-#include "BoidArrays.hpp"
+// #include "BoidArrays.hpp"
 #include "BoidDefs.hpp"
-// #include "BoidMMI.hpp"
 #include "BoidNearest.hpp"
 #include "BoidSound.hpp"
+#include "BoidSpatialHash.hpp"
+#include "BoidState.hpp"
 #include "BoidType.hpp"
 
 #include <godot_cpp/classes/node.hpp>
@@ -19,40 +20,99 @@ private:
   uint32_t tick = 0;
   std::array<Vector3, MAX_BOIDS> avoid_push = {};
 
+  size_t boid_flock_type_id = -1;
+  using NodeID = BoidFlockSpatialHash::NodeID;
+  BoidFlockSpatialHash *boid_flock = nullptr;
+  Ref<BoidType> boid_type;
+
+  int max_boids = 0;
+
+  std::vector<Vector3> a_steering;
+  std::vector<bool> a_processed;
+  std::vector<Quaternion> a_rotation;
+  std::vector<float> a_flash;
+  std::vector<uint8_t> a_health;
+  bool a_processed_flag = false;
+
+  NodeSound<BoidID, 4> sound;
+
+  size_t flock_iteration = 0;
+  using FlockPriority = NodeNearestGroup<BoidID, 8>;
+  FlockPriority flock_priority;
+
+  std::vector<Vector3> chase_target_position;
+  std::vector<Vector3> chase_target_direction;
+  void collect_chase_targets();
+
+  Vector3 camera_position;
+  void collect_camera_position();
+
+  void _tick_audio();
+
+  void _reap_boids();
+
 public:
-  int add_boid(int type_index, Transform3D, Vector3 velocity, int health);
+  void _notification(int p_what);
+
+  // flock
+
+  void set_boid_flock(BoidFlockSpatialHash *v) {
+    if (!boid_flock)
+      boid_flock = v;
+    else
+      UtilityFunctions::push_warning("Flock is already set!");
+  }
+
+  BoidFlockSpatialHash *get_boid_flock() { return boid_flock; }
+
+  // boid type
+
+  void set_boid_type(Ref<BoidType> t) {
+    if (!boid_type.is_valid())
+      boid_type = t;
+    else
+      UtilityFunctions::push_warning("BoidType is already set!");
+  }
+
+  Ref<BoidType> get_boid_type() { return boid_type; };
+
+  // max boids
+
+  void set_max_boids(int v) {
+    if (!max_boids)
+      max_boids = v;
+    else
+      UtilityFunctions::push_warning("Max boids is already set!");
+  }
+
+  int get_max_boids() { return max_boids; }
+
+  // boid lifetime
+
+  int add_boid(Transform3D, Vector3 velocity, int health);
 
   void remove(int boid);
 
   void clear();
 
-  int raycast(Vector3 origin, Vector3 direction);
-  PackedInt32Array get_boids_in_near_radius(Vector3 position, float radius);
+  // physics
 
-private:
-  void _apply_types();
+  int raycast(Vector3 origin, Vector3 direction);
+
+  PackedInt32Array get_boids_in_near_radius(Vector3 position, float radius);
 
 protected:
   static void _bind_methods();
 
-public:
-  size_t boid_iteration_counter;
-  BoidArrays arrays;
-  BoidSound sound;
-  BoidNearest<16> process_nearest;
-
-  TypedArray<BoidType> types;
-  void set_types(TypedArray<BoidType> t);
-  TypedArray<BoidType> get_types() const { return types; }
-
-  int get_type_index(BoidType *type) const;
-
 private:
   void _compute_steering();
-  void _compute_transforms(double delta);
+  void _compute_boid_steering(const BoidType &type,
+                              BoidFlockSpatialHash::Type &flock,
+                              const BoidFlockSpatialHash::Type::Sums &sums,
+                              BoidFlockSpatialHash::Type::State state,
+                              BoidID boid);
 
-  void _tick_audio();
-  void _tick(double delta);
+  void _compute_transforms(double delta);
 
   std::vector<Vector3> _get_group_positions(const String &name);
   void _sum_avoidance_push();
@@ -61,25 +121,8 @@ public:
   BoidSim();
   ~BoidSim();
 
-  void _physics_process(double delta) override;
-  void _process(double delta) override;
-
   Ref<BoidState> get_state(int);
   void set_state(int, Ref<BoidState>);
-
-  int get_health(int boid) {
-    if (arrays.boid_is_valid(boid))
-      return arrays.health[boid];
-    return 0;
-  }
-
-  void set_health(int boid, int health) {
-    if (arrays.boid_is_valid(boid))
-      arrays.health[boid] = health;
-  }
-
-  Vector3 get_velocity(int boid);
-  void set_velocity(int boid, Vector3);
 
   void set_flash(int boid, double flash_time);
 };

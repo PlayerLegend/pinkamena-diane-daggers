@@ -1,10 +1,9 @@
 #include "BoidNearest.hpp"
-#include "BoidArrays.hpp"
 
 using namespace godot;
 
-template <std::size_t N>
-size_t BoidNearest<N>::find_destination(float new_distance) const {
+template <typename NodeID, std::size_t N>
+size_t NodeNearest<NodeID, N>::find_destination(float new_distance) const {
   size_t near = nearest;
   size_t far = wrap(near - 1);
 
@@ -21,7 +20,8 @@ size_t BoidNearest<N>::find_destination(float new_distance) const {
   return near;
 }
 
-template <std::size_t N> void BoidNearest<N>::shift_index(std::size_t pos) {
+template <typename NodeID, std::size_t N>
+void NodeNearest<NodeID, N>::shift_index(std::size_t pos) {
   size_t far = wrap(nearest - 1);
   size_t near = wrap(far - 1);
 
@@ -34,18 +34,31 @@ template <std::size_t N> void BoidNearest<N>::shift_index(std::size_t pos) {
   }
 }
 
-template <std::size_t N>
-void BoidNearest<N>::insert(BoidID new_id, float new_distance) {
+template <typename NodeID, std::size_t N> void NodeNearest<NodeID, N>::clear() {
+
+  for (size_t i = 0; i < N; i++) {
+    id[i] = NODE_NULL;
+    distance[i] = INFINITY;
+  }
+
+  nearest = 0;
+  count = 0;
+
+  node_set.clear();
+}
+
+template <typename NodeID, std::size_t N>
+void NodeNearest<NodeID, N>::insert(NodeID new_id, float new_distance) {
   size_t last = wrap(nearest - 1);
 
   if (distance[last] < new_distance)
     return;
 
-  if (boid_set.find(new_id) != boid_set.end())
+  if (node_set.find(new_id) != node_set.end())
     return;
 
   if (count == N)
-    boid_set.erase(id[last]);
+    node_set.erase(id[last]);
 
   if (new_distance < distance[nearest]) {
     nearest = wrap(nearest - 1);
@@ -58,99 +71,63 @@ void BoidNearest<N>::insert(BoidID new_id, float new_distance) {
     distance[dest] = new_distance;
   }
 
-  boid_set.insert(new_id);
+  node_set.insert(new_id);
 
   if (count < N)
     count++;
 }
 
-template <std::size_t N>
-void BoidNearest<N>::insert(const BoidArrays &arrays, Vector3 position,
-                            BoidID new_id) {
-  float distance2 = position.distance_squared_to(arrays.pos[new_id]);
-  insert(new_id, distance2);
-}
+// template <typename NodeID, std::size_t N>
+// std::size_t NodeNearest<NodeID, N>::count_within(float radius) {
+//   for (size_t i = 0; i < count; i++) {
 
-template <std::size_t N>
-void BoidNearest<N>::refresh(const BoidArrays &arrays, Vector3 position,
-                             uint8_t type_index) {
-  static std::vector<BoidID> ids;
+//     if (distance[wrap(nearest + i)] > radius)
+//       return i;
+//   }
 
-  ids.resize(0);
+//   return count;
+// }
 
-  for (int i = count - 1; i >= 0; i--) {
-    BoidID boid = get_boid(i);
-    if (arrays.boid_is_type_index(boid, type_index))
-      ids.push_back(boid);
-  }
+// template <std::size_t N>
+// void NodeNearest<N>::refresh(const NodeArrays &arrays, Vector3 position,
+//                              uint8_t type_index) {
+//   static std::vector<NodeID> ids;
 
-  clear();
+//   ids.resize(0);
 
-  for (auto i : ids)
-    insert(arrays, position, i);
-}
+//   for (int i = count - 1; i >= 0; i--) {
+//     NodeID node = get_node(i);
+//     if (arrays.node_is_type_index(node, type_index))
+//       ids.push_back(node);
+//   }
 
-static double nearest_distance2(const BoidArrays &arrays,
-                                const std::vector<BoidTarget> &targets,
-                                BoidID new_id) {
+//   clear();
 
-  float best = INFINITY;
+//   for (auto i : ids)
+//     insert(arrays, position, i);
+// }
 
-  const Vector3 &boid_pos = arrays.pos[new_id];
+// template <std::size_t N>
+// void NodeNearest<N>::refresh(const NodeArrays &arrays,
+//                              const std::vector<NodeTarget> &targets) {
+//   static std::vector<NodeID> ids;
 
-  for (const auto &target : targets) {
-    float dist2 = target.position.distance_squared_to(boid_pos);
-    if (dist2 < best)
-      best = dist2;
-  }
+//   ids.resize(0);
 
-  return best;
-}
+//   for (int i = count - 1; i >= 0; i--) {
+//     NodeID node = get_node(i);
+//     if (arrays.node_is_valid(node))
+//       ids.push_back(node);
+//   }
 
-template <std::size_t N>
-void BoidNearest<N>::refresh(const BoidArrays &arrays,
-                             const std::vector<BoidTarget> &targets) {
-  static std::vector<BoidID> ids;
+//   clear();
 
-  ids.resize(0);
-
-  for (int i = count - 1; i >= 0; i--) {
-    BoidID boid = get_boid(i);
-    if (arrays.boid_is_valid(boid))
-      ids.push_back(boid);
-  }
-
-  clear();
-
-  for (auto i : ids)
-    insert(i, nearest_distance2(arrays, targets, i));
-}
-
-template <std::size_t N>
-std::size_t BoidNearest<N>::count_within(float radius) {
-  for (size_t i = 0; i < count; i++) {
-
-    if (distance[wrap(nearest + i)] > radius)
-      return i;
-  }
-
-  return count;
-}
-
-template <std::size_t N> void BoidNearest<N>::clear() {
-
-  for (size_t i = 0; i < N; i++) {
-    id[i] = BOID_NULL;
-    distance[i] = INFINITY;
-  }
-
-  nearest = 0;
-  count = 0;
-
-  boid_set.clear();
-}
+//   for (auto i : ids)
+//     insert(i, nearest_distance2(arrays, targets, i));
+// }
 
 namespace godot {
-template class BoidNearest<16>;
-template class BoidNearest<4>;
+template class NodeNearest<uint16_t, 16>;
+template class NodeNearest<uint16_t, 8>;
+template class NodeNearest<uint16_t, 4>;
 } // namespace godot
