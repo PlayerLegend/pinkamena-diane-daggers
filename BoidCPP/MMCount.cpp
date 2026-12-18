@@ -120,6 +120,9 @@ void MultiMeshUser3D::_notification(int p_what) {
 
   case NOTIFICATION_READY:
     set_process(true);
+
+    if (get_process_priority() < 1)
+      set_process_priority(1);
     return;
   }
 }

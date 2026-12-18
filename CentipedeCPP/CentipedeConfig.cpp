@@ -19,15 +19,6 @@ void CentipedeConfig::_bind_methods() {
                             PROPERTY_HINT_RESOURCE_TYPE, "Mesh"),
                "set_mesh", "get_mesh");
 
-  // material
-  ClassDB::bind_method(D_METHOD("set_material", "material"),
-                       &CentipedeConfig::set_material);
-  ClassDB::bind_method(D_METHOD("get_material"),
-                       &CentipedeConfig::get_material);
-  ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "material",
-                            PROPERTY_HINT_RESOURCE_TYPE, "Material"),
-               "set_material", "get_material");
-
   // scene
   ClassDB::bind_method(D_METHOD("set_scene", "scene"),
                        &CentipedeConfig::set_scene);

@@ -6,7 +6,6 @@
 #include "BoidNearest.hpp"
 #include "BoidSound.hpp"
 #include "BoidType.hpp"
-#include "FlockingSum.hpp"
 
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
@@ -17,7 +16,6 @@ class BoidSim : public Node {
   GDCLASS(BoidSim, Node)
 
 private:
-  FlockingSum flocking_sum;
   uint32_t tick = 0;
   std::array<Vector3, MAX_BOIDS> avoid_push = {};
 

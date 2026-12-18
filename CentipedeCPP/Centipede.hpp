@@ -7,123 +7,114 @@
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/script.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
-#include <unordered_map>
 
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <vector>
 
 namespace godot {
-class Centipede : public Node3D {
-  GDCLASS(Centipede, Node3D)
+class CentipedeBase {
+  static constexpr size_t RECENT_WINDOW = 4;
 
-  static constexpr int RECENT_WINDOW = 4;
+  Vector3 animation_lastpos = Vector3{};
+  double interp_fac = 0;
+  double animation_time = 0;
+  double travel_frac = 0;
+  int head_index = 0;
 
-  struct PathTarget {
+public:
+  struct PathNode {
     Vector3 position = Vector3{};
     Quaternion rotation = Quaternion{0, 0, 0, 1};
-    Transform3D lerp(const PathTarget &other, double fac) const;
+    Transform3D lerp(const PathNode &other, double fac) const {
+      Vector3 pos = position.lerp(other.position, fac);
+      Quaternion rot = rotation.slerp(other.rotation, fac);
+      return Transform3D(Basis(rot), pos);
+    }
   };
 
-  float animation_distance = 20.0;
-  float animation_time = 0;
-  Vector3 animation_lastpos = Vector3{};
+private:
+  template <typename T> class Ring {
 
-  class TargetRing {
-    std::vector<PathTarget> data;
+  private:
+    std::vector<T> data;
 
   public:
-    void initialize(size_t n, const PathTarget &fill) { data.assign(n, fill); }
+    void assign(size_t n, const T &fill) { data.assign(n, fill); }
     size_t size() const { return data.size(); }
-    size_t wrap(int64_t n) const {
-      const int64_t s = (int64_t)data.size();
+    size_t wrap(size_t n) const {
+      const size_t s = (size_t)data.size();
       return ((n % s) + s) % s;
     }
 
-    PathTarget &operator[](int64_t n) { return data[wrap(n)]; }
-    int64_t advance_index(int64_t n) { return wrap(n - 1); }
+    T &operator[](size_t n) { return data[wrap(n)]; }
   };
 
-  PackedVector3Array recent_positions;
-  PackedVector4Array recent_rotations;
+  Ring<PathNode> path;
 
-  void send_recent(size_t);
-  void receive_recent();
-
-  TypedArray<CentipedeConfig> config;
-
-  TargetRing targets;
-
+public:
+  double animation_distance = 20.0;
   double segment_spacing = 1.0;
-  int head_advance_count = 0;
 
-  Node *instantiate_global_class(const StringName &p_class_name);
+  PathNode &operator[](size_t n) { return path[n]; }
+
+  void advance(const Transform3D &xform);
+
+  Transform3D get_segment_transform(size_t i) {
+    size_t prev = i + head_index;
+    size_t next = prev + 1;
+    return path[next].lerp(path[prev], interp_fac);
+  }
+
+  double get_animation_time(int i) const {
+    double result = animation_time - (segment_spacing / animation_distance) * i;
+    result -= std::floor(result);
+    return result;
+  };
+
+  void initialize(size_t n, const Transform3D &xform) {
+    path.assign(n + 1 + RECENT_WINDOW,
+                PathNode{xform.origin, xform.basis.get_rotation_quaternion()});
+  }
+};
+
+class Centipede : public Node3D {
+  GDCLASS(Centipede, Node3D)
+
+  CentipedeBase path;
+
+  std::vector<Ref<MultiMeshCount>> segment_multimeshes;
+
   void setup_multiplayer();
   void advance_targets();
   void advance_children();
+  void set_children_visuals();
   void setup_arrays();
 
   void set_mmi_transforms();
 
-public:
-  int head_index = 0;
-  void advance();
+  TypedArray<CentipedeConfig> config;
+
+  void setup_config();
+
+protected:
+  static void _bind_methods();
 
 public:
-  void set_recent_positions(const PackedVector3Array &v) {
-    recent_positions = v;
-  }
-  PackedVector3Array get_recent_positions() const { return recent_positions; }
-  void set_recent_rotations(const PackedVector4Array &v) {
-    recent_rotations = v;
-  }
-  PackedVector4Array get_recent_rotations() const { return recent_rotations; }
-  void set_head_index(int v) { head_index = v; }
-  int get_head_index() const { return head_index; }
-
+  void _notification(int p_what);
   void set_segment_spacing(double v) {
     if (!(v > 0.0) || !std::isfinite(v)) {
       ERR_PRINT("Centipede: segment_spacing must be > 0 and finite.");
       return;
     }
-    segment_spacing = v;
+    path.segment_spacing = v;
   }
 
-  double get_segment_spacing() const { return segment_spacing; }
+  double get_segment_spacing() const { return path.segment_spacing; }
 
-  void ready();
+  double get_animation_time(int i) const { return path.get_animation_time(i); };
 
-protected:
-  static void _bind_methods();
+  void set_config(const TypedArray<CentipedeConfig> &val) { config = val; }
 
-  struct MMIRef {
-    int count = 0;
-    Ref<MultiMesh> multimesh;
-
-    void set_transform(const Transform3D &t, float time) {
-      size_t i = count++;
-
-      Color custom = {time, 0, 0, 0};
-      multimesh->set_instance_transform(i, t);
-      multimesh->set_instance_custom_data(i, custom);
-    }
-
-    void finish_frame() {
-      multimesh->set_visible_instance_count(count);
-      count = 0;
-    }
-  };
-
-  std::unordered_map<uint64_t, MMIRef> mesh_mmi;
-  std::unordered_map<uint64_t, MMIRef *> node_mmi;
-
-public:
-#define PROP(T, N)                                                             \
-  void set_##N(T v) { N = v; }                                                 \
-  T get_##N() const { return N; }
-
-  PROP(TypedArray<CentipedeConfig>, config)
-
-#undef PROP
+  TypedArray<CentipedeConfig> get_config() { return config; }
 };
-
 } // namespace godot

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../BoidCPP/MultiMeshCount.hpp"
+
 #include <godot_cpp/classes/material.hpp>
 #include <godot_cpp/classes/mesh.hpp>
 #include <godot_cpp/classes/node3d.hpp>
@@ -16,8 +18,7 @@ class CentipedeConfig : public Resource {
 
 public:
   int count;
-  Ref<Mesh> mesh;
-  Ref<Material> material;
+  Ref<MultiMeshCount> mesh;
   Ref<PackedScene> scene;
 
 #define PROP(T, N)                                                             \
@@ -26,7 +27,6 @@ public:
 
   PROP(int, count)
   PROP(Ref<Mesh>, mesh)
-  PROP(Ref<Material>, material)
   PROP(Ref<PackedScene>, scene)
 
 #undef PROP
