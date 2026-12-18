@@ -34,6 +34,8 @@ private:
 
   static_assert(ARRAY_X * ARRAY_Y * ARRAY_Z <= CELL_NULL);
 
+  static_assert(std::is_unsigned_v<NodeID>);
+
   struct CellLink {
     NodeID prev = NODE_NULL;
     NodeID next = NODE_NULL;
