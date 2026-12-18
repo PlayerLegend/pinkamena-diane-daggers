@@ -4,13 +4,13 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <godot_cpp/variant/utility_functions.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 #include <vector>
 
 namespace godot {
 
-template <typename NodeIDType, size_t _MAX_NODES, size_t ARRAY_X,
-          size_t ARRAY_Y, size_t ARRAY_Z>
+template <typename NodeIDType, size_t ARRAY_X, size_t ARRAY_Y, size_t ARRAY_Z>
 class SpatialHash {
 public:
   using NodeID = NodeIDType;
@@ -19,7 +19,6 @@ public:
 
   static constexpr NodeID NODE_NULL = -1;
   static constexpr CellIndex CELL_NULL = -1;
-  static constexpr size_t MAX_NODES = _MAX_NODES;
 
 private:
   float node_size_max = 1.0;
@@ -34,7 +33,6 @@ private:
   static_assert((ARRAY_Z & (ARRAY_Z - 1)) == 0, "ARRAY_Z must be a power of 2");
 
   static_assert(ARRAY_X * ARRAY_Y * ARRAY_Z <= CELL_NULL);
-  static_assert(MAX_NODES <= NODE_NULL);
 
   struct CellLink {
     NodeID prev = NODE_NULL;
@@ -49,7 +47,7 @@ private:
 
   CellIndex fresh = 0;
 
-  std::array<CellLink, MAX_NODES> a_links;
+  std::vector<CellLink> a_links;
   std::array<Cell, ARRAY_X * ARRAY_Y * ARRAY_Z> a_cells;
 
   void increment_fresh() {
@@ -105,7 +103,7 @@ private:
     cell.fresh = fresh;
 
     NodeID node = cell.head;
-    while (node < MAX_NODES) {
+    while (node < a_links.size()) {
       out.push_back(node);
       node = a_links[node].next;
     }
@@ -203,7 +201,7 @@ public:
   }
 
   void insert(NodeID node, const Vector3 &pos) {
-    if (node >= MAX_NODES)
+    if (node >= a_links.size())
       return;
 
     CellCoords coords(pos, cell_size);
@@ -219,7 +217,7 @@ public:
 
     Cell &cell = a_cells[cell_index];
 
-    if (cell.head < MAX_NODES)
+    if (cell.head < a_links.size())
       a_links[cell.head].prev = node;
 
     link.next = cell.head;
@@ -230,15 +228,15 @@ public:
 
   void unlink(NodeID id) {
 
-    if (id >= MAX_NODES)
+    if (id >= a_links.size())
       return;
 
     CellLink &link = a_links[id];
 
-    if (link.prev < MAX_NODES)
+    if (link.prev < a_links.size())
       a_links[link.prev].next = link.next;
 
-    if (link.next < MAX_NODES)
+    if (link.next < a_links.size())
       a_links[link.next].prev = link.prev;
 
     if (link.cell_index != CELL_NULL) {
@@ -253,10 +251,25 @@ public:
   }
 
   bool is_linked(NodeID id) {
-    if (id >= MAX_NODES)
+    if (id >= a_links.size())
       return false;
 
     return a_links[id].cell != CELL_NULL;
+  }
+
+  void resize(NodeID size) {
+
+    if (size >= NODE_NULL) {
+      UtilityFunctions::push_error("Bad resize request for SpatialHash ", size);
+      return;
+    }
+
+    if (size < a_links.size()) {
+      for (size_t i = size, max = a_links.size(); i < max; i++)
+        unlink(i);
+    }
+
+    a_links.resize(size);
   }
 
   void set_node_size_max(float val) {
