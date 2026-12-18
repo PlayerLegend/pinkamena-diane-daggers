@@ -254,7 +254,7 @@ public:
     if (id >= a_links.size())
       return false;
 
-    return a_links[id].cell != CELL_NULL;
+    return a_links[id].cell_index != CELL_NULL;
   }
 
   void resize(NodeID size) {
