@@ -6,6 +6,7 @@
 #include "BoidState.hpp"
 #include "BoidType.hpp"
 
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
@@ -68,7 +69,7 @@ public:
   // flock
 
   void set_boid_flock(BoidFlockSpatialHash *v) {
-    if (!boid_flock)
+    if (!boid_flock || Engine::get_singleton()->is_editor_hint())
       boid_flock = v;
     else
       UtilityFunctions::push_warning("Flock is already set!");
@@ -79,7 +80,7 @@ public:
   // boid type
 
   void set_boid_type(Ref<BoidType> t) {
-    if (!boid_type.is_valid())
+    if (!boid_type.is_valid() || Engine::get_singleton()->is_editor_hint())
       boid_type = t;
     else
       UtilityFunctions::push_warning("BoidType is already set!");
@@ -90,7 +91,7 @@ public:
   // max boids
 
   void set_max_boids(int v) {
-    if (!max_boids)
+    if (!max_boids || Engine::get_singleton()->is_editor_hint())
       max_boids = v;
     else
       UtilityFunctions::push_warning("Max boids is already set!");

@@ -86,8 +86,12 @@ omni_range = 5.735613
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Background" unique_id=2113383334]
 environment = SubResource("Environment_eqvia")
 
-[node name="BoidSim" type="BoidSim" parent="Background" unique_id=1336877118]
-types = Array[BoidType]([ExtResource("7_eqvia")])
+[node name="BoidSim" type="BoidSim" parent="Background" unique_id=1336877118 node_paths=PackedStringArray("boid_flock")]
+boid_flock = NodePath("../BoidFlock")
+boid_type = ExtResource("7_eqvia")
+max_boids = 1000
+
+[node name="BoidFlock" type="BoidFlockSpatialHash" parent="Background" unique_id=229389076]
 
 [connection signal="pressed" from="VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="net_connect" from="VBoxContainer/Network" to="." method="_on_network_net_connect"]

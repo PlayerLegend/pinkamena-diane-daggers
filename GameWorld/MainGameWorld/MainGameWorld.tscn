@@ -22,12 +22,12 @@
 [ext_resource type="MultiMeshCount" uid="uid://ck1mop8enjwij" path="res://MultiMeshes/GibBall1.tres" id="17_bdtl4"]
 [ext_resource type="AudioStream" uid="uid://d1nrtpur1up5r" path="res://Sounds/balloon-pop.wav" id="18_ui7xa"]
 [ext_resource type="BoidType" uid="uid://vfs5uauflrmo" path="res://BoidTypes/Skull1Type.tres" id="19_4phr6"]
-[ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="20_e3ypn"]
-[ext_resource type="BoidType" uid="uid://cvagjti2y45cp" path="res://BoidTypes/Skull3Type.tres" id="21_15qal"]
 [ext_resource type="Script" uid="uid://ctie8h6204yyg" path="res://GameWorld/MainGameWorld/boid_sim.gd" id="22_4phr6"]
-[ext_resource type="BoidType" uid="uid://ct878q2nkgsqn" path="res://Skulls/Skull4/Skull4Type.tres" id="23_j3mr2"]
 [ext_resource type="ArrayMesh" uid="uid://c4quj1y4xe0av" path="res://Xtal/XtalMesh.res" id="25_4b1ax"]
+[ext_resource type="BoidType" uid="uid://cawou1u2hgk6o" path="res://BoidTypes/Skull2Type.tres" id="26_5c03m"]
+[ext_resource type="BoidType" uid="uid://cvagjti2y45cp" path="res://BoidTypes/Skull3Type.tres" id="27_ui7xa"]
 [ext_resource type="ArrayMesh" uid="uid://bcquvf7b3vpxg" path="res://Spiders/Spiderling/Spiderling.res" id="28_5c03m"]
+[ext_resource type="BoidType" uid="uid://ct878q2nkgsqn" path="res://Skulls/Skull4/Skull4Type.tres" id="28_bdtl4"]
 
 [sub_resource type="Environment" id="Environment_0lili"]
 background_mode = 1
@@ -42,7 +42,7 @@ mesh = ExtResource("25_4b1ax")
 [node name="MainGameWorld" type="Node3D" unique_id=1209546168 node_paths=PackedStringArray("arena", "boid_sim")]
 script = ExtResource("1_lc3mr")
 arena = NodePath("Arena")
-boid_sim = NodePath("BoidSim")
+boid_sim = NodePath("Skull1Sim")
 menu_world = ExtResource("2_u6lad")
 player_light = true
 metadata/_custom_type_script = "uid://4pbiob3hlex8"
@@ -65,7 +65,7 @@ spawn_parent = NodePath("../ActorsManager")
 [node name="AfterimageSpawner" type="Node3D" parent="." unique_id=901342506 node_paths=PackedStringArray("spiderling_sim", "boid_sim")]
 script = ExtResource("6_tg2wk")
 spiderling_sim = NodePath("../SpiderlingSim")
-boid_sim = NodePath("../BoidSim")
+boid_sim = NodePath("../Skull1Sim")
 afterimage_material = ExtResource("9_15qal")
 
 [node name="StaticMeshManager" parent="." unique_id=1745606803 instance=ExtResource("7_4hsto")]
@@ -74,7 +74,7 @@ afterimage_material = ExtResource("9_15qal")
 script = ExtResource("8_l5122")
 static_mesh_manager = NodePath("../StaticMeshManager")
 decal_canvas = NodePath("../DecalCanvas")
-boid_sim = NodePath("../BoidSim")
+boid_sim = NodePath("../Skull1Sim")
 xtal_pickup_scene = ExtResource("12_ebbfy")
 confetti_scene = ExtResource("16_bdtl4")
 xtal_pickup_sim = NodePath("../XtalPickupSim")
@@ -98,7 +98,7 @@ environment = SubResource("Environment_0lili")
 [node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim", "spider_egg_spatial_hash", "arena", "spiderling_sim", "decal_canvas")]
 spawn_path = NodePath(".")
 script = ExtResource("12_se08m")
-boid_sim = NodePath("../BoidSim")
+boid_sim = NodePath("../Skull1Sim")
 spider_egg_spatial_hash = NodePath("../SpiderEggSpatialHash")
 arena = NodePath("../Arena")
 spiderling_sim = NodePath("../SpiderlingSim")
@@ -113,13 +113,9 @@ metadata/_custom_type_script = "uid://blxd2e2temnsn"
 
 [node name="ProjectileParent" type="Node3D" parent="." unique_id=291182081 node_paths=PackedStringArray("boid_sim", "spiderling_sim", "afterimage_spawner")]
 script = ExtResource("15_qbr1c")
-boid_sim = NodePath("../BoidSim")
+boid_sim = NodePath("../Skull1Sim")
 spiderling_sim = NodePath("../SpiderlingSim")
 afterimage_spawner = NodePath("../AfterimageSpawner")
-
-[node name="BoidSim" type="BoidSim" parent="." unique_id=1000670076]
-types = Array[BoidType]([ExtResource("19_4phr6"), ExtResource("20_e3ypn"), ExtResource("21_15qal"), ExtResource("23_j3mr2")])
-script = ExtResource("22_4phr6")
 
 [node name="SpiderEggSpatialHash" type="SpatialHashPlaneNode3D" parent="." unique_id=2121210205]
 node_size = 2.0
@@ -131,5 +127,31 @@ multimesh = SubResource("MultiMesh_05kfe")
 
 [node name="XtalPickupSim" type="XtalPickupSim" parent="." unique_id=1441191725]
 multimesh = SubResource("MultiMesh_1uxq8")
+
+[node name="BoidFlock" type="BoidFlockSpatialHash" parent="." unique_id=122772374]
+
+[node name="Skull1Sim" type="BoidSim" parent="." unique_id=1000670076 node_paths=PackedStringArray("boid_flock")]
+boid_flock = NodePath("../BoidFlock")
+boid_type = ExtResource("19_4phr6")
+max_boids = 2000
+script = ExtResource("22_4phr6")
+
+[node name="Skull2Sim" type="BoidSim" parent="." unique_id=1630647628 node_paths=PackedStringArray("boid_flock")]
+boid_flock = NodePath("../BoidFlock")
+boid_type = ExtResource("26_5c03m")
+max_boids = 300
+script = ExtResource("22_4phr6")
+
+[node name="Skull3Sim" type="BoidSim" parent="." unique_id=2127354558 node_paths=PackedStringArray("boid_flock")]
+boid_flock = NodePath("../BoidFlock")
+boid_type = ExtResource("27_ui7xa")
+max_boids = 100
+script = ExtResource("22_4phr6")
+
+[node name="Skull4Sim" type="BoidSim" parent="." unique_id=1306874682 node_paths=PackedStringArray("boid_flock")]
+boid_flock = NodePath("../BoidFlock")
+boid_type = ExtResource("28_bdtl4")
+max_boids = 100
+script = ExtResource("22_4phr6")
 
 [connection signal="child_entered_tree" from="ProjectileParent" to="." method="_on_projectile_parent_child_entered_tree"]
