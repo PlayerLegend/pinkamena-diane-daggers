@@ -2,13 +2,13 @@
 
 #include "BoidNearest.hpp"
 #include "BoidSound.hpp"
-#include "SpatialHash.hpp"
-#include <godot_cpp/classes/camera3d.hpp>
-// #include "BoidSpatialHash.hpp"
 #include "BoidState.hpp"
 #include "BoidType.hpp"
+#include "SpatialHash.hpp"
+#include <godot_cpp/classes/camera3d.hpp>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/classes/viewport.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
@@ -206,9 +206,6 @@ public:
   }
 
   void erase(EraseMove m) {
-    if (!flock.erase(m))
-      return;
-
     steering[m.to] = steering[m.from];
     processed[m.to] = processed[m.from];
     rotation[m.to] = rotation[m.from];
@@ -262,6 +259,23 @@ public:
   };
 };
 
+class PhysicsInterpolation {
+
+  std::vector<Vector3> position;
+  std::vector<Quaternion> rotation;
+
+public:
+  PhysicsInterpolation(size_t s) {
+    position.resize(s);
+    rotation.resize(s);
+  }
+
+  void erase(EraseMove m) {
+    position[m.to] = position[m.from];
+    rotation[m.to] = rotation[m.from];
+  }
+};
+
 class Physics {
   FlockArrays &arrays;
 
@@ -311,31 +325,122 @@ public:
   Allocator(const TypeArrays &a) : type(a.type), max(a.size) {}
 };
 
+class Reaper {
+  godot::Node *parent;
+  Allocator &allocator;
+  FlockArrays &flock;
+  TypeArrays &type_arrays;
+  PhysicsInterpolation &physics_interpolation;
+
+  void signal();
+
+public:
+  Reaper(godot::Node *p, Allocator &alloc, FlockArrays &f, TypeArrays &t,
+         PhysicsInterpolation &phys)
+      : parent(p), allocator(alloc), flock(f), type_arrays(t),
+        physics_interpolation(phys) {}
+
+  void reap() {
+    signal();
+
+    while (true) {
+      EraseMove move = allocator.reap();
+      if (!move.is_valid())
+        return;
+
+      if (!flock.erase(move))
+        return;
+
+      type_arrays.erase(move);
+      physics_interpolation.erase(move);
+    }
+  }
+};
+
+class ChaseTargets {
+  using Camera3D = godot::Camera3D;
+  using Node = godot::Node;
+  Node *parent;
+
+  static const Camera3D *find_camera(Node *node) {
+    if (!node)
+      return nullptr;
+
+    if (Camera3D *cam = godot::Object::cast_to<Camera3D>(node))
+      return cam;
+
+    for (int i = 0; i < node->get_child_count(); i++)
+      if (const Camera3D *cam = find_camera(node->get_child(i)))
+        return cam;
+
+    return nullptr;
+  }
+
+  static Vector3 get_camera_forward(Node *p_node) {
+    const godot::Camera3D *cam = find_camera(p_node);
+    if (!cam)
+      return Vector3{};
+
+    return -cam->get_global_transform().basis.get_column(2);
+  }
+
+public:
+  std::vector<Vector3> position;
+  std::vector<Vector3> direction;
+
+  void update() {
+    position.clear();
+    direction.clear();
+
+    for (auto node : parent->get_tree()->get_nodes_in_group("chase_targets")) {
+      godot::Node3D *node_3d = godot::Object::cast_to<godot::Node3D>(node);
+
+      if (node_3d) {
+        position.push_back(node_3d->get_global_position());
+        direction.push_back(get_camera_forward(node_3d));
+      }
+    }
+  }
+
+  const Vector3 *get_position(size_t i) const {
+    if (i < position.size())
+      return &position[i];
+    return nullptr;
+  }
+
+  const Vector3 *get_direction(size_t i) const {
+    if (i < direction.size())
+      return &direction[i];
+    return nullptr;
+  }
+
+  ChaseTargets(godot::Node *p) : parent(p) {}
+};
+
 class Priority {
   const TypeArrays &arrays;
   const Allocator &allocator;
-  const std::vector<Vector3> &group;
+  const ChaseTargets &targets;
   nearest::NodeNearestGroup<NodeID, 16> nearest;
   size_t nearest_target = 0;
 
 public:
   void insert(NodeID node) {
     const Vector3 *near =
-        nearest.insert(group, node, arrays.get_position(node));
+        nearest.insert(targets.position, node, arrays.get_position(node));
 
     if (near)
-      nearest_target = near - group.data();
+      nearest_target = near - targets.position.data();
     else
       nearest_target = -1;
   }
 
   void refresh() {
-    nearest.refresh(group, arrays.get_positions(), allocator.size());
+    nearest.refresh(targets.position, arrays.get_positions(), allocator.size());
   }
 
-  Priority(const TypeArrays &arr, const Allocator &alloc,
-           const std::vector<Vector3> &g)
-      : arrays(arr), allocator(alloc), group(g) {}
+  Priority(const TypeArrays &arr, const Allocator &alloc, const ChaseTargets &t)
+      : arrays(arr), allocator(alloc), targets(t) {}
 
   size_t size() { return nearest.size(); }
   NodeID get_node(size_t i) const { return nearest.get_node(i); }
@@ -353,11 +458,11 @@ class ProcessQueue {
 
   TypeArrays &arrays;
   Allocator &allocator;
-  Priority &priority;
+  Priority priority;
 
 public:
-  ProcessQueue(TypeArrays &arr, Allocator &alloc, Priority &p)
-      : arrays(arr), allocator(alloc), priority(p) {}
+  ProcessQueue(TypeArrays &arr, Allocator &alloc, const ChaseTargets &targets)
+      : arrays(arr), allocator(alloc), priority(arr, alloc, targets) {}
 
   void start_frame() {
     priority.refresh();
@@ -435,23 +540,21 @@ public:
 };
 
 class BoidProcessSlow {
+  BoidType &type;
   TypeArrays &arrays;
   ProcessQueue queue;
   Sound &sound;
-
-  const std::vector<Vector3> &chase_target_position;
-  const std::vector<Vector3> &chase_target_direction;
+  ChaseTargets &targets;
 
   const Allocator &allocator;
 
-  BoidProcessSlow(TypeArrays &arr, Allocator &alloc, Priority &p, Sound &s,
-                  const std::vector<Vector3> &chase_pos,
-                  const std::vector<Vector3> &chase_dir)
-      : arrays(arr), queue(arr, alloc, p), sound(s), allocator(alloc),
-        chase_target_position(chase_pos), chase_target_direction(chase_dir) {}
+public:
+  BoidProcessSlow(BoidType &t, TypeArrays &arr, Allocator &alloc, Sound &s,
+                  ChaseTargets &targ)
+      : type(t), arrays(arr), queue(arr, alloc, targ), sound(s),
+        allocator(alloc), targets(targ) {}
 
-  void tick(BoidType &type) {
-    sound.start_frame();
+  void tick() {
 
     while (true) {
       NodeID node = queue.next();
@@ -463,17 +566,40 @@ class BoidProcessSlow {
 
       size_t nearest = queue.get_nearest_target();
 
-      if (nearest < chase_target_position.size() &&
-          nearest < chase_target_direction.size()) {
-
-        arrays.set_steering(
-            node,
-            compute_steering(arrays, type, &chase_target_position[nearest],
-                             &chase_target_direction[nearest], node));
-      } else
-        arrays.set_steering(
-            node, compute_steering(arrays, type, nullptr, nullptr, node));
+      arrays.set_steering(
+          node, compute_steering(arrays, type, targets.get_position(nearest),
+                                 targets.get_direction(nearest), node));
     }
+  }
+};
+
+class BoidSimType {
+  BoidType &type;
+  TypeArrays arrays;
+  PhysicsInterpolation physics_interpolation;
+  Allocator allocator;
+  Reaper reaper;
+  ChaseTargets targets;
+  Sound sound;
+  BoidProcessSlow slow;
+
+public:
+  BoidSimType(godot::Node *parent, BoidType &t, FlockArrays &flock)
+      : type(t), arrays(flock, t.max_count), physics_interpolation(t.max_count),
+        allocator(arrays),
+        reaper(parent, allocator, flock, arrays, physics_interpolation),
+        targets(parent), sound(arrays, allocator, parent),
+        slow(t, arrays, allocator, sound, targets) {}
+
+  void physics_tick() {
+
+    reaper.reap();
+
+    sound.start_frame();
+
+    targets.update();
+
+    slow.tick();
 
     sound.finish_frame();
   }
