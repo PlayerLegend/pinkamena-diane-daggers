@@ -7,7 +7,7 @@ using namespace godot;
   ClassDB::bind_method(D_METHOD("get_" #N), &BoidState::get_##N);              \
   ADD_PROPERTY(PropertyInfo(__VA_ARGS__), "set_" #N, "get_" #N);
 
-void BoidState::_bind_methods() {
+void BoidSim::BoidState::_bind_methods() {
   BIND_BOID_PROP(type, Variant::OBJECT, "type", PROPERTY_HINT_RESOURCE_TYPE,
                  "BoidType")
   BIND_BOID_PROP(health, Variant::INT, "health")

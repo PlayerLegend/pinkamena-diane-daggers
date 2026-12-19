@@ -7,15 +7,15 @@
 
 #include "MultiMeshCount.hpp"
 
-namespace godot {
-class BoidType : public Resource {
+namespace BoidSim {
+class BoidType : public godot::Resource {
   GDCLASS(BoidType, Resource)
 
 public:
   int id = -1;
 
-  Ref<MultiMeshCount> mesh;
-  Ref<AudioStream> idle_sound;
+  godot::Ref<godot::MultiMeshCount> mesh;
+  godot::Ref<godot::AudioStream> idle_sound;
   int health = 1;
   float max_speed = 10;
   float min_speed = 4.0;
@@ -53,8 +53,8 @@ public:
   void set_##N(T v) { N = v; }                                                 \
   T get_##N() const { return N; }
 
-  BOID_PROP(Ref<MultiMeshCount>, mesh)
-  BOID_PROP(Ref<AudioStream>, idle_sound)
+  BOID_PROP(godot::Ref<godot::MultiMeshCount>, mesh)
+  BOID_PROP(godot::Ref<godot::AudioStream>, idle_sound)
   BOID_PROP(int, id)
   BOID_PROP(int, health)
   BOID_PROP(float, max_speed)
@@ -81,4 +81,4 @@ public:
 
 #undef BOID_PROP
 };
-} // namespace godot
+} // namespace BoidSim

@@ -2,116 +2,511 @@
 
 #include "BoidNearest.hpp"
 #include "BoidSound.hpp"
-#include "BoidSpatialHash.hpp"
+#include "SpatialHash.hpp"
+#include <godot_cpp/classes/camera3d.hpp>
+// #include "BoidSpatialHash.hpp"
 #include "BoidState.hpp"
 #include "BoidType.hpp"
-
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/classes/viewport.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
-namespace godot {
-class BoidSim : public Node {
-  GDCLASS(BoidSim, Node)
+namespace BoidSim {
+
+static constexpr float BOID_NEIGHBOR_RADIUS = 3.0;
+static constexpr float BOID_NEIGHBOR_RADIUS_SQUARED =
+    BOID_NEIGHBOR_RADIUS * BOID_NEIGHBOR_RADIUS;
+static constexpr float BOID_SEPARATION = 1.0;
+static constexpr float BOID_SEPARATION_SQUARED =
+    BOID_SEPARATION * BOID_SEPARATION;
+
+static constexpr float BOID_AVOIDANCE_RADIUS = 3.0;
+static constexpr float BOID_AVOIDANCE_RADIUS_SQUARED =
+    BOID_AVOIDANCE_RADIUS * BOID_AVOIDANCE_RADIUS;
+
+using NodeID = uint16_t;
+static constexpr NodeID NODE_NULL = -1;
+
+using TypeID = uint8_t;
+static constexpr TypeID TYPE_MAX = -1;
+using Vector3 = godot::Vector3;
+using Quaternion = godot::Quaternion;
+
+struct EraseMove {
+  TypeID type;
+  NodeID to = NODE_NULL;
+  NodeID from = NODE_NULL;
+
+  bool is_valid() { return to != NODE_NULL && from != NODE_NULL; }
+};
+
+class FlockArrays {
+  using SpatialHash = godot::SpatialHash<NodeID, 32, 8, 32>;
+  SpatialHash spatial_hash;
+
+  std::vector<size_t> type_begin;
+
+  size_t allocated = 0;
+
+public:
+  std::vector<Vector3> position;
+  std::vector<Vector3> velocity;
+  std::vector<Vector3> avoid_dir;
+
+  FlockArrays() { spatial_hash.set_node_size_max(BOID_NEIGHBOR_RADIUS); }
+
+  TypeID push_type(size_t size) {
+
+    if (type_begin.size() == TYPE_MAX)
+      return TYPE_MAX;
+
+    TypeID result = type_begin.size();
+    type_begin.push_back(allocated);
+    allocated += size;
+
+    position.resize(allocated);
+    velocity.resize(allocated);
+    avoid_dir.resize(allocated);
+
+    return result;
+  }
+
+  bool type_is_valid(size_t t) const { return t < type_begin.size(); }
+
+  bool node_is_valid(NodeID n) const { return n < allocated; }
+
+  NodeID to_global(TypeID t, NodeID n) const {
+    if (!type_is_valid(t))
+      return NODE_NULL;
+
+    n += type_begin[t];
+
+    if (!node_is_valid(n))
+      return NODE_NULL;
+
+    return n;
+  }
+
+  bool erase(EraseMove m) {
+
+    if (!type_is_valid(m.type))
+      return false;
+
+    size_t to = m.to + type_begin[m.type];
+    size_t from = m.from + type_begin[m.type];
+
+    if (!node_is_valid(to) || !node_is_valid(from))
+      return false;
+
+    if (to != from) {
+      spatial_hash.insert(to, position[from]);
+      position[to] = position[from];
+      velocity[to] = velocity[from];
+      avoid_dir[to] = avoid_dir[from];
+    }
+
+    spatial_hash.unlink(from);
+
+    return true;
+  }
+
+  const Vector3 *get_positions(TypeID type) {
+    if (!type_is_valid(type))
+      return nullptr;
+    return position.data() + type_begin[type];
+  }
+
+  const Vector3 &get_position(TypeID type, NodeID node) const {
+
+    node = to_global(type, node);
+
+    static Vector3 dummy;
+
+    if (!node_is_valid(node))
+      return dummy;
+
+    return position[node];
+  }
+
+  struct ConstRef {
+    const Vector3 &position;
+    const Vector3 &velocity;
+    const Vector3 &avoid;
+
+    ConstRef(FlockArrays &f, TypeID type, NodeID node, NodeID global)
+        : position(f.position[global]), velocity(f.velocity[global]),
+          avoid(f.avoid_dir[global]) {}
+
+  public:
+    ConstRef(FlockArrays &f, TypeID type, NodeID node)
+        : ConstRef(f, type, node, f.to_global(type, node)) {}
+  };
+
+  void get_nearby(std::vector<NodeID> &ids, const Vector3 &pos, float radius) {
+    ids.clear();
+
+    static std::vector<NodeID> ids_all;
+
+    spatial_hash.lookup_area(ids_all, pos);
+
+    float r2 = radius * radius;
+
+    for (NodeID id : ids_all) {
+
+      if (pos.distance_squared_to(position[id]) < r2)
+        ids.push_back(id);
+    }
+  }
+
+  void get_neighbors(std::vector<NodeID> &ids, NodeID node) {
+
+    ids.clear();
+
+    if (!node_is_valid(node))
+      return;
+
+    static std::vector<NodeID> ids_all;
+
+    const Vector3 &pos = position[node];
+
+    spatial_hash.lookup_area(ids_all, pos);
+
+    for (NodeID id : ids_all) {
+      if (id == node)
+        continue;
+
+      if (pos.distance_squared_to(position[id]) < BOID_NEIGHBOR_RADIUS_SQUARED)
+        ids.push_back(id);
+    }
+  }
+};
+
+class TypeArrays {
+  FlockArrays &flock;
+
+  std::vector<Vector3> steering;
+  std::vector<bool> processed;
+  std::vector<Quaternion> rotation;
+  std::vector<float> flash;
+  std::vector<uint8_t> health;
+
+public:
+  const size_t size;
+  const TypeID type;
+
+  TypeArrays(FlockArrays &f, size_t s)
+      : flock(f), size(s), type(f.push_type(size)) {
+    steering.resize(s);
+    processed.resize(s);
+    rotation.resize(s);
+    flash.resize(s);
+    health.resize(s);
+  }
+
+  void erase(EraseMove m) {
+    if (!flock.erase(m))
+      return;
+
+    steering[m.to] = steering[m.from];
+    processed[m.to] = processed[m.from];
+    rotation[m.to] = rotation[m.from];
+    flash[m.to] = flash[m.from];
+    health[m.to] = health[m.from];
+  }
+
+  const Vector3 &get_position(NodeID node) const {
+    return flock.get_position(type, node);
+  }
+
+  const Vector3 *get_positions() const { return flock.get_positions(type); }
+
+  void set_processed(NodeID node, bool val) { processed[node] = val; }
+  bool get_processed(NodeID node) { return processed[node]; }
+
+  struct FlockConstRef : public FlockArrays::ConstRef {
+    FlockConstRef(const TypeArrays &a, NodeID node)
+        : ConstRef(a.flock, a.type, node) {}
+  };
+
+  void set_steering(NodeID node, const Vector3 &val) { steering[node] = val; }
+
+  struct LocalSums {
+    Vector3 dir_to_centroid = Vector3{};
+    Vector3 velocity = Vector3{};
+
+    LocalSums(const TypeArrays &t, NodeID node) {
+      std::vector<NodeID> ids;
+
+      node = t.flock.to_global(t.type, node);
+
+      t.flock.get_neighbors(ids, node);
+
+      if (ids.empty())
+        return;
+
+      Vector3 position_sum = Vector3{};
+      Vector3 velocity_sum = Vector3{};
+
+      for (NodeID id : ids) {
+        position_sum += t.flock.position[id];
+        velocity_sum += t.flock.velocity[id];
+      }
+
+      dir_to_centroid =
+          position_sum / (float)ids.size() - t.flock.position[node];
+
+      velocity = velocity_sum / (float)ids.size();
+    }
+  };
+};
+
+class Physics {
+  FlockArrays &arrays;
+
+  bool attack(Vector3 begin, Vector3 end, int amount);
+  bool is_hit(const Vector3 &point, float radius);
+  bool free_radius(const Vector3 &pos, float radius);
+  Physics(FlockArrays &a) : arrays(a) {}
+};
+
+class Allocator {
+  const TypeID type;
+  const size_t max = 0;
+  size_t allocated = 0;
+
+public:
+  using ReapSet = std::set<NodeID, std::greater<NodeID>>;
 
 private:
-  uint32_t tick = 0;
+  ReapSet to_free;
 
-  using NodeID = BoidFlockSpatialHash::NodeID;
+public:
+  size_t size() const { return allocated; }
 
-  BoidFlockSpatialHash *boid_flock = nullptr;
-  Ref<BoidType> boid_type;
+  bool is_valid(NodeID node) const { return node < allocated; }
 
-  int max_boids = 0;
+  void queue_free(NodeID node) {
+    if (is_valid(node))
+      to_free.insert(node);
+  }
 
-  std::vector<Vector3> a_steering;
-  std::vector<bool> a_processed;
-  std::vector<Quaternion> a_rotation;
-  std::vector<float> a_flash;
-  std::vector<uint8_t> a_health;
-  bool a_processed_flag = false;
+  EraseMove reap() {
+    if (to_free.empty())
+      return EraseMove{};
 
-  NodeSound<NodeID, 4> sound;
+    NodeID node = *to_free.begin();
 
-  size_t flock_iteration = 0;
-  using FlockPriority = NodeNearestGroup<NodeID, 8>;
-  FlockPriority flock_priority;
+    to_free.erase(node);
 
-  std::vector<Vector3> chase_target_position;
-  std::vector<Vector3> chase_target_direction;
-  void collect_chase_targets();
+    if (!is_valid(node))
+      return EraseMove{};
 
-  Vector3 camera_position;
-  void collect_camera_position();
+    allocated--;
 
-  void _tick_audio();
+    return EraseMove{type, node, (NodeID)allocated};
+  }
 
-  void _apply_damage();
-  void _reap_boids();
+  Allocator(const TypeArrays &a) : type(a.type), max(a.size) {}
+};
 
-  void _compute_steering();
-  void _compute_boid_steering(const BoidType &type,
-                              BoidFlockSpatialHash::Type &flock,
-                              const BoidFlockSpatialHash::Type::Sums &sums,
-                              BoidFlockSpatialHash::Type::State state,
-                              NodeID boid);
+class Priority {
+  const TypeArrays &arrays;
+  const Allocator &allocator;
+  const std::vector<Vector3> &group;
+  nearest::NodeNearestGroup<NodeID, 16> nearest;
+  size_t nearest_target = 0;
 
-  void _compute_transforms(double delta);
+public:
+  void insert(NodeID node) {
+    const Vector3 *near =
+        nearest.insert(group, node, arrays.get_position(node));
 
-  std::vector<Vector3> _get_group_positions(const String &name);
-  void _sum_avoidance_push();
-  BoidFlockSpatialHash::Type *get_flock_type();
+    if (near)
+      nearest_target = near - group.data();
+    else
+      nearest_target = -1;
+  }
+
+  void refresh() {
+    nearest.refresh(group, arrays.get_positions(), allocator.size());
+  }
+
+  Priority(const TypeArrays &arr, const Allocator &alloc,
+           const std::vector<Vector3> &g)
+      : arrays(arr), allocator(alloc), group(g) {}
+
+  size_t size() { return nearest.size(); }
+  NodeID get_node(size_t i) const { return nearest.get_node(i); }
+
+  size_t get_nearest_target() const { return nearest_target; }
+};
+
+class ProcessQueue {
+  size_t iterator = 0;
+  static constexpr size_t general_limit = 200;
+  size_t priority_completed = 0;
+  size_t general_completed = 0;
+
+  bool processed_flag = false;
+
+  TypeArrays &arrays;
+  Allocator &allocator;
+  Priority &priority;
+
+public:
+  ProcessQueue(TypeArrays &arr, Allocator &alloc, Priority &p)
+      : arrays(arr), allocator(alloc), priority(p) {}
+
+  void start_frame() {
+    priority.refresh();
+    priority_completed = 0;
+    general_completed = 0;
+  }
+
+  NodeID next() {
+    NodeID node = NODE_NULL;
+
+    if (priority_completed < priority.size()) {
+      node = priority.get_node(priority_completed++);
+    }
+
+    else {
+      size_t limit = godot::Math::min<size_t>(allocator.size(), general_limit);
+      while (true) {
+        if (general_completed >= limit)
+          return NODE_NULL;
+
+        node = iterator % allocator.size();
+
+        if (node == 0)
+          processed_flag = !processed_flag;
+
+        general_completed++;
+        iterator++;
+
+        if (arrays.get_processed(node) != processed_flag)
+          break;
+      }
+    }
+
+    arrays.set_processed(node, processed_flag);
+
+    if (allocator.is_valid(node)) {
+      priority.insert(node);
+      return node;
+    }
+
+    else
+      return NODE_NULL;
+  }
+  size_t get_nearest_target() const { return priority.get_nearest_target(); }
+};
+
+Vector3 compute_steering(const TypeArrays &arrays, const BoidType &type,
+                         const Vector3 *target_pos, const Vector3 *target_dir,
+                         NodeID node);
+
+class Sound {
+  godot::Node *parent;
+  const TypeArrays &arrays;
+  Allocator &allocator;
+  node_sound::NodeSound<NodeID, 4> sound;
+
+public:
+  void start_frame() {
+    godot::Camera3D *camera = parent->get_viewport()->get_camera_3d();
+
+    if (!camera)
+      return;
+
+    sound.set_position(camera->get_global_position());
+  }
+
+  void insert(NodeID node) { sound.insert(node, arrays.get_position(node)); }
+
+  void finish_frame() {
+    sound.move_players(arrays.get_positions(), allocator.size());
+  }
+
+  Sound(const TypeArrays &arr, Allocator &alloc, godot::Node *p)
+      : arrays(arr), allocator(alloc), sound(p) {}
+};
+
+class BoidProcessSlow {
+  TypeArrays &arrays;
+  ProcessQueue queue;
+  Sound &sound;
+
+  const std::vector<Vector3> &chase_target_position;
+  const std::vector<Vector3> &chase_target_direction;
+
+  const Allocator &allocator;
+
+  BoidProcessSlow(TypeArrays &arr, Allocator &alloc, Priority &p, Sound &s,
+                  const std::vector<Vector3> &chase_pos,
+                  const std::vector<Vector3> &chase_dir)
+      : arrays(arr), queue(arr, alloc, p), sound(s), allocator(alloc),
+        chase_target_position(chase_pos), chase_target_direction(chase_dir) {}
+
+  void tick(BoidType &type) {
+    sound.start_frame();
+
+    while (true) {
+      NodeID node = queue.next();
+
+      if (!allocator.is_valid(node))
+        break;
+
+      sound.insert(node);
+
+      size_t nearest = queue.get_nearest_target();
+
+      if (nearest < chase_target_position.size() &&
+          nearest < chase_target_direction.size()) {
+
+        arrays.set_steering(
+            node,
+            compute_steering(arrays, type, &chase_target_position[nearest],
+                             &chase_target_direction[nearest], node));
+      } else
+        arrays.set_steering(
+            node, compute_steering(arrays, type, nullptr, nullptr, node));
+    }
+
+    sound.finish_frame();
+  }
+};
+
+class BoidSim : public godot::Node {
+  GDCLASS(BoidSim, godot::Node)
+
+  FlockArrays flock;
 
 public:
   void _notification(int p_what);
 
-  // flock
+  // types
 
-  void set_boid_flock(BoidFlockSpatialHash *v) {
-    if (!boid_flock || Engine::get_singleton()->is_editor_hint())
-      boid_flock = v;
-    else
-      UtilityFunctions::push_warning("Flock is already set!");
-  }
+  godot::TypedArray<BoidType> types;
 
-  BoidFlockSpatialHash *get_boid_flock() { return boid_flock; }
-
-  // boid type
-
-  void set_boid_type(Ref<BoidType> t) {
-    if (!boid_type.is_valid() || Engine::get_singleton()->is_editor_hint())
-      boid_type = t;
-    else
-      UtilityFunctions::push_warning("BoidType is already set!");
-  }
-
-  Ref<BoidType> get_boid_type() { return boid_type; };
-
-  // max boids
-
-  void set_max_boids(int v) {
-    if (!max_boids || Engine::get_singleton()->is_editor_hint())
-      max_boids = v;
-    else
-      UtilityFunctions::push_warning("Max boids is already set!");
-  }
-
-  int get_max_boids() { return max_boids; }
+  void set_types(godot::TypedArray<BoidType> val) { types = val; }
+  const godot::TypedArray<BoidType> &get_types() { return types; }
 
   // boid lifetime
 
-  int add_boid(Transform3D, Vector3 velocity, int health);
+  int insert(int type, godot::Transform3D, Vector3 velocity, int health);
 
-  void remove(int boid);
+  void erase(int boid);
 
   void clear();
 
   // state
 
-  Ref<BoidState> get_state(int);
+  godot::Ref<BoidState> get_state(int);
 
-  void set_state(int, Ref<BoidState>);
+  void set_state(int, godot::Ref<BoidState>);
 
   // sim lifetime
 
@@ -122,4 +517,7 @@ public:
 protected:
   static void _bind_methods();
 };
-} // namespace godot
+
+}; // namespace BoidSim
+
+namespace godot {} // namespace godot

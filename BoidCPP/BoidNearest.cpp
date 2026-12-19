@@ -1,6 +1,6 @@
 #include "BoidNearest.hpp"
 
-using namespace godot;
+using namespace nearest;
 
 template <typename NodeID, std::size_t N>
 size_t NodeNearest<NodeID, N>::find_destination(float new_distance) const {
@@ -126,8 +126,8 @@ void NodeNearest<NodeID, N>::insert(NodeID new_id, float new_distance) {
 //     insert(i, nearest_distance2(arrays, targets, i));
 // }
 
-namespace godot {
+namespace nearest {
 template class NodeNearest<uint16_t, 16>;
 template class NodeNearest<uint16_t, 8>;
 template class NodeNearest<uint16_t, 4>;
-} // namespace godot
+} // namespace nearest

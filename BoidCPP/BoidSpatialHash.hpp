@@ -10,17 +10,9 @@ namespace godot {
 class BoidFlockSpatialHash : public Node {
   GDCLASS(BoidFlockSpatialHash, Node);
 
-  using SpatialHash = godot::SpatialHash<uint16_t, 32, 8, 32>;
-  SpatialHash spatial_hash;
-
-  std::vector<Vector3> a_position;
-  std::vector<Vector3> a_velocity;
-  std::vector<Vector3> a_avoid_dir;
-  std::vector<int> a_type;
-
 public:
-  using NodeID = SpatialHash::NodeID;
-  static constexpr size_t NODE_NULL = SpatialHash::NODE_NULL;
+private:
+  class ArrayFlash {};
 
   void node_queue_free(NodeID node);
 

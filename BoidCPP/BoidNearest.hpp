@@ -1,6 +1,5 @@
 #pragma once
 
-#include "BoidDefs.hpp"
 #include <array>
 #include <cstddef>
 #include <godot_cpp/variant/vector3.hpp>
@@ -8,7 +7,8 @@
 #include <unordered_set>
 #include <vector>
 
-namespace godot {
+namespace nearest {
+using Vector3 = godot::Vector3;
 
 template <typename NodeID, std::size_t N> class NodeNearest {
   static constexpr bool is_pow2(std::size_t n) {
@@ -34,9 +34,11 @@ private:
 
 public:
   void insert(NodeID new_id, float new_distance);
-  bool contains(NodeID node) { return node_set.find(node) != node_set.end(); }
-  NodeID get_node(size_t i) { return id[wrap(nearest + i)]; }
-  float get_distance(size_t i) { return distance[wrap(nearest + i)]; }
+  bool contains(NodeID node) const {
+    return node_set.find(node) != node_set.end();
+  }
+  NodeID get_node(size_t i) const { return id[wrap(nearest + i)]; }
+  float get_distance(size_t i) const { return distance[wrap(nearest + i)]; }
   void clear();
   std::size_t size() const { return count; }
   NodeNearest() { clear(); }
@@ -52,9 +54,9 @@ public:
     nearest.insert(node_id, position.distance_squared_to(node_pos));
   }
 
-  bool contains(NodeID node) { return nearest.contains(node); }
-  NodeID get_node(size_t i) { return nearest.get_node(i); }
-  float get_distance(size_t i) { return nearest.get_distance(i); }
+  bool contains(NodeID node) const { return nearest.contains(node); }
+  NodeID get_node(size_t i) const { return nearest.get_node(i); }
+  float get_distance(size_t i) const { return nearest.get_distance(i); }
   void clear() { nearest.clear(); }
   std::size_t size() const { return nearest.size(); }
 
@@ -100,9 +102,9 @@ template <typename NodeID, std::size_t N> class NodeNearestGroup {
   }
 
 public:
-  bool contains(NodeID node) { return nearest.contains(node); }
-  NodeID get_node(size_t i) { return nearest.get_node(i); }
-  float get_distance(size_t i) { return nearest.get_distance(i); }
+  bool contains(NodeID node) const { return nearest.contains(node); }
+  NodeID get_node(size_t i) const { return nearest.get_node(i); }
+  float get_distance(size_t i) const { return nearest.get_distance(i); }
   std::size_t size() const { return nearest.size(); }
 
   void clear() { nearest.clear(); }
@@ -137,4 +139,4 @@ public:
   }
 };
 
-} // namespace godot
+} // namespace nearest

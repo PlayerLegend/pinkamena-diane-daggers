@@ -7,11 +7,14 @@
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
-namespace godot {
+namespace node_sound {
+
+using Vector3 = godot::Vector3;
+using AudioStreamPlayer3D = godot::AudioStreamPlayer3D;
 
 template <typename NodeID, size_t voice_count> class NodeSound {
-  std::array<AudioStreamPlayer3D *, voice_count> voices;
-  NodeNearestSingle<NodeID, voice_count> nearest;
+  std::array<godot::AudioStreamPlayer3D *, voice_count> voices;
+  nearest::NodeNearestSingle<NodeID, voice_count> nearest;
 
 public:
   // void refresh(const Vector3 *node_positions, NodeID node_count) {
@@ -45,12 +48,12 @@ public:
     }
   }
 
-  void set_stream(Ref<AudioStream> stream) {
+  void set_stream(godot::Ref<godot::AudioStream> stream) {
     for (size_t i = 0, max = voice_count; i < max; i++)
       voices[i]->set_stream(stream);
   }
 
-  NodeSound(Node *parent) {
+  NodeSound(godot::Node *parent) {
     for (size_t i = 0; i < voice_count; i++) {
       AudioStreamPlayer3D *player = memnew(AudioStreamPlayer3D);
       parent->add_child(player);
@@ -58,4 +61,4 @@ public:
     }
   }
 };
-} // namespace godot
+} // namespace node_sound

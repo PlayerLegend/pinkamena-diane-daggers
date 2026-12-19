@@ -7,7 +7,7 @@ using namespace godot;
   ClassDB::bind_method(D_METHOD("get_" #N), &BoidType::get_##N);               \
   ADD_PROPERTY(PropertyInfo(__VA_ARGS__), "set_" #N, "get_" #N);
 
-void BoidType::_bind_methods() {
+void BoidSim::BoidType::_bind_methods() {
   BIND_BOID_PROP(mesh, Variant::OBJECT, "mesh", PROPERTY_HINT_RESOURCE_TYPE,
                  "MultiMeshCount")
   BIND_BOID_PROP(idle_sound, Variant::OBJECT, "idle_sound",
