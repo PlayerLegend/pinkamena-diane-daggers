@@ -5,14 +5,13 @@
 
 namespace godot {
 
-// Returns the distance from `start` along the segment to the first point where
-// it hits the sphere, or INFINITY if the segment does not touch the sphere.
-// If `start` is already inside the sphere, returns 0.
 real_t segment_sphere_intersect(const Vector3 &start, const Vector3 &end,
                                 const Vector3 &center, real_t radius) {
   const Vector3 d = end - start;
-  const real_t seg_len_sq = d.length_squared();
   const Vector3 m = start - center;
+
+  // Solve a*s^2 + 2*b*s + c = 0, where P(s) = start + s*d and s is in [0, 1]
+  const real_t a = d.length_squared();
   const real_t c = m.length_squared() - radius * radius;
 
   // Start point inside (or on) the sphere
@@ -20,28 +19,28 @@ real_t segment_sphere_intersect(const Vector3 &start, const Vector3 &end,
     return 0;
 
   // Degenerate segment (a point) that is outside the sphere
-  if (seg_len_sq < CMP_EPSILON2)
+  if (a < CMP_EPSILON2)
     return INFINITY;
 
-  const real_t seg_len = Math::sqrt(seg_len_sq);
-  const Vector3 dir = d / seg_len;
-
-  // Solve t^2 + 2bt + c = 0 for a unit-length direction
-  const real_t b = m.dot(dir);
-
   // Start is outside and the segment points away from the sphere
+  const real_t b = m.dot(d);
   if (b > 0)
     return INFINITY;
 
-  const real_t disc = b * b - c;
+  // Ray misses the sphere
+  const real_t disc = b * b - a * c;
   if (disc < 0)
-    return INFINITY; // ray misses the sphere
+    return INFINITY;
 
-  const real_t t = -b - Math::sqrt(disc); // nearest root
-  if (t > seg_len)
+  // Nearest root is s = (-b - sqrt(disc)) / a. The hit is on the segment
+  // iff s <= 1, i.e. sqrt(disc) >= -b - a. Test it without a sqrt.
+  const real_t k = -b - a;
+  if (k > 0 && disc < k * k)
     return INFINITY; // hit lies beyond the end of the segment
 
-  return t;
+  // Hit confirmed: only now pay for the square roots.
+  // Distance = s * |d| = (-b - sqrt(disc)) / sqrt(a)
+  return (-b - Math::sqrt(disc)) / Math::sqrt(a);
 }
 
 // Solid cone with its apex at `apex`, opening along +Y, closed by a flat
