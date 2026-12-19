@@ -137,8 +137,10 @@ void BoidSim::_compute_steering() {
     sound.insert(boid, state.position);
   }
 
-  for (size_t i = 0, count = flock_priority.size(); i < count; i++) {
+  flock_priority.refresh(chase_target_position, flock.get_positions(),
+                         flock.size());
 
+  for (size_t i = 0, count = flock_priority.size(); i < count; i++) {
     NodeID boid = flock_priority.get_node(i);
 
     a_processed[boid] = a_processed_flag;
@@ -298,12 +300,14 @@ void BoidSim::_tick_audio() {
   if (!boid_flock)
     return;
 
+  sound.set_position(camera_position);
+
   BoidFlockSpatialHash::Type &flock =
       boid_flock->get_type_by_id(boid_flock_type_id);
 
   collect_camera_position();
   sound.set_position(camera_position);
-  sound.refresh(flock.get_positions(), flock.size());
+  sound.move_players(flock.get_positions(), flock.size());
 }
 
 // boid lifetime
@@ -496,8 +500,6 @@ void BoidSim::_notification(int p_what) {
     float delta = get_physics_process_delta_time();
 
     collect_camera_position();
-
-    sound.set_position(camera_position);
 
     _compute_steering();
     _tick_audio();

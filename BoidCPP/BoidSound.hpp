@@ -14,9 +14,9 @@ template <typename NodeID, size_t voice_count> class NodeSound {
   NodeNearestSingle<NodeID, voice_count> nearest;
 
 public:
-  void refresh(const Vector3 *node_positions, NodeID node_count) {
-    nearest.refresh(node_positions, node_count);
-  }
+  // void refresh(const Vector3 *node_positions, NodeID node_count) {
+  //   nearest.refresh(node_positions, node_count);
+  // }
 
   void set_position(const Vector3 &pos) { nearest.set_position(pos); }
 
@@ -24,7 +24,10 @@ public:
     nearest.insert(node, position);
   }
 
-  void finish_frame(const Vector3 *positions) {
+  void move_players(const Vector3 *positions, NodeID node_count) {
+
+    nearest.refresh(positions, node_count);
+
     for (size_t i = 0, max = nearest.size(); i < max; i++) {
       AudioStreamPlayer3D *player = voices[i];
 
