@@ -62,7 +62,7 @@ public:
 
   void refresh(const Vector3 *node_positions, NodeID node_count) {
 
-    static std::vector<BoidID> ids;
+    static std::vector<NodeID> ids;
 
     ids.resize(0);
 
@@ -120,7 +120,7 @@ public:
   void refresh(const std::vector<Vector3> &group_positions,
                const Vector3 *node_positions, NodeID node_count) {
 
-    static std::vector<BoidID> ids;
+    static std::vector<NodeID> ids;
 
     ids.resize(0);
 

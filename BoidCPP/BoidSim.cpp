@@ -98,7 +98,7 @@ std::vector<Vector3> BoidSim::_get_group_positions(const String &name) {
 void BoidSim::_compute_boid_steering(
     const BoidType &type, BoidFlockSpatialHash::Type &flock,
     const BoidFlockSpatialHash::Type::Sums &sums,
-    BoidFlockSpatialHash::Type::State state, BoidID boid) {
+    BoidFlockSpatialHash::Type::State state, NodeID boid) {
 
   const Vector3 *target_pos =
       flock_priority.insert(chase_target_position, boid, state.position);
@@ -131,7 +131,7 @@ void BoidSim::_compute_steering() {
   size_t iter_count = std::min((size_t)100, boid_count);
 
   for (size_t i = 0; i < iter_count; i++) {
-    BoidID boid = flock_iteration++ % boid_count;
+    NodeID boid = flock_iteration++ % boid_count;
 
     if (boid == 0) {
       flock_priority.refresh(chase_target_position, flock.get_positions(),
@@ -154,7 +154,7 @@ void BoidSim::_compute_steering() {
 
   for (size_t i = 0, count = flock_priority.size(); i < count; i++) {
 
-    BoidID boid = flock_priority.get_node(i);
+    NodeID boid = flock_priority.get_node(i);
 
     a_processed[boid] = a_processed_flag;
 
@@ -341,7 +341,7 @@ int BoidSim::add_boid(Transform3D xform, Vector3 vel, int hp) {
   BoidFlockSpatialHash::Type &flock =
       boid_flock->get_type_by_id(boid_flock_type_id);
 
-  BoidID result = flock.alloc(xform.origin, vel);
+  NodeID result = flock.alloc(xform.origin, vel);
 
   if (!flock.is_valid(result))
     return -1;

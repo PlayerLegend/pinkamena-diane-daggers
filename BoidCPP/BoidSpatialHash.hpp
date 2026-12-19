@@ -13,15 +13,15 @@ class BoidFlockSpatialHash : public Node {
   using SpatialHash = godot::SpatialHash<uint16_t, 32, 8, 32>;
   SpatialHash spatial_hash;
 
-  using NodeID = SpatialHash::NodeID;
-  static constexpr size_t NODE_NULL = SpatialHash::NODE_NULL;
-
   std::vector<Vector3> a_position;
   std::vector<Vector3> a_velocity;
   std::vector<Vector3> a_avoid_dir;
   std::vector<uint8_t> a_type;
 
 public:
+  using NodeID = SpatialHash::NodeID;
+  static constexpr size_t NODE_NULL = SpatialHash::NODE_NULL;
+
   void node_queue_free(NodeID node);
 
   void find_radius(std::vector<NodeID> &dest, const Vector3 &pos, float radius);
@@ -43,7 +43,7 @@ public:
     BoidFlockSpatialHash &spatial_hash;
 
   public:
-    static constexpr size_t NODE_NULL = SpatialHash::NODE_NULL;
+    // static constexpr size_t NODE_NULL = SpatialHash::NODE_NULL;
 
     struct TakeDamage {
       NodeID target;

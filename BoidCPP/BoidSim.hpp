@@ -1,7 +1,7 @@
 #pragma once
 
 // #include "BoidArrays.hpp"
-#include "BoidDefs.hpp"
+// #include "BoidDefs.hpp"
 #include "BoidNearest.hpp"
 #include "BoidSound.hpp"
 #include "BoidSpatialHash.hpp"
@@ -18,8 +18,8 @@ class BoidSim : public Node {
 
 private:
   uint32_t tick = 0;
-  std::array<Vector3, MAX_BOIDS> avoid_push = {};
-  // using NodeID = BoidFlockSpatialHash::NodeID;
+
+  using NodeID = BoidFlockSpatialHash::NodeID;
 
   size_t boid_flock_type_id = -1;
   BoidFlockSpatialHash *boid_flock = nullptr;
@@ -34,10 +34,10 @@ private:
   std::vector<uint8_t> a_health;
   bool a_processed_flag = false;
 
-  NodeSound<BoidID, 4> sound;
+  NodeSound<NodeID, 4> sound;
 
   size_t flock_iteration = 0;
-  using FlockPriority = NodeNearestGroup<BoidID, 8>;
+  using FlockPriority = NodeNearestGroup<NodeID, 8>;
   FlockPriority flock_priority;
 
   std::vector<Vector3> chase_target_position;
@@ -111,7 +111,7 @@ private:
                               BoidFlockSpatialHash::Type &flock,
                               const BoidFlockSpatialHash::Type::Sums &sums,
                               BoidFlockSpatialHash::Type::State state,
-                              BoidID boid);
+                              NodeID boid);
 
   void _compute_transforms(double delta);
 
