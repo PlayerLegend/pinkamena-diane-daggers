@@ -240,8 +240,8 @@ static Quaternion _fix_roll(Quaternion q, Vector3 up, float speed) {
   return fix * q;
 }
 
-Quaternion _quaternion_look_toward(double delta, Vector3 wish_forward,
-                                   Quaternion q, const BoidType &type) {
+static Quaternion _quaternion_look_toward(double delta, Vector3 wish_forward,
+                                          Quaternion q, const BoidType &type) {
   Vector3 up = q.xform(Vector3(0, 1, 0));
   Quaternion wish_rotation = _look_rotation(wish_forward, up);
 
@@ -250,8 +250,8 @@ Quaternion _quaternion_look_toward(double delta, Vector3 wish_forward,
   return q.slerp(wish_rotation, turn_slerp_fac);
 }
 
-Vector3 _get_accel_dir(const Vector3 &have_vel, const Vector3 &wishdir,
-                       Ref<BoidType> type) {
+static Vector3 _get_accel_dir(const Vector3 &have_vel, const Vector3 &wishdir,
+                              Ref<BoidType> type) {
   Vector3 wishvel = type->max_speed * wishdir;
 
   return (wishvel - have_vel).normalized();
@@ -281,6 +281,9 @@ void BoidSim::_compute_transforms(double delta) {
     if (!wishdir.is_zero_approx()) {
       boid_rot = _quaternion_look_toward(delta, wishdir, boid_rot, type);
     }
+
+    boid_rot = _fix_roll(boid_rot, Vector3(0, 1, 0), delta / 0.5);
+
     Vector3 forward = boid_rot.xform(Vector3(0, 0, -1));
 
     state.velocity =
@@ -338,7 +341,7 @@ int BoidSim::add_boid(Transform3D xform, Vector3 vel, int hp) {
   BoidFlockSpatialHash::Type &flock =
       boid_flock->get_type_by_id(boid_flock_type_id);
 
-  NodeID result = flock.alloc(xform.origin, vel);
+  BoidID result = flock.alloc(xform.origin, vel);
 
   if (!flock.is_valid(result))
     return -1;
@@ -387,6 +390,31 @@ void BoidSim::clear() {
 
   for (size_t i = 0, max = flock.size(); i < max; i++)
     flock.queue_free(i);
+}
+
+void BoidSim::_apply_damage() {
+  if (!boid_type.is_valid())
+    return;
+
+  if (!boid_flock)
+    return;
+
+  BoidFlockSpatialHash::Type &flock =
+      boid_flock->get_type_by_id(boid_flock_type_id);
+
+  while (flock.has_damage()) {
+    BoidFlockSpatialHash::Type::TakeDamage damage = flock.get_damage();
+
+    if (flock.is_valid(damage.target)) {
+      a_flash[damage.target] = 1.0 / 20.0;
+
+      if (a_health[damage.target] <= damage.amount) {
+        flock.queue_free(damage.target);
+        a_health[damage.target] = 0;
+      } else
+        a_health[damage.target] -= damage.amount;
+    }
+  }
 }
 
 void BoidSim::_reap_boids() {
@@ -516,6 +544,7 @@ void BoidSim::_notification(int p_what) {
 
     float delta = get_process_delta_time();
 
+    _apply_damage();
     _reap_boids();
 
     _compute_transforms(delta);

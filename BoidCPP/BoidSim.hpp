@@ -19,9 +19,9 @@ class BoidSim : public Node {
 private:
   uint32_t tick = 0;
   std::array<Vector3, MAX_BOIDS> avoid_push = {};
+  // using NodeID = BoidFlockSpatialHash::NodeID;
 
   size_t boid_flock_type_id = -1;
-  using NodeID = BoidFlockSpatialHash::NodeID;
   BoidFlockSpatialHash *boid_flock = nullptr;
   Ref<BoidType> boid_type;
 
@@ -49,6 +49,7 @@ private:
 
   void _tick_audio();
 
+  void _apply_damage();
   void _reap_boids();
 
 public:

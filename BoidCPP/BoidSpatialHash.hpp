@@ -13,30 +13,13 @@ class BoidFlockSpatialHash : public Node {
   using SpatialHash = godot::SpatialHash<uint16_t, 32, 8, 32>;
   SpatialHash spatial_hash;
 
-public:
   using NodeID = SpatialHash::NodeID;
   static constexpr size_t NODE_NULL = SpatialHash::NODE_NULL;
 
-private:
   std::vector<Vector3> a_position;
   std::vector<Vector3> a_velocity;
   std::vector<Vector3> a_avoid_dir;
   std::vector<uint8_t> a_type;
-
-  void resize(size_t n);
-
-  size_t size() { return spatial_hash.size(); }
-
-  void unlink(NodeID id) { spatial_hash.unlink(id); }
-
-  void insert(NodeID node, const Vector3 &pos) {
-    a_position[node] = pos;
-    spatial_hash.insert(node, pos);
-  }
-
-  void lookup_area(std::vector<NodeID> &dest, const Vector3 &pos) {
-    spatial_hash.lookup_area(dest, pos);
-  }
 
 public:
   void node_queue_free(NodeID node);
@@ -127,6 +110,21 @@ public:
          Ref<BoidType> boid_type)
         : spatial_hash(h), begin(_begin), count(_count), type(boid_type) {}
   };
+
+  void resize(size_t n);
+
+  size_t size() { return spatial_hash.size(); }
+
+  void unlink(NodeID id) { spatial_hash.unlink(id); }
+
+  void insert(NodeID node, const Vector3 &pos) {
+    a_position[node] = pos;
+    spatial_hash.insert(node, pos);
+  }
+
+  void lookup_area(std::vector<NodeID> &dest, const Vector3 &pos) {
+    spatial_hash.lookup_area(dest, pos);
+  }
 
   bool attack(Vector3 begin, Vector3 end, int amount);
 
