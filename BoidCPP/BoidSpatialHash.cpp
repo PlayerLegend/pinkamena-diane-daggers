@@ -11,27 +11,35 @@ void BoidFlockSpatialHash::resize(size_t n) {
   spatial_hash.resize(n);
 }
 
-size_t BoidFlockSpatialHash::add_type(Ref<BoidType> boid_type, size_t count) {
+bool BoidFlockSpatialHash::add_type(Ref<BoidType> boid_type, size_t count) {
 
-  size_t result = types.size();
+  if (boid_type->id < 0)
+    return false;
+
+  if (type_id_map.size() < boid_type->id)
+    type_id_map.resize(boid_type->id + 1);
 
   size_t begin = size();
 
   resize(begin + count);
 
   for (size_t i = begin, max = size(); i < max; i++)
-    a_type[i] = result;
+    a_type[i] = boid_type->id;
 
-  types.push_back({*this, begin, count, boid_type});
+  size_t index = type_array.size();
 
-  return result;
+  type_array.push_back({*this, begin, count, boid_type});
+
+  type_id_map[boid_type->id] = index;
+
+  return true;
 }
 
 void BoidFlockSpatialHash::node_queue_free(NodeID node) {
 
-  Type &type = types[a_type[node]];
+  Type *type = get_node_type(node);
 
-  type.queue_free(node - type.begin);
+  type->queue_free(node - type->begin);
 }
 
 bool BoidFlockSpatialHash::attack(Vector3 begin, Vector3 end, int amount) {
@@ -55,8 +63,10 @@ bool BoidFlockSpatialHash::attack(Vector3 begin, Vector3 end, int amount) {
         old_dir = new_dir;
     }
 
-    real_t dist = segment_sphere_intersect(
-        begin, end, a_position[id], types[a_type[id]].type->radius_collision);
+    Type *type = get_node_type(id);
+
+    real_t dist = segment_sphere_intersect(begin, end, a_position[id],
+                                           type->type->radius_collision);
 
     if (dist < best) {
       best = dist;
@@ -67,9 +77,9 @@ bool BoidFlockSpatialHash::attack(Vector3 begin, Vector3 end, int amount) {
   if (hit == NODE_NULL)
     return false;
 
-  Type &type = types[a_type[hit]];
+  Type *type = get_node_type(hit);
 
-  type.queue_damage(hit - type.begin, amount);
+  type->queue_damage(hit - type->begin, amount);
 
   return true;
 }
@@ -83,7 +93,12 @@ void BoidFlockSpatialHash::find_radius(std::vector<NodeID> &dest,
   lookup_area(ids, pos);
 
   for (NodeID id : ids) {
-    float r = radius + get_node_type(id).type->radius_collision;
+    Type *type = get_node_type(id);
+
+    if (!type)
+      continue;
+
+    float r = radius + type->type->radius_collision;
     float r2 = r * r;
 
     if (pos.distance_squared_to(a_position[id]) < r2)

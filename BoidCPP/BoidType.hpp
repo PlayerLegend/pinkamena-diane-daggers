@@ -12,6 +12,8 @@ class BoidType : public Resource {
   GDCLASS(BoidType, Resource)
 
 public:
+  int id = -1;
+
   Ref<MultiMeshCount> mesh;
   Ref<AudioStream> idle_sound;
   int health = 1;
@@ -53,6 +55,7 @@ public:
 
   BOID_PROP(Ref<MultiMeshCount>, mesh)
   BOID_PROP(Ref<AudioStream>, idle_sound)
+  BOID_PROP(int, id)
   BOID_PROP(int, health)
   BOID_PROP(float, max_speed)
   BOID_PROP(float, min_speed)

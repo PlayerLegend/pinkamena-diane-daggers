@@ -13,6 +13,7 @@ void BoidType::_bind_methods() {
   BIND_BOID_PROP(idle_sound, Variant::OBJECT, "idle_sound",
                  PROPERTY_HINT_RESOURCE_TYPE, "AudioStream")
   BIND_BOID_PROP(health, Variant::INT, "health")
+  BIND_BOID_PROP(id, Variant::INT, "id")
   BIND_BOID_PROP(max_speed, Variant::FLOAT, "max_speed")
   BIND_BOID_PROP(min_speed, Variant::FLOAT, "min_speed")
   BIND_BOID_PROP(acceleration, Variant::FLOAT, "acceleration")

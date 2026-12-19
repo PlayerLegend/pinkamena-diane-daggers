@@ -5,6 +5,7 @@ extends PhysicsCharacter
 
 @export var xtal_sim: XtalPickupSim
 @export var spawn_count: Array[int]
+
 @export var spawn_rate: float = 1.0 / 20.0
 @export var attack_rate: float = 20
 @export var spawn_output: Node3D

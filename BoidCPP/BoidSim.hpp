@@ -20,7 +20,6 @@ private:
 
   using NodeID = BoidFlockSpatialHash::NodeID;
 
-  size_t boid_flock_type_id = -1;
   BoidFlockSpatialHash *boid_flock = nullptr;
   Ref<BoidType> boid_type;
 
@@ -62,6 +61,7 @@ private:
 
   std::vector<Vector3> _get_group_positions(const String &name);
   void _sum_avoidance_push();
+  BoidFlockSpatialHash::Type *get_flock_type();
 
 public:
   void _notification(int p_what);

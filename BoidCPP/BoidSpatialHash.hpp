@@ -16,7 +16,7 @@ class BoidFlockSpatialHash : public Node {
   std::vector<Vector3> a_position;
   std::vector<Vector3> a_velocity;
   std::vector<Vector3> a_avoid_dir;
-  std::vector<uint8_t> a_type;
+  std::vector<int> a_type;
 
 public:
   using NodeID = SpatialHash::NodeID;
@@ -33,7 +33,8 @@ public:
   }
 
 private:
-  std::vector<Type> types;
+  std::vector<size_t> type_id_map;
+  std::vector<Type> type_array;
 
 public:
   class Type {
@@ -126,12 +127,26 @@ public:
     spatial_hash.lookup_area(dest, pos);
   }
 
-  size_t add_type(Ref<BoidType> boid_type, size_t count);
+  bool add_type(Ref<BoidType> boid_type, size_t count);
 
-  bool type_is_valid(size_t i) { return i < types.size(); }
+  bool is_valid(NodeID id) { return id < size(); }
 
-  Type &get_type_by_id(size_t i) { return types[i]; }
-  Type &get_node_type(NodeID id) { return types[a_type[id]]; }
+  Type *get_type_by_id(int id) {
+
+    if (id < 0)
+      return nullptr;
+
+    if (id >= type_id_map.size())
+      return nullptr;
+
+    return &type_array[type_id_map[id]];
+  }
+
+  Type *get_node_type(NodeID id) {
+    if (is_valid(id))
+      return get_type_by_id(a_type[id]);
+    return nullptr;
+  }
 
   static void _bind_methods();
 

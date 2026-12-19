@@ -97,16 +97,28 @@ void BoidSim::_compute_boid_steering(
 
   state.avoid = Vector3{};
 }
-void BoidSim::_compute_steering() {
+
+BoidFlockSpatialHash::Type *BoidSim::get_flock_type() {
 
   if (!boid_type.is_valid())
-    return;
+    return nullptr;
 
   if (!boid_flock)
+    return nullptr;
+
+  BoidFlockSpatialHash::Type *flock = boid_flock->get_type_by_id(boid_type->id);
+
+  return flock;
+}
+
+void BoidSim::_compute_steering() {
+
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
+
+  if (!flock_ptr)
     return;
 
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   BoidType &type = **boid_type;
 
@@ -239,14 +251,12 @@ static Quaternion _quaternion_look_toward(double delta, Vector3 wish_forward,
 
 void BoidSim::_compute_transforms(double delta) {
 
-  if (!boid_type.is_valid())
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
+
+  if (!flock_ptr)
     return;
 
-  if (!boid_flock)
-    return;
-
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   BoidType &type = **boid_type;
 
@@ -294,16 +304,15 @@ void BoidSim::collect_camera_position() {
 }
 
 void BoidSim::_tick_audio() {
-  if (!boid_type.is_valid())
+
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
+
+  if (!flock_ptr)
     return;
 
-  if (!boid_flock)
-    return;
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   sound.set_position(camera_position);
-
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
 
   collect_camera_position();
   sound.set_position(camera_position);
@@ -314,14 +323,12 @@ void BoidSim::_tick_audio() {
 
 int BoidSim::add_boid(Transform3D xform, Vector3 vel, int hp) {
 
-  if (!boid_type.is_valid())
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
+
+  if (!flock_ptr)
     return -1;
 
-  if (!boid_flock)
-    return -1;
-
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   NodeID result = flock.alloc(xform.origin, vel);
 
@@ -340,33 +347,29 @@ int BoidSim::add_boid(Transform3D xform, Vector3 vel, int hp) {
 
 void BoidSim::remove(int boid) {
 
-  if (!boid_type.is_valid())
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
+
+  if (!flock_ptr)
     return;
 
-  if (!boid_flock)
-    return;
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   Ref<BoidState> state = get_state(boid);
 
   if (!state.is_valid())
     return;
 
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
-
   flock.queue_free(boid);
 }
 
 void BoidSim::clear() {
 
-  if (!boid_type.is_valid())
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
+
+  if (!flock_ptr)
     return;
 
-  if (!boid_flock)
-    return;
-
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   for (size_t i = 0, max = flock.size(); i < max; i++)
     flock.queue_free(i);
@@ -375,14 +378,13 @@ void BoidSim::clear() {
 // reap
 
 void BoidSim::_apply_damage() {
-  if (!boid_type.is_valid())
+
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
+
+  if (!flock_ptr)
     return;
 
-  if (!boid_flock)
-    return;
-
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   while (flock.has_damage()) {
     BoidFlockSpatialHash::Type::TakeDamage damage = flock.get_damage();
@@ -400,15 +402,12 @@ void BoidSim::_apply_damage() {
 }
 
 void BoidSim::_reap_boids() {
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
 
-  if (!boid_type.is_valid())
+  if (!flock_ptr)
     return;
 
-  if (!boid_flock)
-    return;
-
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   for (auto id : flock.get_reap_set()) {
     Ref<BoidState> state = get_state(id);
@@ -434,14 +433,12 @@ void BoidSim::_reap_boids() {
 // state
 
 Ref<BoidState> BoidSim::get_state(int boid) {
-  if (!boid_type.is_valid())
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
+
+  if (!flock_ptr)
     return nullptr;
 
-  if (!boid_flock)
-    return nullptr;
-
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   if (!flock.is_valid(boid))
     return nullptr;
@@ -463,14 +460,12 @@ void BoidSim::set_state(int boid, Ref<BoidState> state) {
   if (!state.is_valid())
     return;
 
-  if (!boid_type.is_valid())
+  BoidFlockSpatialHash::Type *flock_ptr = get_flock_type();
+
+  if (!flock_ptr)
     return;
 
-  if (!boid_flock)
-    return;
-
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
+  BoidFlockSpatialHash::Type &flock = *flock_ptr;
 
   if (!flock.is_valid(boid))
     return;
@@ -550,7 +545,11 @@ void BoidSim::_notification(int p_what) {
       return;
     }
 
-    boid_flock_type_id = boid_flock->add_type(boid_type, max_boids);
+    if (!boid_flock->add_type(boid_type, max_boids)) {
+      UtilityFunctions::push_error("Failed adding a type");
+      queue_free();
+      return;
+    }
 
     a_steering.resize(max_boids);
     a_processed.resize(max_boids);

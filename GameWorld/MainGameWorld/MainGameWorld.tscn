@@ -111,9 +111,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.134716, 0)
 script = ExtResource("13_4b1ax")
 metadata/_custom_type_script = "uid://blxd2e2temnsn"
 
-[node name="ProjectileParent" type="Node3D" parent="." unique_id=291182081 node_paths=PackedStringArray("boid_sim", "spiderling_sim", "afterimage_spawner")]
+[node name="ProjectileParent" type="Node3D" parent="." unique_id=291182081 node_paths=PackedStringArray("boid_flock", "spiderling_sim", "afterimage_spawner")]
 script = ExtResource("15_qbr1c")
-boid_sim = NodePath("../Skull1Sim")
+boid_flock = NodePath("../BoidFlock")
 spiderling_sim = NodePath("../SpiderlingSim")
 afterimage_spawner = NodePath("../AfterimageSpawner")
 
