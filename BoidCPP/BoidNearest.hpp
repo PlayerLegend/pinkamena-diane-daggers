@@ -66,7 +66,7 @@ public:
 
     ids.resize(0);
 
-    for (size_t i = nearest.size() - 1; i >= 0; i--) {
+    for (int i = nearest.size() - 1; i >= 0; i--) {
       NodeID node = get_node(i);
       if (i < node_count)
         ids.push_back(node);
@@ -124,7 +124,7 @@ public:
 
     ids.resize(0);
 
-    for (size_t i = nearest.size() - 1; i >= 0; i--) {
+    for (int i = nearest.size() - 1; i >= 0; i--) {
       NodeID node = get_node(i);
       if (i < node_count)
         ids.push_back(node);

@@ -363,6 +363,9 @@ void BoidSim::remove(int boid) {
 
   Ref<BoidState> state = get_state(boid);
 
+  if (!state.is_valid())
+    return;
+
   emit_signal("boid_removed", state);
 
   BoidFlockSpatialHash::Type &flock =
@@ -441,6 +444,8 @@ Ref<BoidState> BoidSim::get_state(int boid) {
 }
 
 void BoidSim::set_state(int boid, Ref<BoidState> state) {
+  if (!state.is_valid())
+    return;
 
   if (!boid_type.is_valid())
     return;
@@ -524,6 +529,7 @@ void BoidSim::_notification(int p_what) {
       return;
 
     set_process(true);
+    set_physics_process(true);
 
     if (!boid_flock) {
       UtilityFunctions::push_error("Flock is not set");
