@@ -187,7 +187,6 @@ class TypeArrays {
   FlockArrays &flock;
 
   std::vector<Vector3> steering;
-  std::vector<bool> processed;
   std::vector<Quaternion> rotation;
   std::vector<float> flash;
   std::vector<uint8_t> health;
@@ -199,7 +198,6 @@ public:
   TypeArrays(FlockArrays &f, size_t s)
       : flock(f), size(s), type(f.push_type(size)) {
     steering.resize(s);
-    processed.resize(s);
     rotation.resize(s);
     flash.resize(s);
     health.resize(s);
@@ -207,7 +205,6 @@ public:
 
   void erase(EraseMove m) {
     steering[m.to] = steering[m.from];
-    processed[m.to] = processed[m.from];
     rotation[m.to] = rotation[m.from];
     flash[m.to] = flash[m.from];
     health[m.to] = health[m.from];
@@ -218,9 +215,6 @@ public:
   }
 
   const Vector3 *get_positions() const { return flock.get_positions(type); }
-
-  void set_processed(NodeID node, bool val) { processed[node] = val; }
-  bool get_processed(NodeID node) { return processed[node]; }
 
   struct FlockConstRef : public FlockArrays::ConstRef {
     FlockConstRef(const TypeArrays &a, NodeID node)
@@ -274,6 +268,19 @@ public:
     position[m.to] = position[m.from];
     rotation[m.to] = rotation[m.from];
   }
+};
+
+class ProcessedGate {
+
+  std::vector<bool> processed;
+  bool state = true;
+
+public:
+  ProcessedGate(size_t s) { processed.resize(s); }
+  void erase(EraseMove m) { processed[m.to] = processed[m.from]; }
+  bool is_processed(NodeID node) { return processed[node] == state; }
+  void set_processed(NodeID node) { processed[node] = state; }
+  void clear() { state = !state; }
 };
 
 class Physics {
@@ -331,14 +338,15 @@ class Reaper {
   FlockArrays &flock;
   TypeArrays &type_arrays;
   PhysicsInterpolation &physics_interpolation;
+  ProcessedGate &processed;
 
   void signal();
 
 public:
   Reaper(godot::Node *p, Allocator &alloc, FlockArrays &f, TypeArrays &t,
-         PhysicsInterpolation &phys)
+         PhysicsInterpolation &phys, ProcessedGate &proc)
       : parent(p), allocator(alloc), flock(f), type_arrays(t),
-        physics_interpolation(phys) {}
+        physics_interpolation(phys), processed(proc) {}
 
   void reap() {
     signal();
@@ -353,6 +361,7 @@ public:
 
       type_arrays.erase(move);
       physics_interpolation.erase(move);
+      processed.erase(move);
     }
   }
 };
@@ -454,15 +463,17 @@ class ProcessQueue {
   size_t priority_completed = 0;
   size_t general_completed = 0;
 
-  bool processed_flag = false;
+  ProcessedGate &processed_gate;
 
   TypeArrays &arrays;
   Allocator &allocator;
   Priority priority;
 
 public:
-  ProcessQueue(TypeArrays &arr, Allocator &alloc, const ChaseTargets &targets)
-      : arrays(arr), allocator(alloc), priority(arr, alloc, targets) {}
+  ProcessQueue(TypeArrays &arr, Allocator &alloc, ProcessedGate &proc,
+               const ChaseTargets &targets)
+      : arrays(arr), allocator(alloc), processed_gate(proc),
+        priority(arr, alloc, targets) {}
 
   void start_frame() {
     priority.refresh();
@@ -486,17 +497,17 @@ public:
         node = iterator % allocator.size();
 
         if (node == 0)
-          processed_flag = !processed_flag;
+          processed_gate.clear();
 
         general_completed++;
         iterator++;
 
-        if (arrays.get_processed(node) != processed_flag)
+        if (!processed_gate.is_processed(node))
           break;
       }
     }
 
-    arrays.set_processed(node, processed_flag);
+    processed_gate.set_processed(node);
 
     if (allocator.is_valid(node)) {
       priority.insert(node);
@@ -549,9 +560,9 @@ class BoidProcessSlow {
   const Allocator &allocator;
 
 public:
-  BoidProcessSlow(BoidType &t, TypeArrays &arr, Allocator &alloc, Sound &s,
-                  ChaseTargets &targ)
-      : type(t), arrays(arr), queue(arr, alloc, targ), sound(s),
+  BoidProcessSlow(BoidType &t, TypeArrays &arr, Allocator &alloc,
+                  ProcessedGate &proc, Sound &s, ChaseTargets &targ)
+      : type(t), arrays(arr), queue(arr, alloc, proc, targ), sound(s),
         allocator(alloc), targets(targ) {}
 
   void tick() {
@@ -577,6 +588,7 @@ class BoidSimType {
   BoidType &type;
   TypeArrays arrays;
   PhysicsInterpolation physics_interpolation;
+  ProcessedGate processed_gate;
   Allocator allocator;
   Reaper reaper;
   ChaseTargets targets;
@@ -586,10 +598,11 @@ class BoidSimType {
 public:
   BoidSimType(godot::Node *parent, BoidType &t, FlockArrays &flock)
       : type(t), arrays(flock, t.max_count), physics_interpolation(t.max_count),
-        allocator(arrays),
-        reaper(parent, allocator, flock, arrays, physics_interpolation),
+        processed_gate(t.max_count), allocator(arrays),
+        reaper(parent, allocator, flock, arrays, physics_interpolation,
+               processed_gate),
         targets(parent), sound(arrays, allocator, parent),
-        slow(t, arrays, allocator, sound, targets) {}
+        slow(t, arrays, allocator, processed_gate, sound, targets) {}
 
   void physics_tick() {
 
