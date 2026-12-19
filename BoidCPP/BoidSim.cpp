@@ -542,7 +542,7 @@ void BoidSim::_notification(int p_what) {
       return;
     }
 
-    if (!max_boids) {
+    if (max_boids <= 0) {
       UtilityFunctions::push_error("Max boids is not set");
       queue_free();
       return;
