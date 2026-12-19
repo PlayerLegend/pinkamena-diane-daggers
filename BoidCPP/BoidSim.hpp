@@ -108,9 +108,9 @@ public:
 
   // physics
 
-  int raycast(Vector3 origin, Vector3 direction);
-
-  PackedInt32Array get_boids_in_near_radius(Vector3 position, float radius);
+  bool attack(const Vector3 &begin, const Vector3 &end, int damage);
+  bool is_hit(const Vector3 &position, float radius);
+  void free_radius(const Vector3 &position, float radius);
 
   // state
 

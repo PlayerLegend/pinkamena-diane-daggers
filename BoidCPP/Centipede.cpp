@@ -57,7 +57,6 @@ void Centipede::_notification(int p_what) {
 
     path.advance(get_global_transform());
 
-    advance_targets();
     advance_children();
     return;
   }
@@ -72,8 +71,6 @@ void Centipede::_notification(int p_what) {
     set_process(true);
 
     set_as_top_level(true);
-
-    setup_arrays();
 
     return;
   }

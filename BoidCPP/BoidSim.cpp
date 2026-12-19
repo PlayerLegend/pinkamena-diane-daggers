@@ -372,6 +372,41 @@ void BoidSim::clear() {
     flock.queue_free(i);
 }
 
+// physics
+
+bool BoidSim::attack(const Vector3 &begin, const Vector3 &end, int damage) {
+
+  if (!boid_type.is_valid())
+    return false;
+
+  if (!boid_flock)
+    return false;
+
+  return boid_flock->attack(begin, end, damage);
+}
+
+bool BoidSim::is_hit(const Vector3 &position, float radius) {
+  if (!boid_type.is_valid())
+    return false;
+
+  if (!boid_flock)
+    return false;
+
+  return boid_flock->is_hit(position, radius);
+}
+
+void BoidSim::free_radius(const Vector3 &position, float radius) {
+  if (!boid_type.is_valid())
+    return;
+
+  if (!boid_flock)
+    return;
+
+  boid_flock->free_radius(position, radius);
+}
+
+// reap
+
 void BoidSim::_apply_damage() {
   if (!boid_type.is_valid())
     return;
@@ -591,11 +626,12 @@ void BoidSim::_bind_methods() {
   ClassDB::bind_method(D_METHOD("clear"), &BoidSim::clear);
 
   // physics
-  ClassDB::bind_method(D_METHOD("raycast", "origin", "direction"),
-                       &BoidSim::raycast);
-  ClassDB::bind_method(
-      D_METHOD("get_boids_in_near_radius", "position", "radius"),
-      &BoidSim::get_boids_in_near_radius);
+  ClassDB::bind_method(D_METHOD("attack", "begin", "end", "damage"),
+                       &BoidSim::attack);
+  ClassDB::bind_method(D_METHOD("is_hit", "position", "radius"),
+                       &BoidSim::is_hit);
+  ClassDB::bind_method(D_METHOD("free_radius", "position", "radius"),
+                       &BoidSim::is_hit);
 
   // state
   ClassDB::bind_method(D_METHOD("get_state", "boid"), &BoidSim::get_state);

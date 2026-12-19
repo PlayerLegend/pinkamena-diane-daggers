@@ -84,13 +84,8 @@ class Centipede : public Node3D {
 
   std::vector<Ref<MultiMeshCount>> segment_multimeshes;
 
-  void setup_multiplayer();
-  void advance_targets();
   void advance_children();
   void set_children_visuals();
-  void setup_arrays();
-
-  void set_mmi_transforms();
 
   TypedArray<CentipedeConfig> config;
 

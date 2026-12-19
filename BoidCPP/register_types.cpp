@@ -1,5 +1,6 @@
 #include "register_types.hpp"
 
+#include "Centipede.hpp"
 #include "GibSim.hpp"
 #include "MultiMeshCount.hpp"
 #include "SpatialHashPlaneNode3D.hpp"
@@ -44,6 +45,9 @@ void initialize_boidsim(ModuleInitializationLevel p_level) {
 
   GDREGISTER_CLASS(PhysicsCollision);
   GDREGISTER_CLASS(PhysicsCharacter);
+
+  GDREGISTER_CLASS(Centipede);
+  GDREGISTER_CLASS(CentipedeConfig);
 }
 
 void uninitialize_boidsim(ModuleInitializationLevel p_level) {
