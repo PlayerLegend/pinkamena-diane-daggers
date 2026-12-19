@@ -347,8 +347,6 @@ void BoidSim::remove(int boid) {
   if (!state.is_valid())
     return;
 
-  emit_signal("boid_removed", state);
-
   BoidFlockSpatialHash::Type &flock =
       boid_flock->get_type_by_id(boid_flock_type_id);
 
@@ -406,9 +404,15 @@ void BoidSim::_reap_boids() {
   BoidFlockSpatialHash::Type &flock =
       boid_flock->get_type_by_id(boid_flock_type_id);
 
+  for (auto id : flock.get_reap_set()) {
+    Ref<BoidState> state = get_state(id);
+    if (state.is_valid())
+      emit_signal("boid_removed", state);
+  }
+
   while (true) {
 
-    BoidFlockSpatialHash ::Type::EraseMove m = flock.free_node();
+    BoidFlockSpatialHash ::Type::EraseMove m = flock.reap_node();
 
     if (!m.is_valid())
       return;

@@ -53,9 +53,11 @@ public:
       bool is_valid() { return to != NODE_NULL && from != NODE_NULL; }
     };
 
+    using ReapSet = std::set<NodeID, std::greater<NodeID>>;
+
   private:
     std::stack<TakeDamage> to_damage;
-    std::set<NodeID, std::greater<NodeID>> to_free;
+    ReapSet to_free;
 
     void free(EraseMove);
 
@@ -68,7 +70,9 @@ public:
       return result;
     }
 
-    EraseMove free_node();
+    const ReapSet &get_reap_set() { return to_free; };
+
+    EraseMove reap_node();
 
     const size_t begin = 0;
     const size_t count = 0;

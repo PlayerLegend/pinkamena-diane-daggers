@@ -209,7 +209,7 @@ void BoidFlockSpatialHash::Type::free(EraseMove move) {
   allocated--;
 }
 
-BoidFlockSpatialHash::Type::EraseMove BoidFlockSpatialHash::Type::free_node() {
+BoidFlockSpatialHash::Type::EraseMove BoidFlockSpatialHash::Type::reap_node() {
 
   if (to_free.empty())
     return EraseMove{};
