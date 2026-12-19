@@ -107,12 +107,6 @@ public:
 
   void clear();
 
-  // physics
-
-  bool attack(const Vector3 &begin, const Vector3 &end, int damage);
-  bool is_hit(const Vector3 &position, float radius);
-  void free_radius(const Vector3 &position, float radius);
-
   // state
 
   Ref<BoidState> get_state(int);
