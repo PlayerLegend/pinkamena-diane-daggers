@@ -26,8 +26,6 @@ public:
 
   void find_radius(std::vector<NodeID> &dest, const Vector3 &pos, float radius);
 
-  void free_radius(const Vector3 &pos, float radius);
-
   class Type;
 
   BoidFlockSpatialHash() {
@@ -43,8 +41,6 @@ public:
     BoidFlockSpatialHash &spatial_hash;
 
   public:
-    // static constexpr size_t NODE_NULL = SpatialHash::NODE_NULL;
-
     struct TakeDamage {
       NodeID target;
       NodeID amount;
@@ -126,14 +122,19 @@ public:
     spatial_hash.lookup_area(dest, pos);
   }
 
-  bool attack(Vector3 begin, Vector3 end, int amount);
-
   size_t add_type(Ref<BoidType> boid_type, size_t count);
 
   bool type_is_valid(size_t i) { return i < types.size(); }
 
   Type &get_type_by_id(size_t i) { return types[i]; }
   Type &get_node_type(NodeID id) { return types[a_type[id]]; }
+
+  static void _bind_methods();
+
+  // gdscript
+  bool attack(Vector3 begin, Vector3 end, int amount);
+  bool is_hit(const Vector3 &point, float radius);
+  void free_radius(const Vector3 &pos, float radius);
 };
 
 } // namespace godot

@@ -497,20 +497,6 @@ void BoidSim::set_state(int boid, Ref<BoidState> state) {
   flock_state.velocity = state->velocity;
 }
 
-void BoidSim::set_flash(int boid, double flash_time) {
-  if (!boid_type.is_valid())
-    return;
-
-  if (!boid_flock)
-    return;
-
-  BoidFlockSpatialHash::Type &flock =
-      boid_flock->get_type_by_id(boid_flock_type_id);
-
-  if (flock.is_valid(boid))
-    a_flash[boid] = flash_time;
-}
-
 // Engine interface
 
 void BoidSim::_notification(int p_what) {
@@ -591,7 +577,48 @@ void BoidSim::_notification(int p_what) {
 }
 
 void BoidSim::_bind_methods() {
+  // flock
+  ClassDB::bind_method(D_METHOD("set_boid_flock", "flock"),
+                       &BoidSim::set_boid_flock);
+  ClassDB::bind_method(D_METHOD("get_boid_flock"), &BoidSim::get_boid_flock);
+  ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "boid_flock",
+                            PROPERTY_HINT_NODE_TYPE, "BoidFlockSpatialHash"),
+               "set_boid_flock", "get_boid_flock");
 
+  // boid type
+  ClassDB::bind_method(D_METHOD("set_boid_type", "type"),
+                       &BoidSim::set_boid_type);
+  ClassDB::bind_method(D_METHOD("get_boid_type"), &BoidSim::get_boid_type);
+  ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "boid_type",
+                            PROPERTY_HINT_RESOURCE_TYPE, "BoidType"),
+               "set_boid_type", "get_boid_type");
+
+  // max boids
+  ClassDB::bind_method(D_METHOD("set_max_boids", "max_boids"),
+                       &BoidSim::set_max_boids);
+  ClassDB::bind_method(D_METHOD("get_max_boids"), &BoidSim::get_max_boids);
+  ADD_PROPERTY(PropertyInfo(Variant::INT, "max_boids"), "set_max_boids",
+               "get_max_boids");
+
+  // boid lifetime
+  ClassDB::bind_method(D_METHOD("add_boid", "transform", "velocity", "health"),
+                       &BoidSim::add_boid);
+  ClassDB::bind_method(D_METHOD("remove", "boid"), &BoidSim::remove);
+  ClassDB::bind_method(D_METHOD("clear"), &BoidSim::clear);
+
+  // physics
+  ClassDB::bind_method(D_METHOD("raycast", "origin", "direction"),
+                       &BoidSim::raycast);
+  ClassDB::bind_method(
+      D_METHOD("get_boids_in_near_radius", "position", "radius"),
+      &BoidSim::get_boids_in_near_radius);
+
+  // state
+  ClassDB::bind_method(D_METHOD("get_state", "boid"), &BoidSim::get_state);
+  ClassDB::bind_method(D_METHOD("set_state", "boid", "state"),
+                       &BoidSim::set_state);
+
+  // signal
   ADD_SIGNAL(MethodInfo("boid_removed",
                         PropertyInfo(Variant::OBJECT, "boid_state",
                                      PROPERTY_HINT_NONE, "BoidState")));

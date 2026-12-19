@@ -91,6 +91,15 @@ void BoidFlockSpatialHash::find_radius(std::vector<NodeID> &dest,
   }
 }
 
+bool BoidFlockSpatialHash::is_hit(const Vector3 &point, float radius) {
+
+  static std::vector<NodeID> ids;
+
+  find_radius(ids, point, radius);
+
+  return !ids.empty();
+}
+
 void BoidFlockSpatialHash::free_radius(const Vector3 &pos, float radius) {
   static std::vector<NodeID> ids;
 
@@ -218,4 +227,13 @@ BoidFlockSpatialHash::Type::EraseMove BoidFlockSpatialHash::Type::free_node() {
   to_free.erase(id);
 
   return result;
+}
+
+void BoidFlockSpatialHash::_bind_methods() {
+  ClassDB::bind_method(D_METHOD("attack", "begin", "end", "amount"),
+                       &BoidFlockSpatialHash::attack);
+  ClassDB::bind_method(D_METHOD("is_hit", "point", "radius"),
+                       &BoidFlockSpatialHash::is_hit);
+  ClassDB::bind_method(D_METHOD("free_radius", "pos", "radius"),
+                       &BoidFlockSpatialHash::free_radius);
 }

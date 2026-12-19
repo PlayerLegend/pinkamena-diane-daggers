@@ -1,7 +1,5 @@
 #pragma once
 
-// #include "BoidArrays.hpp"
-// #include "BoidDefs.hpp"
 #include "BoidNearest.hpp"
 #include "BoidSound.hpp"
 #include "BoidSpatialHash.hpp"
@@ -51,6 +49,18 @@ private:
 
   void _apply_damage();
   void _reap_boids();
+
+  void _compute_steering();
+  void _compute_boid_steering(const BoidType &type,
+                              BoidFlockSpatialHash::Type &flock,
+                              const BoidFlockSpatialHash::Type::Sums &sums,
+                              BoidFlockSpatialHash::Type::State state,
+                              NodeID boid);
+
+  void _compute_transforms(double delta);
+
+  std::vector<Vector3> _get_group_positions(const String &name);
+  void _sum_avoidance_push();
 
 public:
   void _notification(int p_what);
@@ -102,29 +112,19 @@ public:
 
   PackedInt32Array get_boids_in_near_radius(Vector3 position, float radius);
 
-protected:
-  static void _bind_methods();
-
-private:
-  void _compute_steering();
-  void _compute_boid_steering(const BoidType &type,
-                              BoidFlockSpatialHash::Type &flock,
-                              const BoidFlockSpatialHash::Type::Sums &sums,
-                              BoidFlockSpatialHash::Type::State state,
-                              NodeID boid);
-
-  void _compute_transforms(double delta);
-
-  std::vector<Vector3> _get_group_positions(const String &name);
-  void _sum_avoidance_push();
-
-public:
-  BoidSim();
-  ~BoidSim();
+  // state
 
   Ref<BoidState> get_state(int);
+
   void set_state(int, Ref<BoidState>);
 
-  void set_flash(int boid, double flash_time);
+  // sim lifetime
+
+  BoidSim();
+
+  ~BoidSim();
+
+protected:
+  static void _bind_methods();
 };
 } // namespace godot
