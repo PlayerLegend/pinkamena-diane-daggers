@@ -80,21 +80,6 @@ void BoidSim::collect_chase_targets() {
   }
 }
 
-std::vector<Vector3> BoidSim::_get_group_positions(const String &name) {
-  std::vector<Vector3> result;
-
-  TypedArray<Node> avoid_targets = get_tree()->get_nodes_in_group(name);
-
-  for (auto node : avoid_targets) {
-    Node3D *node_3d = Object::cast_to<Node3D>(node);
-
-    if (node_3d)
-      result.push_back(node_3d->get_global_position());
-  }
-
-  return result;
-}
-
 void BoidSim::_compute_boid_steering(
     const BoidType &type, BoidFlockSpatialHash::Type &flock,
     const BoidFlockSpatialHash::Type::Sums &sums,
@@ -248,13 +233,6 @@ static Quaternion _quaternion_look_toward(double delta, Vector3 wish_forward,
   const float turn_slerp_fac = 1.0f - Math::exp(-type.turn_rate * delta);
 
   return q.slerp(wish_rotation, turn_slerp_fac);
-}
-
-static Vector3 _get_accel_dir(const Vector3 &have_vel, const Vector3 &wishdir,
-                              Ref<BoidType> type) {
-  Vector3 wishvel = type->max_speed * wishdir;
-
-  return (wishvel - have_vel).normalized();
 }
 
 void BoidSim::_compute_transforms(double delta) {
