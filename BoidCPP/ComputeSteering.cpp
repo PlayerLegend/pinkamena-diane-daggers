@@ -6,7 +6,7 @@ Vector3 compute_steering(const TypeArrays &arrays, const BoidType &type,
                          const Vector3 *target_pos, const Vector3 *target_dir,
                          NodeID node) {
 
-  LocalSums sums(arrays, node);
+  TypeArrays::LocalSums sums(arrays, node);
 
   TypeArrays::FlockConstRef state(arrays, node);
 

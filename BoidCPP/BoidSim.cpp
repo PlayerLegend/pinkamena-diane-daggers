@@ -103,6 +103,95 @@ void BoidSim::BoidSim::_bind_methods() {
                                      PROPERTY_HINT_NONE, "BoidState")));
 }
 
+// physics
+
+bool BoidSim::BoidSim::attack(Vector3 begin, Vector3 end, int amount) {
+  return flock.attack(begin, end, amount) != NODE_NULL;
+}
+
+bool BoidSim::BoidSim::is_hit(const Vector3 &point, float radius) {}
+
+void BoidSim::BoidSim::free_radius(const Vector3 &pos, float radius) {}
+
+// FlockArrays
+
+int BoidSim::FlockArrays::raycast(const Vector3 &begin, const Vector3 &end) {
+  static std::vector<NodeID> ids;
+  flock_collision.walk(ids, begin, end);
+
+  real_t best = INFINITY;
+
+  NodeID hit = NODE_NULL;
+
+  for (NodeID id : ids) {
+
+    if (end.distance_squared_to(position[id]) < flock_collision.node_size_max) {
+      Vector3 new_dir = position[id] - end;
+      Vector3 &old_dir = avoid_dir[id];
+
+      if (old_dir.is_zero_approx() ||
+          new_dir.length_squared() < old_dir.length_squared())
+        old_dir = new_dir;
+    }
+
+    const Type &type = types[node_type[id]];
+
+    real_t dist = segment_sphere_intersect(begin, end, position[id],
+                                           type.collision_radius);
+
+    if (dist < best) {
+      best = dist;
+      hit = id;
+    }
+  }
+
+  return hit;
+}
+
+int BoidSim::FlockArrays::attack(const Vector3 &begin, const Vector3 &end,
+                                 uint8_t damage) {
+
+  NodeID hit = raycast(begin, end);
+
+  if (hit == NODE_NULL)
+    return NODE_NULL;
+
+  Type &type = types[node_type[hit]];
+
+  type.health.take_damage(hit - type.begin, damage);
+
+  return hit;
+}
+
+bool BoidSim::FlockArrays::is_hit(const Vector3 &point, float radius) {
+
+  static std::vector<NodeID> ids;
+
+  flock_collision.lookup_area(ids, point);
+
+  for (auto id : ids) {
+    const Type &type = types[node_type[id]];
+    float r2 = type.collision_radius * type.collision_radius;
+    if (position[id].distance_squared_to(point) < r2)
+      return true;
+  }
+
+  return false;
+}
+void BoidSim::FlockArrays::free_radius(const Vector3 &pos, float radius) {
+
+  static std::vector<NodeID> ids;
+
+  flock_neighbors.lookup_area(ids, pos);
+
+  float r2 = radius * radius;
+  for (auto id : ids) {
+    Type &type = types[node_type[id]];
+    float r2 = type.collision_radius * type.collision_radius;
+    if (position[id].distance_squared_to(pos) < r2)
+      type.allocator.queue_free(id - type.begin);
+  }
+}
 // BoidSimType
 
 void BoidSim::BoidSimType::physics_frame(double delta) {
@@ -119,6 +208,8 @@ void BoidSim::BoidSimType::physics_frame(double delta) {
 
   for (size_t i = 0, max = allocator.size(); i < max; i++) {
     physics_interpolation.set_node(i);
+
+    health.clear_flash(i);
 
     const Quaternion &rotation = arrays.get_rotation(i);
     const Vector3 &steering = arrays.get_steering(i);

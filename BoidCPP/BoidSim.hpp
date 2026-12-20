@@ -4,6 +4,7 @@
 #include "BoidSound.hpp"
 #include "BoidState.hpp"
 #include "BoidType.hpp"
+#include "Physics.hpp"
 #include "SpatialHash.hpp"
 #include <godot_cpp/classes/camera3d.hpp>
 #include <godot_cpp/classes/engine.hpp>
@@ -51,13 +52,29 @@ struct EraseMove {
   }
 };
 
+struct DamageEvent {
+  NodeID node;
+  uint8_t amount;
+};
+
+class Allocator;
+class Health;
+
 class FlockArrays {
   using SpatialHash = godot::SpatialHash<NodeID, 32, 8, 32>;
-  SpatialHash spatial_hash;
-
-  std::vector<size_t> type_begin;
+  SpatialHash flock_neighbors;
+  SpatialHash flock_collision;
 
   size_t allocated = 0;
+
+  struct Type {
+    Allocator &allocator;
+    Health &health;
+    size_t begin;
+    float collision_radius;
+  };
+
+  std::vector<Type> types;
 
   std::vector<uint8_t> node_type;
 
@@ -66,15 +83,27 @@ public:
   std::vector<Vector3> velocity;
   std::vector<Vector3> avoid_dir;
 
-  FlockArrays() { spatial_hash.set_node_size_max(BOID_NEIGHBOR_RADIUS); }
+  FlockArrays() {
+    flock_neighbors.set_node_size_max(BOID_NEIGHBOR_RADIUS);
+    flock_collision.set_node_size_max(BOID_NEIGHBOR_RADIUS);
+  }
 
-  TypeID push_type(size_t size) {
+  int raycast(const Vector3 &begin, const Vector3 &end);
+  int attack(const Vector3 &begin, const Vector3 &end, uint8_t damage);
+  bool is_hit(const Vector3 &point, float radius);
+  void free_radius(const Vector3 &pos, float radius);
 
-    if (type_begin.size() == TYPE_MAX)
+  TypeID push_type(Allocator &a, Health &h, size_t size,
+                   float collision_radius) {
+
+    if (allocated + size >= (NodeID)(-1))
       return TYPE_MAX;
 
-    TypeID result = type_begin.size();
-    type_begin.push_back(allocated);
+    if (types.size() == TYPE_MAX)
+      return TYPE_MAX;
+
+    TypeID result = types.size();
+    types.push_back({a, h, allocated, collision_radius});
     size_t begin = allocated;
     allocated += size;
 
@@ -83,13 +112,14 @@ public:
     avoid_dir.resize(allocated);
     node_type.resize(allocated);
 
-    for (size_t i = begin; i < allocated; i++)
+    for (size_t i = begin; i < allocated; i++) {
       node_type[i] = result;
+    }
 
     return result;
   }
 
-  bool type_is_valid(size_t t) const { return t < type_begin.size(); }
+  bool type_is_valid(size_t t) const { return t < types.size(); }
 
   bool node_is_valid(NodeID n) const { return n < allocated; }
 
@@ -97,7 +127,7 @@ public:
     if (!type_is_valid(t))
       return NODE_NULL;
 
-    n += type_begin[t];
+    n += types[t].begin;
 
     if (!node_is_valid(n))
       return NODE_NULL;
@@ -110,25 +140,27 @@ public:
     if (!type_is_valid(m.type))
       return;
 
-    m = m.offset(type_begin[m.type]);
+    m = m.offset(types[m.type].begin);
 
     if (!node_is_valid(m.to) || !node_is_valid(m.from))
       return;
 
     if (m.to != m.from) {
-      spatial_hash.insert(m.to, position[m.from]);
+      flock_neighbors.insert(m.to, position[m.from]);
+      flock_collision.insert(m.to, position[m.from]);
       m.apply(position);
       m.apply(velocity);
       m.apply(avoid_dir);
     }
 
-    spatial_hash.unlink(m.from);
+    flock_neighbors.unlink(m.from);
+    flock_collision.unlink(m.from);
   }
 
   const Vector3 *get_positions(TypeID type) {
     if (!type_is_valid(type))
       return nullptr;
-    return position.data() + type_begin[type];
+    return position.data() + types[type].begin;
   }
 
   const Vector3 &get_position(TypeID type, NodeID node) const {
@@ -163,13 +195,22 @@ public:
       velocity[node] = v;
   }
 
+  void set_avoid_dir(TypeID type, NodeID node, const Vector3 &d) {
+
+    node = to_global(type, node);
+
+    if (node_is_valid(node))
+      avoid_dir[node] = d;
+  }
+
   void set_position(TypeID type, NodeID node, const Vector3 &p) {
 
     node = to_global(type, node);
 
     if (node_is_valid(node)) {
       position[node] = p;
-      spatial_hash.insert(node, p);
+      flock_neighbors.insert(node, p);
+      flock_collision.insert(node, p);
     }
   }
 
@@ -192,7 +233,7 @@ public:
 
     static std::vector<NodeID> ids_all;
 
-    spatial_hash.lookup_area(ids_all, pos);
+    flock_neighbors.lookup_area(ids_all, pos);
 
     float r2 = radius * radius;
 
@@ -214,7 +255,7 @@ public:
 
     const Vector3 &pos = position[node];
 
-    spatial_hash.lookup_area(ids_all, pos);
+    flock_neighbors.lookup_area(ids_all, pos);
 
     for (NodeID id : ids_all) {
       if (id == node)
@@ -236,8 +277,9 @@ public:
   const size_t size;
   const TypeID type;
 
-  TypeArrays(FlockArrays &f, size_t s)
-      : flock(f), size(s), type(f.push_type(size)) {
+  TypeArrays(FlockArrays &f, Allocator &a, Health &h, size_t s,
+             float collision_radius)
+      : flock(f), size(s), type(f.push_type(a, h, size, collision_radius)) {
     steering.resize(s);
     rotation.resize(s);
   }
@@ -261,6 +303,10 @@ public:
 
   void set_velocity(NodeID node, const Vector3 &v) {
     flock.set_velocity(type, node, v);
+  }
+
+  void set_avoid_dir(NodeID node, const Vector3 &d) {
+    flock.set_avoid_dir(type, node, d);
   }
 
   const Vector3 *get_positions() const { return flock.get_positions(type); }
@@ -312,8 +358,8 @@ class PhysicsInterpolation {
   std::vector<Vector3> position;
   std::vector<Quaternion> rotation;
 
-  float physics_delta = 0;
-  float frame_time = 0;
+  float physics_delta = 1.0;
+  float frame_time = 1.0;
 
 public:
   PhysicsInterpolation(TypeArrays &arr) : arrays(arr) {
@@ -337,7 +383,7 @@ public:
   }
 
   void accumulate_frame_time(float delta) {
-    frame_time = godot::Math::max(frame_time + delta, physics_delta);
+    frame_time = godot::Math::min(frame_time + delta, physics_delta);
   }
 
   godot::Transform3D get_transform(NodeID node) const {
@@ -362,15 +408,6 @@ public:
   bool is_processed(NodeID node) { return processed[node] == state; }
   void set_processed(NodeID node) { processed[node] = state; }
   void clear() { state = !state; }
-};
-
-class Physics {
-  FlockArrays &arrays;
-
-  bool attack(Vector3 begin, Vector3 end, int amount);
-  bool is_hit(const Vector3 &point, float radius);
-  bool free_radius(const Vector3 &pos, float radius);
-  Physics(FlockArrays &a) : arrays(a) {}
 };
 
 class Allocator {
@@ -408,6 +445,14 @@ public:
     allocated--;
 
     return EraseMove{type, node, (NodeID)allocated};
+  }
+
+  bool is_full() { return allocated >= max; }
+
+  NodeID allocate() {
+    if (!is_full())
+      return allocated++;
+    return NODE_NULL;
   }
 
   Allocator(const TypeArrays &a) : type(a.type), max(a.size) {}
@@ -726,6 +771,8 @@ public:
 
   void tick() {
 
+    queue.start_frame();
+
     while (true) {
       NodeID node = queue.next();
 
@@ -739,6 +786,8 @@ public:
       arrays.set_steering(
           node, compute_steering(arrays, type, targets.get_position(nearest),
                                  targets.get_direction(nearest), node));
+
+      arrays.set_avoid_dir(node, Vector3{});
     }
   }
 };
@@ -761,9 +810,9 @@ public:
   BoidSimType(godot::Node *parent, godot::Ref<BoidType> type_ref,
               FlockArrays &flock)
       : type(**type_ref), boid_type_ref(type_ref),
-        arrays(flock, type.max_count), physics_interpolation(arrays),
-        processed_gate(type.max_count), allocator(arrays),
-        health(allocator, type.max_count),
+        arrays(flock, allocator, health, type.max_count, type.radius_collision),
+        physics_interpolation(arrays), processed_gate(type.max_count),
+        allocator(arrays), health(allocator, type.max_count),
         state_manager(type_ref, arrays, health),
         reaper(parent, allocator, flock, arrays, physics_interpolation,
                processed_gate, health, state_manager),

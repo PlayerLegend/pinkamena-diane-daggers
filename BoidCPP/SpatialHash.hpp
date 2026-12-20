@@ -20,8 +20,9 @@ public:
   static constexpr NodeID NODE_NULL = -1;
   static constexpr CellIndex CELL_NULL = -1;
 
-private:
   float node_size_max = 1.0;
+
+private:
   float cell_size = 2.0 * node_size_max;
 
   static_assert(ARRAY_X != 0);
