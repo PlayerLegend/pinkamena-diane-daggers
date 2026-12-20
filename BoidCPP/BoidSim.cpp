@@ -52,19 +52,29 @@ void BoidSim::BoidSim::_notification(int p_what) {
     if (Engine::get_singleton()->is_editor_hint())
       return;
 
-    set_process(true);
-    set_physics_process(true);
-
     if (types_val.is_empty()) {
       UtilityFunctions::push_error("BoidType array is not set");
       queue_free();
       return;
     }
 
-    types.reserve(types_val.size());
+    if (types.empty()) {
+      types.reserve(types_val.size());
 
-    for (Ref<BoidType> boid_type : types_val)
-      types.emplace_back(this, boid_type, flock);
+      for (Ref<BoidType> boid_type : types_val)
+        if (boid_type.is_valid()) {
+          types.emplace_back(this, boid_type, flock);
+
+          if (!types[types.size() - 1].is_valid()) {
+            types.pop_back();
+            queue_free();
+            return;
+          }
+        }
+    }
+
+    set_process(true);
+    set_physics_process(true);
 
     return;
   }
@@ -109,9 +119,27 @@ bool BoidSim::BoidSim::attack(Vector3 begin, Vector3 end, int amount) {
   return flock.attack(begin, end, amount) != NODE_NULL;
 }
 
-bool BoidSim::BoidSim::is_hit(const Vector3 &point, float radius) {}
+bool BoidSim::BoidSim::is_hit(const Vector3 &point, float radius) {
+  return flock.is_hit(point, radius);
+}
 
-void BoidSim::BoidSim::free_radius(const Vector3 &pos, float radius) {}
+void BoidSim::BoidSim::free_radius(const Vector3 &pos, float radius) {
+  flock.free_radius(pos, radius);
+}
+
+// boid lifetime
+
+int BoidSim::BoidSim::insert(int type, godot::Transform3D xform,
+                             Vector3 velocity, int health) {
+  flock.insert(type, xform, velocity, health);
+}
+
+void BoidSim::BoidSim::erase(int boid) { flock.queue_free(boid); }
+
+void BoidSim::BoidSim::clear() {
+  for (auto &type : types)
+    type.clear();
+}
 
 // FlockArrays
 
@@ -125,7 +153,8 @@ int BoidSim::FlockArrays::raycast(const Vector3 &begin, const Vector3 &end) {
 
   for (NodeID id : ids) {
 
-    if (end.distance_squared_to(position[id]) < flock_collision.node_size_max) {
+    if (end.distance_squared_to(position[id]) <
+        flock_collision.node_size_max_squared) {
       Vector3 new_dir = position[id] - end;
       Vector3 &old_dir = avoid_dir[id];
 
@@ -187,7 +216,7 @@ void BoidSim::FlockArrays::free_radius(const Vector3 &pos, float radius) {
   float r2 = radius * radius;
   for (auto id : ids) {
     Type &type = types[node_type[id]];
-    float r2 = type.collision_radius * type.collision_radius;
+
     if (position[id].distance_squared_to(pos) < r2)
       type.allocator.queue_free(id - type.begin);
   }

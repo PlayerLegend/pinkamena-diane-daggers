@@ -1,6 +1,8 @@
 #include "BoidDir.hpp"
 
 namespace godot::BoidDir {
+using BoidType = BoidSim::BoidType;
+
 Vector3 separation(const BoidType &type, const Vector3 &dir_to_centroid) {
 
   if (dir_to_centroid.is_zero_approx())

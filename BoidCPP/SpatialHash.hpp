@@ -21,6 +21,7 @@ public:
   static constexpr CellIndex CELL_NULL = -1;
 
   float node_size_max = 1.0;
+  float node_size_max_squared = 1.0;
 
 private:
   float cell_size = 2.0 * node_size_max;
@@ -279,6 +280,7 @@ public:
 
   void set_node_size_max(float val) {
     node_size_max = val;
+    node_size_max_squared = val * val;
     cell_size = 2.0 * val;
   }
 

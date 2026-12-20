@@ -132,6 +132,9 @@ public:
     if (!node_is_valid(n))
       return NODE_NULL;
 
+    if (node_type[n] != t)
+      return NODE_NULL;
+
     return n;
   }
 
@@ -284,6 +287,8 @@ public:
     rotation.resize(s);
   }
 
+  bool is_valid() const { return type != TYPE_MAX; }
+
   void erase(EraseMove m) {
     m.apply(steering);
     m.apply(rotation);
@@ -400,7 +405,7 @@ public:
 class ProcessedGate {
 
   std::vector<bool> processed;
-  bool state = true;
+  bool state = false;
 
 public:
   ProcessedGate(size_t s) { processed.resize(s); }
@@ -473,7 +478,7 @@ public:
 
     uint8_t &dest = health[node];
 
-    if (dest < amount) {
+    if (dest <= amount) {
       dest = 0;
       allocator.queue_free(node);
     } else {
@@ -538,8 +543,6 @@ class Reaper {
   Health &health;
   StateManager &state_manager;
 
-  void signal();
-
 public:
   Reaper(godot::Node *p, Allocator &alloc, FlockArrays &f, TypeArrays &t,
          PhysicsInterpolation &phys, ProcessedGate &proc, Health &h,
@@ -549,7 +552,6 @@ public:
         state_manager(s) {}
 
   void reap() {
-    signal();
 
     while (true) {
       EraseMove move = allocator.reap();
@@ -711,9 +713,9 @@ public:
       }
     }
 
-    processed_gate.set_processed(node);
-
     if (allocator.is_valid(node)) {
+
+      processed_gate.set_processed(node);
       priority.insert(node);
       return node;
     }
@@ -819,6 +821,8 @@ public:
         targets(parent), sound(arrays, allocator, parent),
         slow(type, arrays, allocator, processed_gate, sound, targets) {}
 
+  bool is_valid() const { return arrays.is_valid(); }
+
   void physics_frame(double delta);
 
   void graphics_frame(double delta);
@@ -839,7 +843,7 @@ public:
   godot::TypedArray<BoidType> types_val;
 
   void set_types(godot::TypedArray<BoidType> val) { types_val = val; }
-  const godot::TypedArray<BoidType> &get_types() { return types_val; }
+  godot::TypedArray<BoidType> get_types() { return types_val; }
 
   // physics
 
