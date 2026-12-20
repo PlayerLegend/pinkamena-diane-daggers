@@ -29,10 +29,9 @@ static Quaternion _fix_roll(Quaternion q, Vector3 up, float speed) {
   float half_angle = 0.5 * speed * roll_error_sin;
 
   Quaternion fix = Quaternion(forward.x * half_angle, forward.y * half_angle,
-                              forward.z * half_angle, 1.0)
-                       .normalized();
+                              forward.z * half_angle, 1.0);
 
-  return fix * q;
+  return (fix * q).normalized();
 }
 
 static Quaternion _quaternion_look_toward(double delta, Vector3 wish_forward,
