@@ -59,6 +59,8 @@ class FlockArrays {
 
   size_t allocated = 0;
 
+  std::vector<uint8_t> node_type;
+
 public:
   std::vector<Vector3> position;
   std::vector<Vector3> velocity;
@@ -73,11 +75,16 @@ public:
 
     TypeID result = type_begin.size();
     type_begin.push_back(allocated);
+    size_t begin = allocated;
     allocated += size;
 
     position.resize(allocated);
     velocity.resize(allocated);
     avoid_dir.resize(allocated);
+    node_type.resize(allocated);
+
+    for (size_t i = begin; i < allocated; i++)
+      node_type[i] = result;
 
     return result;
   }
@@ -146,6 +153,24 @@ public:
       return dummy;
 
     return velocity[node];
+  }
+
+  void set_velocity(TypeID type, NodeID node, const Vector3 &v) {
+
+    node = to_global(type, node);
+
+    if (node_is_valid(node))
+      velocity[node] = v;
+  }
+
+  void set_position(TypeID type, NodeID node, const Vector3 &p) {
+
+    node = to_global(type, node);
+
+    if (node_is_valid(node)) {
+      position[node] = p;
+      spatial_hash.insert(node, p);
+    }
   }
 
   struct ConstRef {
@@ -226,12 +251,22 @@ public:
     return flock.get_position(type, node);
   }
 
+  void set_position(NodeID node, const Vector3 &p) {
+    flock.set_position(type, node, p);
+  }
+
   const Vector3 &get_velocity(NodeID node) const {
     return flock.get_velocity(type, node);
   }
+
+  void set_velocity(NodeID node, const Vector3 &v) {
+    flock.set_velocity(type, node, v);
+  }
+
   const Vector3 *get_positions() const { return flock.get_positions(type); }
 
   const Quaternion &get_rotation(NodeID node) const { return rotation[node]; }
+  void set_rotation(NodeID node, const Quaternion &r) { rotation[node] = r; }
 
   struct FlockConstRef : public FlockArrays::ConstRef {
     FlockConstRef(const TypeArrays &a, NodeID node)
@@ -239,6 +274,7 @@ public:
   };
 
   void set_steering(NodeID node, const Vector3 &val) { steering[node] = val; }
+  const Vector3 &get_steering(NodeID node) { return steering[node]; }
 
   struct LocalSums {
     Vector3 dir_to_centroid = Vector3{};
@@ -290,7 +326,7 @@ public:
     m.apply(rotation);
   }
 
-  void reset_interpolation(NodeID node) {
+  void set_node(NodeID node) {
     position[node] = arrays.get_position(node);
     rotation[node] = arrays.get_rotation(node);
   }
@@ -408,7 +444,7 @@ public:
   }
 
   uint8_t get_health(NodeID node) { return health[node]; }
-  uint8_t get_flash(NodeID node) { return flash[node]; }
+  bool get_flash(NodeID node) { return flash[node]; }
 
   Health(Allocator &alloc, size_t s) : allocator(alloc) {
     health.resize(s);
@@ -734,19 +770,9 @@ public:
         targets(parent), sound(arrays, allocator, parent),
         slow(type, arrays, allocator, processed_gate, sound, targets) {}
 
-  void physics_frame(double delta) {
-    reaper.reap();
+  void physics_frame(double delta);
 
-    sound.start_frame();
-
-    targets.update();
-
-    slow.tick();
-
-    sound.finish_frame();
-  }
-
-  void graphics_frame(double delta) {}
+  void graphics_frame(double delta);
 };
 
 class BoidSim : public godot::Node {
@@ -790,9 +816,9 @@ public:
 
   // sim lifetime
 
-  BoidSim();
+  BoidSim() {};
 
-  ~BoidSim();
+  ~BoidSim() {};
 
 protected:
   static void _bind_methods();
