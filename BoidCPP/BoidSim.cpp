@@ -59,6 +59,9 @@ void BoidSim::BoidSim::_notification(int p_what) {
     }
 
     if (types.empty()) {
+
+      float collision_radius = 0.1;
+
       types.reserve(types_val.size());
 
       for (Ref<BoidType> boid_type : types_val)
@@ -70,7 +73,12 @@ void BoidSim::BoidSim::_notification(int p_what) {
             queue_free();
             return;
           }
+
+          collision_radius =
+              Math::max(collision_radius, boid_type->radius_collision);
         }
+
+      flock.set_max_collision_radius(collision_radius);
     }
 
     set_process(true);
@@ -292,8 +300,8 @@ void BoidSim::BoidSimType::physics_frame(double delta) {
 
 void BoidSim::BoidSimType::graphics_frame(double delta) {
   for (size_t i = 0, max = allocator.size(); i < max; i++) {
-    type.mesh->push(physics_interpolation.get_transform(i),
-                    Color{(float)health.get_flash(i), 0, 0, 0});
+    godot::Transform3D xform = physics_interpolation.get_transform(i);
+    type.mesh->push(xform, Color{(float)health.get_flash(i), 0, 0, 0});
   }
   physics_interpolation.accumulate_frame_time(delta);
 }
@@ -307,6 +315,7 @@ BoidSim::NodeID BoidSim::BoidSimType::insert(godot::Transform3D xform,
   arrays.set_velocity(node, velocity);
   health.set_health(node, _health);
   health.clear_flash(node);
+  physics_interpolation.set_node(node);
 
   return node;
 }

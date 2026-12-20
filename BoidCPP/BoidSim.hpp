@@ -83,6 +83,10 @@ public:
   std::vector<Vector3> velocity;
   std::vector<Vector3> avoid_dir;
 
+  void set_max_collision_radius(float val) {
+    flock_collision.set_node_size_max(val);
+  }
+
   FlockArrays() {
     flock_neighbors.set_node_size_max(BOID_NEIGHBOR_RADIUS);
     flock_collision.set_node_size_max(BOID_NEIGHBOR_RADIUS);
@@ -772,6 +776,8 @@ public:
     sound.move_players(arrays.get_positions(), allocator.size());
   }
 
+  void set_stream(godot::Ref<godot::AudioStream> val) { sound.set_stream(val); }
+
   Sound(const TypeArrays &arr, Allocator &alloc, godot::Node *p)
       : parent(p), arrays(arr), allocator(alloc), sound(p) {}
 };
@@ -839,7 +845,9 @@ public:
         reaper(parent, allocator, flock, arrays, physics_interpolation,
                processed_gate, health, state_manager),
         targets(parent), sound(arrays, allocator, parent),
-        slow(type, arrays, allocator, processed_gate, sound, targets) {}
+        slow(type, arrays, allocator, processed_gate, sound, targets) {
+    sound.set_stream(type.idle_sound);
+  }
 
   void queue_free(NodeID node) { allocator.queue_free(node); }
 

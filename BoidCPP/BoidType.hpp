@@ -58,6 +58,7 @@ public:
   BOID_PROP(godot::Ref<godot::AudioStream>, idle_sound)
   BOID_PROP(int, id)
   BOID_PROP(int, health)
+  BOID_PROP(int, max_count)
   BOID_PROP(float, max_speed)
   BOID_PROP(float, min_speed)
   BOID_PROP(float, acceleration)
