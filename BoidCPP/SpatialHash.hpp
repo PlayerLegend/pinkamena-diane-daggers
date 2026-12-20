@@ -264,7 +264,8 @@ public:
   void resize(size_t size) {
 
     if (size > NODE_NULL) {
-      UtilityFunctions::push_error("Bad resize request for SpatialHash ", size);
+      UtilityFunctions::push_error("Bad resize request for SpatialHash ",
+                                   (uint64_t)size);
       return;
     }
 

@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://1baaomodssnt"]
+
+[ext_resource type="Shader" uid="uid://dpas2ik5cjutv" path="res://ConfettiMesh/ConfettiMesh.gdshader" id="1_b25vi"]
+[ext_resource type="Texture2D" uid="uid://dkw57182xhflu" path="res://ConfettiMesh/ConfettiTexture.png" id="2_vno8o"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_b25vi")
+shader_parameter/albedo = ExtResource("2_vno8o")
+shader_parameter/radius = 2.5

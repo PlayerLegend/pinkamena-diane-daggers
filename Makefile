@@ -30,6 +30,7 @@ GLB_BLEND_FILES ?= \
 	Gibs/Cupcake/CupcakeGib.blend \
 	Gibs/Ball1/Ball1.blend \
 	Gibs/Hat1/Hat1Gib.blend \
+	ConfettiMesh/ConfettiMesh.blend \
 
 VAT_BLEND_FILES := \
 	Centipede/Centipede1/Segment/Centipede1Segment.blend \

@@ -26,17 +26,18 @@
 [ext_resource type="MultiMeshCount" uid="uid://beu6diiwusqfm" path="res://MultiMeshes/Skull2.tres" id="24_sqvbp"]
 [ext_resource type="MultiMeshCount" uid="uid://kky3c41qcuig" path="res://MultiMeshes/Skull3.tres" id="25_hri7i"]
 [ext_resource type="MultiMeshCount" uid="uid://dseedq7oogetk" path="res://MultiMeshes/Skull4.tres" id="26_w3rk5"]
+[ext_resource type="MultiMeshCount" uid="uid://c5luwwdpa2ni3" path="res://MultiMeshes/Confetti1.tres" id="27_5mvff"]
 [ext_resource type="MultiMeshCount" uid="uid://jffriqthca6a" path="res://MultiMeshes/GibCupcake1.tres" id="27_w3rk5"]
 [ext_resource type="MultiMeshCount" uid="uid://bdo20x228reeb" path="res://MultiMeshes/GibHat1.tres" id="28_5mvff"]
 [ext_resource type="MultiMeshCount" uid="uid://ck1mop8enjwij" path="res://MultiMeshes/GibBall1.tres" id="29_oye8v"]
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_w3rk5"]
+[sub_resource type="ViewportTexture" id="ViewportTexture_oye8v"]
 viewport_path = NodePath("ScreenEffects")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5mvff"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_40n85"]
 resource_local_to_scene = true
 shader = ExtResource("20_devvj")
-shader_parameter/screen_render = SubResource("ViewportTexture_w3rk5")
+shader_parameter/screen_render = SubResource("ViewportTexture_oye8v")
 
 [node name="Main" type="Node" unique_id=1203969749 node_paths=PackedStringArray("multiplayer_handler", "game_over_screen")]
 script = ExtResource("1_glv2v")
@@ -60,7 +61,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Screen" parent="." unique_id=1531499629 node_paths=PackedStringArray("main_menu", "game_world_manager") instance=ExtResource("19_2gh4u")]
-material = SubResource("ShaderMaterial_5mvff")
+material = SubResource("ShaderMaterial_40n85")
 render_height = 216
 main_menu = NodePath("../MainMenu")
 game_world_manager = NodePath("../GameWorldManager")
@@ -92,6 +93,10 @@ multimeshes = Array[MultiMeshCount]([ExtResource("20_3b0ty"), ExtResource("21_bg
 
 [node name="GibsMM" type="MultiMeshCountManager" parent="." unique_id=1730351424]
 multimeshes = Array[MultiMeshCount]([ExtResource("27_w3rk5"), ExtResource("28_5mvff"), ExtResource("29_oye8v")])
+
+[node name="MultiMeshCountInstance3D" type="MultiMeshCountInstance3D" parent="." unique_id=232562264]
+layers = 4
+multimesh = ExtResource("27_5mvff")
 
 [connection signal="net_host" from="MainMenu" to="." method="_on_main_menu_net_host"]
 [connection signal="singleplayer_start" from="MainMenu" to="." method="_on_main_menu_singleplayer_start"]

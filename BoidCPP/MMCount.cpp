@@ -18,13 +18,11 @@ void MultiMeshCount::push(Transform3D t, Color custom) {
         return;
       }
 
-      alloc = count + 10;
+      alloc = 2 * count + 10;
       set_instance_count(alloc);
 
       count = 0;
       set_visible_instance_count(0);
-
-      UtilityFunctions::print("MM alloc ", alloc);
     }
   }
 

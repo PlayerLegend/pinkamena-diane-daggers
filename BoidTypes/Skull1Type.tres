@@ -6,3 +6,4 @@
 [resource]
 mesh = ExtResource("2_5ouey")
 idle_sound = ExtResource("1_2jq3w")
+max_count = 1000

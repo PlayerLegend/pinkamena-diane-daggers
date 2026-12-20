@@ -14,10 +14,10 @@
 [ext_resource type="PackedScene" uid="uid://tgmwp568r7p6" path="res://Xtal/XtalPickup.tscn" id="12_ebbfy"]
 [ext_resource type="Script" uid="uid://dfgbisixanupx" path="res://GameWorld/MainGameWorld/actors_manager.gd" id="12_se08m"]
 [ext_resource type="Script" uid="uid://blxd2e2temnsn" path="res://PlayerSpawner/player_spawner.gd" id="13_4b1ax"]
+[ext_resource type="PackedScene" uid="uid://ch4bhfk26trhv" path="res://ConfettiMesh/ConfettiMesh.tscn" id="13_5c03m"]
 [ext_resource type="AudioStream" uid="uid://c27ntfdwhgedr" path="res://Sounds/waaw.wav" id="14_tg2wk"]
 [ext_resource type="MultiMeshCount" uid="uid://bdo20x228reeb" path="res://MultiMeshes/GibHat1.tres" id="15_5c03m"]
 [ext_resource type="Script" uid="uid://cxxgbb6lniq0i" path="res://GameWorld/MainGameWorld/projectile_parent.gd" id="15_qbr1c"]
-[ext_resource type="PackedScene" uid="uid://d2am7y36wst0q" path="res://ConfettiParticles/ConfettiParticles.tscn" id="16_bdtl4"]
 [ext_resource type="MultiMeshCount" uid="uid://jffriqthca6a" path="res://MultiMeshes/GibCupcake1.tres" id="16_ui7xa"]
 [ext_resource type="MultiMeshCount" uid="uid://ck1mop8enjwij" path="res://MultiMeshes/GibBall1.tres" id="17_bdtl4"]
 [ext_resource type="AudioStream" uid="uid://d1nrtpur1up5r" path="res://Sounds/balloon-pop.wav" id="18_ui7xa"]
@@ -76,7 +76,7 @@ static_mesh_manager = NodePath("../StaticMeshManager")
 decal_canvas = NodePath("../DecalCanvas")
 boid_sim = NodePath("../BoidSim")
 xtal_pickup_scene = ExtResource("12_ebbfy")
-confetti_scene = ExtResource("16_bdtl4")
+confetti_scene = ExtResource("13_5c03m")
 xtal_pickup_sim = NodePath("../XtalPickupSim")
 
 [node name="DeathSound" type="AudioStreamPlayer3D" parent="DropSpawner" unique_id=751153661]

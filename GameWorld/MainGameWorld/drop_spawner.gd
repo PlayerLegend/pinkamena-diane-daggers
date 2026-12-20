@@ -45,8 +45,15 @@ func _on_boid_removed(
 	death_sound.play()
 	death_sound.pitch_scale = 1.0 + randf_range(-0.05, 0.05)
 	
-	var confetti: ConfettiParticles = confetti_scene.instantiate()
+	#var confetti: ConfettiParticles = confetti_scene.instantiate()
+	#add_child(confetti)
+	#confetti.position = state.transform.origin
+	#confetti.amount = 5 * state.type.health
+	#confetti.decal_canvas = decal_canvas
+
+	var confetti: ConfettiMesh = confetti_scene.instantiate()
 	add_child(confetti)
 	confetti.position = state.transform.origin
-	confetti.amount = 5 * state.type.health
+	confetti.rotation.y = randf_range(-PI, PI)
+	#confetti.amount = 5 * state.type.health
 	confetti.decal_canvas = decal_canvas

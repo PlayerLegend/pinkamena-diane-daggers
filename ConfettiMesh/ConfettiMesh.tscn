@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://ch4bhfk26trhv"]
+
+[ext_resource type="MultiMeshCount" uid="uid://c5luwwdpa2ni3" path="res://MultiMeshes/Confetti1.tres" id="1_xh8cm"]
+[ext_resource type="Script" uid="uid://dk3nqvcm5xiij" path="res://ConfettiMesh/confetti_mesh.gd" id="2_j4chj"]
+
+[node name="ConfettiMesh" type="MultiMeshUser3D" unique_id=727624756]
+multimesh = ExtResource("1_xh8cm")
+script = ExtResource("2_j4chj")
