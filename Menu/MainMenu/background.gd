@@ -4,7 +4,7 @@ var boid_cooldown: float
 @export var boid_sim: BoidSim
 @export var boid_spawn_point: Marker3D
 @export var boid_target_point: Marker3D
-@onready var boid_flock: BoidFlockSpatialHash = $BoidFlock
+
 
 func _random_boid_position():
 	var result = Vector3(randf_range(-1,1),0,randf_range(-0.1,0.1)) * 1.5
@@ -34,7 +34,8 @@ func _physics_process(delta: float) -> void:
 			) * PI
 		)
 		
-		boid_sim.add_boid(
+		boid_sim.insert(
+			0,
 			Transform3D(
 				#Basis.looking_at(Vector3.ZERO), 
 				boid_rotation,
@@ -45,8 +46,8 @@ func _physics_process(delta: float) -> void:
 		)
 	else:
 		boid_cooldown -= delta
-		
-	boid_flock.free_radius(boid_target_point.position, 10.0)
+	
+	boid_sim.free_radius(boid_target_point.position, 10.0)
 	
 func _on_visibility_changed() -> void:
 	boid_sim.clear()

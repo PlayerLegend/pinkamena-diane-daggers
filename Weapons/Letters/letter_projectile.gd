@@ -3,8 +3,7 @@ extends LineProjectile
 @onready var mesh_instance_3d: MeshInstance3D = $MeshInstance3D
 @export var projectile_material: Material
 @export var splatter_scene: PackedScene
-#@export var boid_sim: BoidSim
-@export var boid_flock: BoidFlockSpatialHash
+@export var boid_sim: BoidSim
 @export var spiderling_sim: SpiderlingSim
 
 var mesh: Mesh:
@@ -18,14 +17,14 @@ var mesh: Mesh:
 func _ready() -> void:
 	add_to_group("avoid_targets")
 	mesh = mesh
-	assert(boid_flock)
+	assert(boid_sim)
 
 func _projectile_move(delta: float) -> ProjectileHit:
 	var hit = super(delta)
 	
 	assert(spiderling_sim)
 	
-	if not boid_flock:
+	if not boid_sim:
 		push_warning("Boidsim not set in projectile")
 		queue_free()
 		return null
@@ -39,7 +38,7 @@ func _projectile_move(delta: float) -> ProjectileHit:
 	
 	#var boid: int = boid_sim.raycast(position_last, position - position_last)
 	
-	if boid_flock.attack(position_last, position, 1):
+	if boid_sim.attack(position_last, position, 1):
 		queue_free()
 		return null
 	else:

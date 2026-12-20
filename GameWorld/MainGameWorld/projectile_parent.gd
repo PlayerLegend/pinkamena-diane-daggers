@@ -1,12 +1,12 @@
 extends Node3D
 
-@export var boid_flock: BoidFlockSpatialHash
-#@export var boid_sim: BoidSim
+#@export var boid_flock: BoidFlockSpatialHash
+@export var boid_sim: BoidSim
 @export var spiderling_sim: SpiderlingSim
 @export var afterimage_spawner: AfterimageSpawner
 
 func _ready():
-	assert(boid_flock)
+	assert(boid_sim)
 	child_entered_tree.connect(_on_child_entered_tree)
 
 func _on_child_entered_tree(node: Node):
@@ -14,7 +14,7 @@ func _on_child_entered_tree(node: Node):
 		node.projectile_hit.connect(_on_projectile_hit)
 		afterimage_spawner.add_projectile(node)
 	if node is LetterProjectile:
-		node.boid_flock = boid_flock
+		node.boid_sim = boid_sim
 		node.spiderling_sim = spiderling_sim
 
 func _on_projectile_hit(hit: ProjectileHit):

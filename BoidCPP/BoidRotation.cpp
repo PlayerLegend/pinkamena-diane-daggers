@@ -55,7 +55,7 @@ Quaternion compute_rotation(double delta, const BoidType &type,
     result =
         _quaternion_look_toward(delta, steering.normalized(), result, type);
 
-  result = _fix_roll(rotation, Vector3(0, 1, 0), delta / 0.5);
+  result = _fix_roll(result, Vector3(0, 1, 0), delta / 0.5);
 
   return result;
 }

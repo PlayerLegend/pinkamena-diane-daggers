@@ -1,6 +1,6 @@
 #include "BoidDir.hpp"
 
-namespace godot::BoidDir {
+namespace BoidSim::BoidDir {
 using BoidType = BoidSim::BoidType;
 
 Vector3 separation(const BoidType &type, const Vector3 &dir_to_centroid) {
@@ -70,7 +70,8 @@ Vector3 bounds(const BoidType &type,         //
 
   dir.y = 0;
 
-  float fac = Math::clamp<double>(dir.length() / type.max_speed, 0.0, 1.0);
+  float fac =
+      godot::Math::clamp<double>(dir.length() / type.max_speed, 0.0, 1.0);
 
   Vector3 tangent = dir.cross(Vector3(0, 1, 0)).normalized();
 
@@ -97,4 +98,4 @@ Vector3 height(const BoidType &type,         //
   return Vector3{};
 }
 
-} // namespace godot::BoidDir
+} // namespace BoidSim::BoidDir
