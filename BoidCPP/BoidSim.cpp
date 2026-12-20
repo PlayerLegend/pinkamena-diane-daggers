@@ -131,14 +131,49 @@ void BoidSim::BoidSim::free_radius(const Vector3 &pos, float radius) {
 
 int BoidSim::BoidSim::insert(int type, godot::Transform3D xform,
                              Vector3 velocity, int health) {
-  flock.insert(type, xform, velocity, health);
+
+  if (type < 0 || type >= types.size())
+    return NODE_NULL;
+
+  NodeID result = types[type].insert(xform, velocity, health);
+
+  return flock.to_global(type, result);
 }
 
-void BoidSim::BoidSim::erase(int boid) { flock.queue_free(boid); }
+void BoidSim::BoidSim::erase(int boid) {
+  if (!flock.node_is_valid(boid))
+    return;
+
+  TypeID type = flock.get_type(boid);
+
+  if (flock.type_is_valid(type))
+    types[type].queue_free(flock.to_local(boid));
+}
 
 void BoidSim::BoidSim::clear() {
   for (auto &type : types)
     type.clear();
+}
+
+// state
+
+godot::Ref<BoidSim::BoidState> BoidSim::BoidSim::get_state(int node) {
+  TypeID type = flock.get_type(node);
+
+  if (!flock.type_is_valid(type))
+    return nullptr;
+
+  return types[type].get_state(flock.to_local(node));
+}
+
+void BoidSim::BoidSim::set_state(int node, godot::Ref<BoidState> state) {
+
+  TypeID type = flock.get_type(node);
+
+  if (!flock.type_is_valid(type))
+    return;
+
+  types[type].set_state(flock.to_local(node), state);
 }
 
 // FlockArrays
@@ -261,4 +296,17 @@ void BoidSim::BoidSimType::graphics_frame(double delta) {
                     Color{(float)health.get_flash(i), 0, 0, 0});
   }
   physics_interpolation.accumulate_frame_time(delta);
+}
+
+BoidSim::NodeID BoidSim::BoidSimType::insert(godot::Transform3D xform,
+                                             Vector3 velocity, int _health) {
+  NodeID node = allocator.allocate();
+
+  arrays.set_position(node, xform.origin);
+  arrays.set_rotation(node, xform.basis.get_rotation_quaternion());
+  arrays.set_velocity(node, velocity);
+  health.set_health(node, _health);
+  health.clear_flash(node);
+
+  return node;
 }

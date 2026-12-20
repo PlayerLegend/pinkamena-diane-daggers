@@ -111,6 +111,8 @@ public:
     velocity.resize(allocated);
     avoid_dir.resize(allocated);
     node_type.resize(allocated);
+    flock_neighbors.resize(allocated);
+    flock_collision.resize(allocated);
 
     for (size_t i = begin; i < allocated; i++) {
       node_type[i] = result;
@@ -121,21 +123,37 @@ public:
 
   bool type_is_valid(size_t t) const { return t < types.size(); }
 
-  bool node_is_valid(NodeID n) const { return n < allocated; }
+  bool node_is_valid(size_t n) const { return n < allocated; }
 
-  NodeID to_global(TypeID t, NodeID n) const {
+  NodeID to_global(size_t t, size_t n) const {
     if (!type_is_valid(t))
       return NODE_NULL;
 
-    n += types[t].begin;
+    size_t g = n + types[t].begin;
 
+    if (!node_is_valid(g))
+      return NODE_NULL;
+
+    if (node_type[g] != t)
+      return NODE_NULL;
+
+    return g;
+  }
+
+  NodeID get_type(NodeID n) const {
     if (!node_is_valid(n))
-      return NODE_NULL;
+      return TYPE_MAX;
 
-    if (node_type[n] != t)
-      return NODE_NULL;
+    return node_type[n];
+  }
 
-    return n;
+  NodeID to_local(NodeID node) const {
+    TypeID t = get_type(node);
+
+    if (type_is_valid(t))
+      return node - types[t].begin;
+
+    return NODE_NULL;
   }
 
   void erase(EraseMove m) {
@@ -494,6 +512,8 @@ public:
   }
 
   uint8_t get_health(NodeID node) { return health[node]; }
+  void set_health(NodeID node, uint8_t h) { health[node] = h; }
+
   bool get_flash(NodeID node) { return flash[node]; }
 
   Health(Allocator &alloc, size_t s) : allocator(alloc) {
@@ -753,7 +773,7 @@ public:
   }
 
   Sound(const TypeArrays &arr, Allocator &alloc, godot::Node *p)
-      : arrays(arr), allocator(alloc), sound(p) {}
+      : parent(p), arrays(arr), allocator(alloc), sound(p) {}
 };
 
 class BoidProcessSlow {
@@ -821,11 +841,33 @@ public:
         targets(parent), sound(arrays, allocator, parent),
         slow(type, arrays, allocator, processed_gate, sound, targets) {}
 
+  void queue_free(NodeID node) { allocator.queue_free(node); }
+
   bool is_valid() const { return arrays.is_valid(); }
 
   void physics_frame(double delta);
 
   void graphics_frame(double delta);
+
+  void clear() {
+    for (size_t i = 0, max = allocator.size(); i < max; i++)
+      allocator.queue_free(i);
+
+    reaper.reap();
+  }
+
+  NodeID insert(godot::Transform3D xform, Vector3 velocity, int health);
+
+  godot::Ref<BoidState> get_state(NodeID node) {
+    if (!allocator.is_valid(node))
+      return nullptr;
+
+    return state_manager.get_state(node);
+  }
+
+  void set_state(NodeID node, godot::Ref<BoidState> state) {
+    state_manager.set_state(node, state);
+  }
 };
 
 class BoidSim : public godot::Node {
