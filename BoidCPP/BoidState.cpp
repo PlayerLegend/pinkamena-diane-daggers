@@ -13,5 +13,5 @@ void BoidSim::BoidState::_bind_methods() {
   BIND_BOID_PROP(health, Variant::INT, "health")
   BIND_BOID_PROP(velocity, Variant::VECTOR3, "velocity")
   BIND_BOID_PROP(transform, Variant::TRANSFORM3D, "transform")
-  BIND_BOID_PROP(flash, Variant::FLOAT, "flash")
+  BIND_BOID_PROP(flash, Variant::BOOL, "flash")
 }

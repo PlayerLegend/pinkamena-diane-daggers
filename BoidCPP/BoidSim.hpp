@@ -35,11 +35,20 @@ using Vector3 = godot::Vector3;
 using Quaternion = godot::Quaternion;
 
 struct EraseMove {
-  TypeID type;
+  TypeID type = -1;
   NodeID to = NODE_NULL;
   NodeID from = NODE_NULL;
 
   bool is_valid() { return to != NODE_NULL && from != NODE_NULL; }
+
+  EraseMove offset(NodeID offs) {
+    return EraseMove{type, (NodeID)(to + offs), (NodeID)(from + offs)};
+  }
+
+  template <typename T> void apply(std::vector<T> &array) {
+    if (to < array.size() && from < array.size())
+      array[to] = array[from];
+  }
 };
 
 class FlockArrays {
@@ -89,27 +98,24 @@ public:
     return n;
   }
 
-  bool erase(EraseMove m) {
+  void erase(EraseMove m) {
 
     if (!type_is_valid(m.type))
-      return false;
+      return;
 
-    size_t to = m.to + type_begin[m.type];
-    size_t from = m.from + type_begin[m.type];
+    m = m.offset(type_begin[m.type]);
 
-    if (!node_is_valid(to) || !node_is_valid(from))
-      return false;
+    if (!node_is_valid(m.to) || !node_is_valid(m.from))
+      return;
 
-    if (to != from) {
-      spatial_hash.insert(to, position[from]);
-      position[to] = position[from];
-      velocity[to] = velocity[from];
-      avoid_dir[to] = avoid_dir[from];
+    if (m.to != m.from) {
+      spatial_hash.insert(m.to, position[m.from]);
+      m.apply(position);
+      m.apply(velocity);
+      m.apply(avoid_dir);
     }
 
-    spatial_hash.unlink(from);
-
-    return true;
+    spatial_hash.unlink(m.from);
   }
 
   const Vector3 *get_positions(TypeID type) {
@@ -128,6 +134,18 @@ public:
       return dummy;
 
     return position[node];
+  }
+
+  const Vector3 &get_velocity(TypeID type, NodeID node) const {
+
+    node = to_global(type, node);
+
+    static Vector3 dummy;
+
+    if (!node_is_valid(node))
+      return dummy;
+
+    return velocity[node];
   }
 
   struct ConstRef {
@@ -188,8 +206,6 @@ class TypeArrays {
 
   std::vector<Vector3> steering;
   std::vector<Quaternion> rotation;
-  std::vector<float> flash;
-  std::vector<uint8_t> health;
 
 public:
   const size_t size;
@@ -199,22 +215,23 @@ public:
       : flock(f), size(s), type(f.push_type(size)) {
     steering.resize(s);
     rotation.resize(s);
-    flash.resize(s);
-    health.resize(s);
   }
 
   void erase(EraseMove m) {
-    steering[m.to] = steering[m.from];
-    rotation[m.to] = rotation[m.from];
-    flash[m.to] = flash[m.from];
-    health[m.to] = health[m.from];
+    m.apply(steering);
+    m.apply(rotation);
   }
 
   const Vector3 &get_position(NodeID node) const {
     return flock.get_position(type, node);
   }
 
+  const Vector3 &get_velocity(NodeID node) const {
+    return flock.get_velocity(type, node);
+  }
   const Vector3 *get_positions() const { return flock.get_positions(type); }
+
+  const Quaternion &get_rotation(NodeID node) const { return rotation[node]; }
 
   struct FlockConstRef : public FlockArrays::ConstRef {
     FlockConstRef(const TypeArrays &a, NodeID node)
@@ -254,19 +271,47 @@ public:
 };
 
 class PhysicsInterpolation {
+  TypeArrays &arrays;
 
   std::vector<Vector3> position;
   std::vector<Quaternion> rotation;
 
+  float physics_delta = 0;
+  float frame_time = 0;
+
 public:
-  PhysicsInterpolation(size_t s) {
-    position.resize(s);
-    rotation.resize(s);
+  PhysicsInterpolation(TypeArrays &arr) : arrays(arr) {
+    position.resize(arr.size);
+    rotation.resize(arr.size);
   }
 
   void erase(EraseMove m) {
-    position[m.to] = position[m.from];
-    rotation[m.to] = rotation[m.from];
+    m.apply(position);
+    m.apply(rotation);
+  }
+
+  void reset_interpolation(NodeID node) {
+    position[node] = arrays.get_position(node);
+    rotation[node] = arrays.get_rotation(node);
+  }
+
+  void set_physics_delta(float delta) {
+    physics_delta = delta;
+    frame_time = 0;
+  }
+
+  void accumulate_frame_time(float delta) {
+    frame_time = godot::Math::max(frame_time + delta, physics_delta);
+  }
+
+  godot::Transform3D get_transform(NodeID node) const {
+    float frac = frame_time / physics_delta;
+
+    Vector3 result_pos = position[node].lerp(arrays.get_position(node), frac);
+    Quaternion result_rot =
+        rotation[node].slerp(arrays.get_rotation(node), frac);
+
+    return godot::Transform3D{result_rot, result_pos};
   }
 };
 
@@ -277,7 +322,7 @@ class ProcessedGate {
 
 public:
   ProcessedGate(size_t s) { processed.resize(s); }
-  void erase(EraseMove m) { processed[m.to] = processed[m.from]; }
+  void erase(EraseMove m) { m.apply(processed); }
   bool is_processed(NodeID node) { return processed[node] == state; }
   void set_processed(NodeID node) { processed[node] = state; }
   void clear() { state = !state; }
@@ -332,6 +377,76 @@ public:
   Allocator(const TypeArrays &a) : type(a.type), max(a.size) {}
 };
 
+class Health {
+  Allocator &allocator;
+  std::vector<uint8_t> health;
+  std::vector<bool> flash;
+
+public:
+  void clear_flash(NodeID node) { flash[node] = false; }
+
+  void take_damage(NodeID node, uint8_t amount) {
+
+    if (!allocator.is_valid(node))
+      return;
+
+    uint8_t &dest = health[node];
+
+    if (dest < amount) {
+      dest = 0;
+      allocator.queue_free(node);
+    } else {
+      dest -= amount;
+    }
+
+    flash[node] = true;
+  }
+
+  void erase(EraseMove m) {
+    m.apply(health);
+    m.apply(flash);
+  }
+
+  uint8_t get_health(NodeID node) { return health[node]; }
+  uint8_t get_flash(NodeID node) { return flash[node]; }
+
+  Health(Allocator &alloc, size_t s) : allocator(alloc) {
+    health.resize(s);
+    flash.resize(s);
+  };
+};
+
+class StateManager {
+
+  godot::Ref<BoidType> boid_type_ref;
+
+  TypeArrays &arrays;
+  Health &health;
+
+public:
+  StateManager(godot::Ref<BoidType> btr, TypeArrays &arr, Health &h)
+      : boid_type_ref(btr), arrays(arr), health(h) {}
+
+  godot::Ref<BoidState> get_state(NodeID node) {
+
+    godot::Ref<BoidState> result = memnew(BoidState);
+
+    result->type = boid_type_ref;
+    result->health = health.get_health(node);
+    result->transform = godot::Transform3D(arrays.get_rotation(node),
+                                           arrays.get_position(node));
+    result->velocity = arrays.get_velocity(node);
+    result->flash = health.get_flash(node);
+
+    return result;
+  }
+
+  void set_state(NodeID node, godot::Ref<BoidState> state) {
+    if (!state.is_valid())
+      return;
+  }
+};
+
 class Reaper {
   godot::Node *parent;
   Allocator &allocator;
@@ -339,29 +454,37 @@ class Reaper {
   TypeArrays &type_arrays;
   PhysicsInterpolation &physics_interpolation;
   ProcessedGate &processed;
+  Health &health;
+  StateManager &state_manager;
 
   void signal();
 
 public:
   Reaper(godot::Node *p, Allocator &alloc, FlockArrays &f, TypeArrays &t,
-         PhysicsInterpolation &phys, ProcessedGate &proc)
+         PhysicsInterpolation &phys, ProcessedGate &proc, Health &h,
+         StateManager &s)
       : parent(p), allocator(alloc), flock(f), type_arrays(t),
-        physics_interpolation(phys), processed(proc) {}
+        physics_interpolation(phys), processed(proc), health(h),
+        state_manager(s) {}
 
   void reap() {
     signal();
 
     while (true) {
       EraseMove move = allocator.reap();
+
       if (!move.is_valid())
         return;
 
-      if (!flock.erase(move))
-        return;
+      godot::Ref<BoidState> state = state_manager.get_state(move.to);
 
+      parent->emit_signal("boid_removed", state);
+
+      flock.erase(move);
       type_arrays.erase(move);
       physics_interpolation.erase(move);
       processed.erase(move);
+      health.erase(move);
     }
   }
 };
@@ -586,26 +709,32 @@ public:
 
 class BoidSimType {
   BoidType &type;
+  godot::Ref<BoidType> boid_type_ref;
   TypeArrays arrays;
   PhysicsInterpolation physics_interpolation;
   ProcessedGate processed_gate;
   Allocator allocator;
+  Health health;
+  StateManager state_manager;
   Reaper reaper;
   ChaseTargets targets;
   Sound sound;
   BoidProcessSlow slow;
 
 public:
-  BoidSimType(godot::Node *parent, BoidType &t, FlockArrays &flock)
-      : type(t), arrays(flock, t.max_count), physics_interpolation(t.max_count),
-        processed_gate(t.max_count), allocator(arrays),
+  BoidSimType(godot::Node *parent, godot::Ref<BoidType> type_ref,
+              FlockArrays &flock)
+      : type(**type_ref), boid_type_ref(type_ref),
+        arrays(flock, type.max_count), physics_interpolation(arrays),
+        processed_gate(type.max_count), allocator(arrays),
+        health(allocator, type.max_count),
+        state_manager(type_ref, arrays, health),
         reaper(parent, allocator, flock, arrays, physics_interpolation,
-               processed_gate),
+               processed_gate, health, state_manager),
         targets(parent), sound(arrays, allocator, parent),
-        slow(t, arrays, allocator, processed_gate, sound, targets) {}
+        slow(type, arrays, allocator, processed_gate, sound, targets) {}
 
-  void physics_tick() {
-
+  void physics_frame(double delta) {
     reaper.reap();
 
     sound.start_frame();
@@ -616,6 +745,8 @@ public:
 
     sound.finish_frame();
   }
+
+  void graphics_frame(double delta) {}
 };
 
 class BoidSim : public godot::Node {
@@ -623,15 +754,25 @@ class BoidSim : public godot::Node {
 
   FlockArrays flock;
 
+  std::vector<BoidSimType> types;
+
 public:
   void _notification(int p_what);
 
   // types
 
-  godot::TypedArray<BoidType> types;
+  godot::TypedArray<BoidType> types_val;
 
-  void set_types(godot::TypedArray<BoidType> val) { types = val; }
-  const godot::TypedArray<BoidType> &get_types() { return types; }
+  void set_types(godot::TypedArray<BoidType> val) { types_val = val; }
+  const godot::TypedArray<BoidType> &get_types() { return types_val; }
+
+  // physics
+
+  bool attack(Vector3 begin, Vector3 end, int amount);
+
+  bool is_hit(const Vector3 &point, float radius);
+
+  void free_radius(const Vector3 &pos, float radius);
 
   // boid lifetime
 

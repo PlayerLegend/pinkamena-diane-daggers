@@ -13,6 +13,73 @@
 
 using namespace godot;
 
+// Engine interface
+
+void BoidSim::BoidSim::_notification(int p_what) {
+  if (Engine::get_singleton()->is_editor_hint()) {
+    return;
+  }
+
+  switch (p_what) {
+
+  case NOTIFICATION_PHYSICS_PROCESS: {
+
+    if (Engine::get_singleton()->is_editor_hint())
+      return;
+
+    float delta = get_physics_process_delta_time();
+
+    for (BoidSimType &type : types)
+      type.physics_frame(delta);
+
+    return;
+  }
+
+  case NOTIFICATION_PROCESS: {
+
+    if (Engine::get_singleton()->is_editor_hint())
+      return;
+
+    float delta = get_process_delta_time();
+
+    for (BoidSimType &type : types)
+      type.graphics_frame(delta);
+
+    return;
+  }
+
+  case NOTIFICATION_READY:
+
+    if (Engine::get_singleton()->is_editor_hint())
+      return;
+
+    set_process(true);
+    set_physics_process(true);
+
+    if (types_val.is_empty()) {
+      UtilityFunctions::push_error("BoidType array is not set");
+      queue_free();
+      return;
+    }
+
+    types.reserve(types_val.size());
+
+    for (Ref<BoidType> boid_type : types_val)
+      types.emplace_back(this, boid_type, flock);
+
+    return;
+  }
+}
+
+void BoidSim::BoidSim::_bind_methods() {
+  // signal
+  ADD_SIGNAL(MethodInfo("boid_removed",
+                        PropertyInfo(Variant::OBJECT, "boid_state",
+                                     PROPERTY_HINT_NONE, "BoidState")));
+}
+
+//
+
 BoidSim::BoidSim() : sound(this) {}
 
 BoidSim::~BoidSim() {}
@@ -478,126 +545,4 @@ void BoidSim::set_state(int boid, Ref<BoidState> state) {
 
   BoidFlockSpatialHash::Type::State flock_state = flock.get_state(boid);
   flock_state.velocity = state->velocity;
-}
-
-// Engine interface
-
-void BoidSim::_notification(int p_what) {
-  if (Engine::get_singleton()->is_editor_hint()) {
-    return;
-  }
-
-  switch (p_what) {
-
-  case NOTIFICATION_PHYSICS_PROCESS: {
-
-    if (Engine::get_singleton()->is_editor_hint())
-      return;
-
-    float delta = get_physics_process_delta_time();
-
-    collect_camera_position();
-
-    _compute_steering();
-    _tick_audio();
-
-    return;
-  }
-
-  case NOTIFICATION_PROCESS: {
-
-    if (Engine::get_singleton()->is_editor_hint())
-      return;
-
-    float delta = get_process_delta_time();
-
-    _apply_damage();
-    _reap_boids();
-
-    _compute_transforms(delta);
-
-    return;
-  }
-
-  case NOTIFICATION_READY:
-
-    if (Engine::get_singleton()->is_editor_hint())
-      return;
-
-    set_process(true);
-    set_physics_process(true);
-
-    if (!boid_flock) {
-      UtilityFunctions::push_error("Flock is not set");
-      queue_free();
-      return;
-    }
-
-    if (!boid_type.is_valid()) {
-      UtilityFunctions::push_error("BoidType is not set");
-      queue_free();
-      return;
-    }
-
-    if (max_boids <= 0) {
-      UtilityFunctions::push_error("Max boids is not set");
-      queue_free();
-      return;
-    }
-
-    if (!boid_flock->add_type(boid_type, max_boids)) {
-      UtilityFunctions::push_error("Failed adding a type");
-      queue_free();
-      return;
-    }
-
-    a_steering.resize(max_boids);
-    a_processed.resize(max_boids);
-    a_rotation.resize(max_boids);
-    a_flash.resize(max_boids);
-    a_health.resize(max_boids);
-
-    return;
-  }
-}
-
-void BoidSim::_bind_methods() {
-  // flock
-  ClassDB::bind_method(D_METHOD("set_boid_flock", "flock"),
-                       &BoidSim::set_boid_flock);
-  ClassDB::bind_method(D_METHOD("get_boid_flock"), &BoidSim::get_boid_flock);
-  ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "boid_flock",
-                            PROPERTY_HINT_NODE_TYPE, "BoidFlockSpatialHash"),
-               "set_boid_flock", "get_boid_flock");
-
-  // boid type
-  ClassDB::bind_method(D_METHOD("set_boid_type", "type"),
-                       &BoidSim::set_boid_type);
-  ClassDB::bind_method(D_METHOD("get_boid_type"), &BoidSim::get_boid_type);
-  ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "boid_type",
-                            PROPERTY_HINT_RESOURCE_TYPE, "BoidType"),
-               "set_boid_type", "get_boid_type");
-
-  // max boids
-  ClassDB::bind_method(D_METHOD("set_max_boids", "max_boids"),
-                       &BoidSim::set_max_boids);
-  ClassDB::bind_method(D_METHOD("get_max_boids"), &BoidSim::get_max_boids);
-  ADD_PROPERTY(PropertyInfo(Variant::INT, "max_boids"), "set_max_boids",
-               "get_max_boids");
-
-  // boid lifetime
-  ClassDB::bind_method(D_METHOD("add_boid", "transform", "velocity", "health"),
-                       &BoidSim::add_boid);
-  ClassDB::bind_method(D_METHOD("remove", "boid"), &BoidSim::remove);
-  ClassDB::bind_method(D_METHOD("clear"), &BoidSim::clear);
-
-  // state
-  ClassDB::bind_method(D_METHOD("get_state", "boid"), &BoidSim::get_state);
-  ClassDB::bind_method(D_METHOD("set_state", "boid", "state"),
-                       &BoidSim::set_state);
-
-  // signal
-  ADD_SIGNAL(MethodInfo("boid_removed",
-                        PropertyInfo(Variant::OBJECT, "boid_state",
-                                     PROPERTY_HINT_NONE, "BoidState")));
 }

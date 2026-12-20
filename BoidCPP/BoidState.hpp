@@ -14,7 +14,7 @@ public:
   int health = 0;
   godot::Vector3 velocity;
   godot::Transform3D transform;
-  float flash;
+  bool flash;
   static void _bind_methods();
 
 #define BOID_PROP(T, N)                                                        \
@@ -25,7 +25,7 @@ public:
   BOID_PROP(int, health)
   BOID_PROP(godot::Vector3, velocity)
   BOID_PROP(godot::Transform3D, transform)
-  BOID_PROP(float, flash)
+  BOID_PROP(bool, flash)
 #undef BOID_PROP
 };
 } // namespace BoidSim
