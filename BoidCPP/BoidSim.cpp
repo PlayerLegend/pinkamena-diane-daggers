@@ -310,6 +310,9 @@ BoidSim::NodeID BoidSim::BoidSimType::insert(godot::Transform3D xform,
                                              Vector3 velocity, int _health) {
   NodeID node = allocator.allocate();
 
+  if (!allocator.is_valid(node))
+    return NODE_NULL;
+
   arrays.set_position(node, xform.origin);
   arrays.set_rotation(node, xform.basis.get_rotation_quaternion());
   arrays.set_velocity(node, velocity);
