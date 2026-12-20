@@ -16,7 +16,7 @@ public:
 
   godot::Ref<godot::MultiMeshCount> mesh;
   godot::Ref<godot::AudioStream> idle_sound;
-  int max_count = 2000;
+  int max_count = 200;
   int health = 1;
   float max_speed = 10;
   float min_speed = 4.0;
