@@ -54,6 +54,6 @@ func _on_boid_removed(
 	var confetti: ConfettiMesh = confetti_scene.instantiate()
 	add_child(confetti)
 	confetti.position = state.transform.origin
-	confetti.rotation.y = randf_range(-PI, PI)
+	
 	#confetti.amount = 5 * state.type.health
 	confetti.decal_canvas = decal_canvas

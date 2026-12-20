@@ -30,14 +30,15 @@
 [ext_resource type="MultiMeshCount" uid="uid://jffriqthca6a" path="res://MultiMeshes/GibCupcake1.tres" id="27_w3rk5"]
 [ext_resource type="MultiMeshCount" uid="uid://bdo20x228reeb" path="res://MultiMeshes/GibHat1.tres" id="28_5mvff"]
 [ext_resource type="MultiMeshCount" uid="uid://ck1mop8enjwij" path="res://MultiMeshes/GibBall1.tres" id="29_oye8v"]
+[ext_resource type="MultiMeshCount" uid="uid://wd57f1esvevk" path="res://MultiMeshes/Confetti2.tres" id="31_oye8v"]
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_oye8v"]
+[sub_resource type="ViewportTexture" id="ViewportTexture_5mvff"]
 viewport_path = NodePath("ScreenEffects")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_40n85"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oye8v"]
 resource_local_to_scene = true
 shader = ExtResource("20_devvj")
-shader_parameter/screen_render = SubResource("ViewportTexture_oye8v")
+shader_parameter/screen_render = SubResource("ViewportTexture_5mvff")
 
 [node name="Main" type="Node" unique_id=1203969749 node_paths=PackedStringArray("multiplayer_handler", "game_over_screen")]
 script = ExtResource("1_glv2v")
@@ -61,7 +62,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Screen" parent="." unique_id=1531499629 node_paths=PackedStringArray("main_menu", "game_world_manager") instance=ExtResource("19_2gh4u")]
-material = SubResource("ShaderMaterial_40n85")
+material = SubResource("ShaderMaterial_oye8v")
 render_height = 216
 main_menu = NodePath("../MainMenu")
 game_world_manager = NodePath("../GameWorldManager")
@@ -94,9 +95,13 @@ multimeshes = Array[MultiMeshCount]([ExtResource("20_3b0ty"), ExtResource("21_bg
 [node name="GibsMM" type="MultiMeshCountManager" parent="." unique_id=1730351424]
 multimeshes = Array[MultiMeshCount]([ExtResource("27_w3rk5"), ExtResource("28_5mvff"), ExtResource("29_oye8v")])
 
-[node name="MultiMeshCountInstance3D" type="MultiMeshCountInstance3D" parent="." unique_id=232562264]
+[node name="Confetti1" type="MultiMeshCountInstance3D" parent="." unique_id=232562264]
 layers = 4
 multimesh = ExtResource("27_5mvff")
+
+[node name="Confetti2" type="MultiMeshCountInstance3D" parent="." unique_id=1456921312]
+layers = 4
+multimesh = ExtResource("31_oye8v")
 
 [connection signal="net_host" from="MainMenu" to="." method="_on_main_menu_net_host"]
 [connection signal="singleplayer_start" from="MainMenu" to="." method="_on_main_menu_singleplayer_start"]

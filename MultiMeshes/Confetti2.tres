@@ -1,0 +1,6 @@
+[gd_resource type="MultiMeshCount" format=3 uid="uid://wd57f1esvevk"]
+
+[ext_resource type="ArrayMesh" uid="uid://bvhn6ypngkhrw" path="res://ConfettiMesh/ConfettiMesh2.res" id="1_xoh7c"]
+
+[resource]
+mesh = ExtResource("1_xoh7c")

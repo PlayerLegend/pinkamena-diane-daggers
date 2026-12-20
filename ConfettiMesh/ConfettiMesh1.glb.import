@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bmrbh37jpx8j2"
-path="res://.godot/imported/ConfettiMesh.glb-bd50d5ad05c3e8265a940c7bdcef12dd.scn"
+uid="uid://cwhnw7ouh7gyd"
+path="res://.godot/imported/ConfettiMesh1.glb-1c306210bff49ddc537d46b525c28a56.scn"
 
 [deps]
 
-source_file="res://ConfettiMesh/ConfettiMesh.glb"
-dest_files=["res://.godot/imported/ConfettiMesh.glb-bd50d5ad05c3e8265a940c7bdcef12dd.scn"]
+source_file="res://ConfettiMesh/ConfettiMesh1.glb"
+dest_files=["res://.godot/imported/ConfettiMesh1.glb-1c306210bff49ddc537d46b525c28a56.scn"]
 
 [params]
 
@@ -48,14 +48,14 @@ _subresources={
 }
 },
 "meshes": {
-"ConfettiMesh_ConfettiMesh1": {
+"ConfettiMesh1_Plane": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
 "generate/shadow_meshes": 0,
 "lods/normal_merge_angle": 20.0,
 "save_to_file/enabled": true,
 "save_to_file/fallback_path": "res://ConfettiMesh/ConfettiMesh1.res",
-"save_to_file/path": "uid://blovq07iveems"
+"save_to_file/path": "uid://ccwx4bq2q5cwt"
 }
 }
 }

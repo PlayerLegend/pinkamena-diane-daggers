@@ -13,11 +13,14 @@ float ease_out_exp(float x, float k) {
 void vertex() {
 	vec3 origin = MODEL_MATRIX[3].xyz;
 	
-	float time = INSTANCE_CUSTOM.x;
+	float time = INSTANCE_CUSTOM.r;
 	
-	time = ease_out_exp(time, 20.0);
+	time = ease_out_exp(time, 15.0);
 	
-	vec3 center = (radius * time - 1.0) * NORMAL;
+	vec3 center = ((radius + INSTANCE_CUSTOM.g) * time - 1.0) * NORMAL;
+	
+	UV.x += INSTANCE_CUSTOM.b;
+	UV.y += INSTANCE_CUSTOM.a;
 	
 	VERTEX += center;
 	

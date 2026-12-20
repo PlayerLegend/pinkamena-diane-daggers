@@ -2,7 +2,9 @@
 
 [ext_resource type="MultiMeshCount" uid="uid://c5luwwdpa2ni3" path="res://MultiMeshes/Confetti1.tres" id="1_xh8cm"]
 [ext_resource type="Script" uid="uid://dk3nqvcm5xiij" path="res://ConfettiMesh/confetti_mesh.gd" id="2_j4chj"]
+[ext_resource type="MultiMeshCount" uid="uid://wd57f1esvevk" path="res://MultiMeshes/Confetti2.tres" id="3_j4chj"]
 
 [node name="ConfettiMesh" type="MultiMeshUser3D" unique_id=727624756]
 multimesh = ExtResource("1_xh8cm")
 script = ExtResource("2_j4chj")
+meshes = Array[MultiMeshCount]([ExtResource("1_xh8cm"), ExtResource("3_j4chj")])
