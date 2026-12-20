@@ -42,7 +42,7 @@ mesh = ExtResource("25_4b1ax")
 [node name="MainGameWorld" type="Node3D" unique_id=1209546168 node_paths=PackedStringArray("arena", "boid_sim")]
 script = ExtResource("1_lc3mr")
 arena = NodePath("Arena")
-boid_sim = NodePath("Skull1Sim")
+boid_sim = NodePath("BoidSim")
 menu_world = ExtResource("2_u6lad")
 player_light = true
 metadata/_custom_type_script = "uid://4pbiob3hlex8"
@@ -65,7 +65,7 @@ spawn_parent = NodePath("../ActorsManager")
 [node name="AfterimageSpawner" type="Node3D" parent="." unique_id=901342506 node_paths=PackedStringArray("spiderling_sim", "boid_sim")]
 script = ExtResource("6_tg2wk")
 spiderling_sim = NodePath("../SpiderlingSim")
-boid_sim = NodePath("../Skull1Sim")
+boid_sim = NodePath("../BoidSim")
 afterimage_material = ExtResource("9_15qal")
 
 [node name="StaticMeshManager" parent="." unique_id=1745606803 instance=ExtResource("7_4hsto")]
@@ -74,7 +74,7 @@ afterimage_material = ExtResource("9_15qal")
 script = ExtResource("8_l5122")
 static_mesh_manager = NodePath("../StaticMeshManager")
 decal_canvas = NodePath("../DecalCanvas")
-boid_sim = NodePath("../Skull1Sim")
+boid_sim = NodePath("../BoidSim")
 xtal_pickup_scene = ExtResource("12_ebbfy")
 confetti_scene = ExtResource("16_bdtl4")
 xtal_pickup_sim = NodePath("../XtalPickupSim")
@@ -98,7 +98,7 @@ environment = SubResource("Environment_0lili")
 [node name="ActorsManager" type="MultiplayerSpawner" parent="." unique_id=1439276912 node_paths=PackedStringArray("boid_sim", "spider_egg_spatial_hash", "arena", "spiderling_sim", "decal_canvas")]
 spawn_path = NodePath(".")
 script = ExtResource("12_se08m")
-boid_sim = NodePath("../Skull1Sim")
+boid_sim = NodePath("../BoidSim")
 spider_egg_spatial_hash = NodePath("../SpiderEggSpatialHash")
 arena = NodePath("../Arena")
 spiderling_sim = NodePath("../SpiderlingSim")
@@ -111,9 +111,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.134716, 0)
 script = ExtResource("13_4b1ax")
 metadata/_custom_type_script = "uid://blxd2e2temnsn"
 
-[node name="ProjectileParent" type="Node3D" parent="." unique_id=291182081 node_paths=PackedStringArray("boid_flock", "spiderling_sim", "afterimage_spawner")]
+[node name="ProjectileParent" type="Node3D" parent="." unique_id=291182081 node_paths=PackedStringArray("boid_sim", "spiderling_sim", "afterimage_spawner")]
 script = ExtResource("15_qbr1c")
-boid_flock = NodePath("../BoidFlock")
+boid_sim = NodePath("../BoidSim")
 spiderling_sim = NodePath("../SpiderlingSim")
 afterimage_spawner = NodePath("../AfterimageSpawner")
 
@@ -128,30 +128,8 @@ multimesh = SubResource("MultiMesh_05kfe")
 [node name="XtalPickupSim" type="XtalPickupSim" parent="." unique_id=1441191725]
 multimesh = SubResource("MultiMesh_1uxq8")
 
-[node name="BoidFlock" type="BoidFlockSpatialHash" parent="." unique_id=122772374]
-
-[node name="Skull1Sim" type="BoidSim" parent="." unique_id=1000670076 node_paths=PackedStringArray("boid_flock")]
-boid_flock = NodePath("../BoidFlock")
-boid_type = ExtResource("19_4phr6")
-max_boids = 2000
-script = ExtResource("22_4phr6")
-
-[node name="Skull2Sim" type="BoidSim" parent="." unique_id=1630647628 node_paths=PackedStringArray("boid_flock")]
-boid_flock = NodePath("../BoidFlock")
-boid_type = ExtResource("26_5c03m")
-max_boids = 300
-script = ExtResource("22_4phr6")
-
-[node name="Skull3Sim" type="BoidSim" parent="." unique_id=2127354558 node_paths=PackedStringArray("boid_flock")]
-boid_flock = NodePath("../BoidFlock")
-boid_type = ExtResource("27_ui7xa")
-max_boids = 100
-script = ExtResource("22_4phr6")
-
-[node name="Skull4Sim" type="BoidSim" parent="." unique_id=1306874682 node_paths=PackedStringArray("boid_flock")]
-boid_flock = NodePath("../BoidFlock")
-boid_type = ExtResource("28_bdtl4")
-max_boids = 100
+[node name="BoidSim" type="BoidSim" parent="." unique_id=1409949044]
+types = Array[BoidType]([ExtResource("19_4phr6"), ExtResource("26_5c03m"), ExtResource("27_ui7xa"), ExtResource("28_bdtl4")])
 script = ExtResource("22_4phr6")
 
 [connection signal="child_entered_tree" from="ProjectileParent" to="." method="_on_projectile_parent_child_entered_tree"]

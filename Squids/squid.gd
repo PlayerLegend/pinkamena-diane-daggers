@@ -74,7 +74,7 @@ func spawn_boid(type_index: int):
 	var new_vel = 3 * offs
 	var new_xform = spawn_output.global_transform
 	new_xform.basis = Basis.looking_at(offs)
-	boid_sim.add_boid(new_xform, new_vel, 0)
+	boid_sim.insert(type_index, new_xform, new_vel, 0)
 
 func _can_attack():
 	return attack_cooldown >= 0 and did_spawn_index >= len(spawn_count)
